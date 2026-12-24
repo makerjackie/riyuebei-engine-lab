@@ -1,0 +1,4 @@
+.godot/
+.checks/
+*.gd.uid
+*.gdshader.uid

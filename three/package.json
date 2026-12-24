@@ -1,0 +1,20 @@
+{
+  "name": "riyuebei-three",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Deterministic Three.js renderer for the shared Zhuhai Opera House stage",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "preview": "node preview.mjs",
+    "capture": "node render.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "three": "0.188.0",
+    "playwright-core": "1.66.1"
+  }
+}

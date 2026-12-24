@@ -1,0 +1,32 @@
+; SPDX-License-Identifier: MIT
+config_version=5
+
+[application]
+
+config/name="Zhuhai · Opera on the Bay"
+run/main_scene="res://lab.tscn"
+config/features=PackedStringArray("4.8", "Forward Plus")
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/resizable=true
+window/dpi/allow_hidpi=true
+
+[rendering]
+
+renderer/rendering_method="forward_plus"
+rendering_device/driver.windows="vulkan"
+reflections/reflection_atlas/reflection_count=1
+reflections/reflection_atlas/reflection_size=512
+lights_and_shadows/use_physical_light_units=false
+lights_and_shadows/directional_shadow/size=8192
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=4
+textures/default_filters/anisotropic_filtering_level=4
+environment/ssao/quality=3
+environment/ssao/half_size=false
+environment/ssao/blur_passes=2
+anti_aliasing/screen_space_roughness_limiter/enabled=true
+anti_aliasing/screen_space_roughness_limiter/amount=0.26
+anti_aliasing/screen_space_roughness_limiter/limit=0.18

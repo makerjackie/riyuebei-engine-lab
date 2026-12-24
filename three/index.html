@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>日月贝 · Three.js</title>
+    <link rel="stylesheet" href="/screen.css">
+    <script type="importmap">
+      {"imports":{"three":"/engine/three.module.js","three/addons/loaders/HDRLoader.js":"/engine/HDRLoader.js"}}
+    </script>
+  </head>
+  <body>
+    <main>
+      <canvas id="view" width="1280" height="720" aria-label="珠海大剧院三维画面"></canvas>
+      <output id="status">正在载入海湾与天空…</output>
+      <div id="hud" hidden>
+        <header><strong>珠海大剧院</strong><span>THREE.JS</span><span id="mode"></span></header>
+        <footer>
+          <label>镜头 <select id="shots"></select></label>
+          <button id="play">播放</button>
+          <input type="range" min="0" step="1" value="0" id="scrub" aria-label="帧">
+          <span id="counter"></span>
+          <button id="reset">归位</button>
+          <p>拖动转向　滚轮或双指变焦　WASD 飞行　Shift 加速　H 隐藏</p>
+        </footer>
+      </div>
+    </main>
+    <script type="module" src="/src/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,228 @@
+{
+  "width": 1280,
+  "height": 720,
+  "fps": 30,
+  "end": 2570,
+  "cuts": [
+    {
+      "at": 0,
+      "shot": "bay",
+      "first": 50,
+      "engines": [
+        "unity",
+        "three",
+        "unreal",
+        "godot"
+      ],
+      "mode": "guess",
+      "title": "哪一格是 UE5？",
+      "caption": "AI 重建珠海日月贝    /    四引擎实机画面"
+    },
+    {
+      "at": 165,
+      "shot": "skyline",
+      "first": 30,
+      "engines": [
+        "godot"
+      ],
+      "mode": "intro",
+      "title": "同一座日月贝，四套代码",
+      "caption": "同一提示词  /  相同模型和机位  /  各自调光"
+    },
+    {
+      "at": 304,
+      "shot": "sail",
+      "first": 24,
+      "engines": [
+        "three"
+      ],
+      "mode": "flash"
+    },
+    {
+      "at": 337,
+      "shot": "sail",
+      "first": 57,
+      "engines": [
+        "godot"
+      ],
+      "mode": "flash"
+    },
+    {
+      "at": 370,
+      "shot": "sail",
+      "first": 90,
+      "engines": [
+        "unity"
+      ],
+      "mode": "flash"
+    },
+    {
+      "at": 402,
+      "shot": "sail",
+      "first": 122,
+      "engines": [
+        "unreal"
+      ],
+      "mode": "flash"
+    },
+    {
+      "at": 435,
+      "shot": "arc",
+      "first": 0,
+      "engines": [
+        "three"
+      ],
+      "mode": "feature",
+      "title": "打开网页，就能逛珠海",
+      "caption": "在线漫游"
+    },
+    {
+      "at": 566,
+      "shot": "steps",
+      "first": 28,
+      "engines": [
+        "three"
+      ],
+      "mode": "cost",
+      "title": "水面和地面，各渲染一次倒影",
+      "caption": "还需要适配不同浏览器"
+    },
+    {
+      "at": 697,
+      "shot": "plaza",
+      "first": 22,
+      "engines": [
+        "godot"
+      ],
+      "mode": "feature",
+      "title": "用脚本快速搭出游戏原型",
+      "caption": "开源引擎"
+    },
+    {
+      "at": 828,
+      "shot": "steps",
+      "first": 42,
+      "engines": [
+        "godot"
+      ],
+      "mode": "cost",
+      "title": "玻璃反光取自固定位置",
+      "caption": "镜头靠近，倒影的位置可能偏移"
+    },
+    {
+      "at": 959,
+      "shot": "crest",
+      "first": 39,
+      "engines": [
+        "unity"
+      ],
+      "mode": "feature",
+      "title": "同一套 C# 工具，多端复用",
+      "caption": "跨平台开发"
+    },
+    {
+      "at": 1090,
+      "shot": "coast",
+      "first": 113,
+      "engines": [
+        "unity"
+      ],
+      "mode": "cost",
+      "title": "先拍倒影，再渲染主画面",
+      "caption": "两台相机要按设备调整分辨率"
+    },
+    {
+      "at": 1221,
+      "shot": "skyline",
+      "first": 87,
+      "engines": [
+        "unreal"
+      ],
+      "mode": "feature",
+      "title": "看天光怎样照亮背光面",
+      "caption": "Lumen 动态间接光"
+    },
+    {
+      "at": 1352,
+      "shot": "dusk",
+      "first": 24,
+      "engines": [
+        "unreal"
+      ],
+      "mode": "cost",
+      "title": "实时调整夜景灯光",
+      "caption": "项目首次编译和生成距离场需要时间"
+    },
+    {
+      "at": 1482,
+      "shot": "bay",
+      "first": 15,
+      "engines": [
+        "three",
+        "unity"
+      ],
+      "mode": "divide",
+      "title": "留意渔船之间的金色反光",
+      "caption": "同一个落日，水面亮斑的宽度有何不同？"
+    },
+    {
+      "at": 1744,
+      "shot": "dusk",
+      "first": 4,
+      "engines": [
+        "godot",
+        "unreal"
+      ],
+      "mode": "divide",
+      "title": "看光线怎样从贝壳下缘淡开",
+      "caption": "留意最亮的地方，还能不能看清接缝"
+    },
+    {
+      "at": 2006,
+      "shot": "arc",
+      "first": 72,
+      "engines": [
+        "unity",
+        "three",
+        "unreal",
+        "godot"
+      ],
+      "mode": "four",
+      "title": "同一座日月贝，你最喜欢哪一版？",
+      "caption": ""
+    },
+    {
+      "at": 2137,
+      "shot": "plaza",
+      "first": 31,
+      "engines": [
+        "three"
+      ],
+      "mode": "decision",
+      "title": "网页版，继续用 Three.js",
+      "caption": "直接在浏览器里逛珠海"
+    },
+    {
+      "at": 2268,
+      "shot": "bay",
+      "first": 135,
+      "engines": [
+        "unreal"
+      ],
+      "mode": "decision",
+      "title": "桌面版，选 UE5",
+      "caption": "继续打磨写实的珠海开放世界"
+    },
+    {
+      "at": 2399,
+      "shot": "skyline",
+      "first": 24,
+      "engines": [
+        "unity"
+      ],
+      "mode": "end",
+      "title": "场景和代码已开源",
+      "caption": "github.com/makerjackie/riyuebei-engine-lab"
+    }
+  ]
+}

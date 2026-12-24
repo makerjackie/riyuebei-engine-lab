@@ -34,6 +34,17 @@ python tools/prepare.py --check
 
 [看图和技术取舍](docs/comparison.md)列出值得暂停的机位。正式对比采用固定时间步逐帧导出。渲染器、内部采样率、反射分辨率、光照和曝光各有调整，未统一渲染成本。画面中能看到的差异与本次实现有关。仅在 Windows 桌面环境中录制。
 
+## 一次复拍多个版本
+
+准备好各自的运行环境后，执行下方命令。第一行复拍同一帧，第二行仅列出全部 36 个采集任务。
+
+```sh
+python tools/shoot.py --engine all --shot bay --frame 150 --output renders/one
+python tools/shoot.py --engine all --shot all --full --dry-run
+```
+
+[原帧与构图验证](docs/validation.md)包含 8,400 帧的检查摘要、162 次同机位对照和单帧复拍差异。[影片与对照页制作步骤](edit/README.md)说明如何从 PNG 生成无损卷、双路对照片段、横版剪辑与封面。可单独运行 `python tools/test_shoot.py` 检查采集计划，安装剪辑依赖并准备场景后用 `python edit/test_cut.py` 检查时间表。
+
 ## 检查导出
 
 把同一引擎、同一机位的帧放在 `renders/<engine>/<shot>/00000.png` 这样的路径。新建 `jobs.json` 如下。下例只检查两张照片，改为 `"first":0,"end":300` 可检查整段运动。

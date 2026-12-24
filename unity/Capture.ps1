@@ -4,7 +4,7 @@ param(
     [int] $First = 0,
     [int] $End = -1,
     [ValidateRange(1,3)][int] $Scale = 2,
-    [ValidateRange(-8,8)][double] $Ev = 0,
+    [ValidateRange(-8,8)][double] $ExposureEV = 0,
     [string] $Stage = (Join-Path $PSScriptRoot '..\stage'),
     [string] $OutputDir
 )
@@ -26,9 +26,9 @@ if (-not $OutputDir) { $OutputDir = Join-Path $PSScriptRoot "Captures\$Shot" }
 $directory = New-Item -ItemType Directory -Path $OutputDir -Force
 $log = Join-Path $directory.FullName "Unity-$First-$End.log"
 $arguments = @(
-    '-batchmode', '-force-d3d11', '-stage', ('"{0}"' -f $Stage),
+    '-batchmode', '-force-d3d11', '-job-worker-count', '2', '-stage', ('"{0}"' -f $Stage),
     '-shot', ('"{0}"' -f $Shot), '-first', $First, '-end', $End, '-scale', $Scale,
-    '-ev', $Ev.ToString([Globalization.CultureInfo]::InvariantCulture),
+    '-ev', $ExposureEV.ToString([Globalization.CultureInfo]::InvariantCulture),
     '-out', ('"{0}"' -f $directory.FullName), '-logFile', ('"{0}"' -f $log)
 )
 $run = Start-Process -FilePath $player -ArgumentList $arguments -WorkingDirectory $PSScriptRoot -Wait -PassThru

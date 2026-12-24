@@ -54,7 +54,7 @@ BayLab.exe -batchmode -force-d3d11 -stage "<场景目录>" -shot dusk -first 17 
 
 - `-out` 触发离屏截图，批处理必须提供。保留 GPU 渲染，不使用 `-nographics`。完成后退出码为 0，日志含 `[Bay] Complete`。
 - `-shot` 取 `shots.json` 内的 id，大小写敏感。`-scale` 是主相机的线性采样倍数，1 为快速预览，2 在 2560×1440 渲染后以 4 个样本合成每个像素，3 为 9 个。输出一直为 1280×720 的 8 位 sRGB PNG。截图默认 2，预览默认 1。
-- `-ev` 仅用于校色，默认固定为 0，跨引擎对比保留默认值。每段开头在首个指定姿态预热两次，光照与波浪取自轨道时间。每个文件先写入 `.part`，成功后原子更名。
+- 可执行文件的 `-ev`（在 PowerShell 脚本中用 `-ExposureEV` 传入）仅用于校色，默认固定为 0，跨引擎对比保留默认值。每段开头在首个指定姿态预热两次，光照与波浪取自轨道时间。每个文件先写入 `.part`，成功后原子更名。
 - 后台导出会先提交倒影相机，再提交主相机。默认发出 `RenderPipeline.StandardRequest`，首帧读回会检查全黑或大面积洋红色错误。排查渲染管线时，可在播放器参数中增加 `-single-camera`，为两台相机分别发出 [URP 单相机请求](https://docs.unity3d.com/6000.3/Documentation/Manual/urp/User-Render-Requests.html)。
 
 ### 分段复拍检查

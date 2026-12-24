@@ -39,3 +39,14 @@ unity/*.csproj
 unity/*.sln
 godot/.godot/
 godot/*.import
+reels/
+web/motion/
+web/covers/
+web/press/
+*.mp4
+*.mkv
+*.wav
+*.ttf
+*.otf
+.venv-*/
+.ruff_cache/

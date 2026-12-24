@@ -8,7 +8,6 @@ marketplace assets, save files or user vehicles are needed.
 import argparse
 import gzip
 import json
-import math
 from pathlib import Path
 import struct
 import shutil
@@ -41,8 +40,10 @@ def archive(path):
             faces = np.frombuffer(f.read(4*ni), "<u4").reshape(-1, 3)
             if len(verts) != nv or faces.size != ni or faces.max() >= nv:
                 raise ValueError("bad topology")
-            # The source stores north-positive, left-handed vectors with clockwise fronts.
-            # Reflect into ENU(-north): this also restores CCW fronts.
+            # The source stores north-positive, left-handed coordinates.
+            # Convert both attributes and orientation explicitly. The source
+            # stores triangles whose cross product follows the stored normals.
+            faces = np.ascontiguousarray(faces[:, [0, 2, 1]])
             verts["p"][:, 2] *= -1
             verts["n"][:, 2] *= -1
             yield mat, verts, faces

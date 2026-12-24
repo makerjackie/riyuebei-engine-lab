@@ -8,7 +8,18 @@
 
 ## 复现实验
 
-仓库正在分阶段发布。第一阶段提供[场景约定](docs/contract.md)、[摄影机轨道](tools/shots.py)和可选的素材加工工具。场景包和四个渲染工程将在完成实机验证后补入。在工程目录中运行 `python tools/shots.py` 可生成九条逐帧轨道。
+使用 Python 3.10 或以上版本执行下面两步。准备场景只用 Python 标准库。脚本下载并校验[固定版本的三维场景](https://github.com/makerjackie/riyuebei-engine-lab/releases/tag/stage-v1)，然后在 `stage/` 生成九条逐帧轨道。工作目录建议预留 600 MB，不包含编辑器和它们的缓存。
+
+```sh
+python tools/prepare.py
+python tools/prepare.py --check
+```
+
+已经下载过压缩包的用户可用 `python tools/prepare.py --archive /path/to/stage-v1.tar.xz` 离线安装。校验如发现本地编辑过的素材，先另存再决定是否用 `--repair` 恢复。若需要保留自己改过的相机数据，也请在运行安装脚本前另存 `shots.json`。
+
+共用资产包从 235.50 MB 压到 78.65 MB，解压后逐文件比对 SHA-256。包括 734 个网格批次、2,724,894 个三角形、51 张表面纹理和 5 张天空 HDR。日贝最高 90 m，月贝 60 m。还原以外观与摄影为目标，包含静止的游客、船舶和部分艺术调整。数据不含私有游戏剧情、控制器、声音或商业引擎。
+
+[场景交换约定](docs/contract.md) · [镜头生成器](tools/shots.py) · [可选的原始数据加工步骤](docs/dressing.md)。额外安装 NumPy 后可以执行 `python tools/verify_stage.py` 检查几何和轨道。`python tools/test_prepare.py` 用离线小样验证安装与错误恢复。
 
 ## 来源与许可
 

@@ -16,9 +16,13 @@ Evidence/
 output/
 renders/
 local/
-stage/scene.bin
-stage/*.part
-stage/.ready
+stage/
+staging/
+artifacts/
+Unpublished/
+__MACOSX/
+*.bak
+*.part
 unreal/Binaries/
 unreal/Intermediate/
 unreal/Saved/

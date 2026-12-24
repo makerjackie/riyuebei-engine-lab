@@ -21,6 +21,37 @@ python tools/prepare.py --check
 
 [场景交换约定](docs/contract.md) · [镜头生成器](tools/shots.py) · [可选的原始数据加工步骤](docs/dressing.md)。额外安装 NumPy 后可以执行 `python tools/verify_stage.py` 检查几何和轨道。`python tools/test_prepare.py` 用离线小样验证安装与错误恢复。
 
+## 选一个版本，复拍同一帧
+
+下面四个工程互相独立，都从上一步的 `stage/` 读模型或生成对应引擎的资产。点开各自的说明获取启动、漫游和拍摄命令。第一张建议看 `bay` 第 150 帧，拍摄区间为 `[150, 151)`。
+
+| 入口 | 本次配置 | 适合做什么 | 这里的额外工作 |
+| --- | --- | --- | --- |
+| [Three.js](three/README.md) | r188 · WebGL 2 | 直接在网页里看展、漫游 | 自写倒影与多重采样，处理浏览器差异 |
+| [Godot](godot/README.md) | 4.8 · Forward+ | 用脚本快速做小型交互原型 | 调整反射探针的位置和更新策略 |
+| [Unity](unity/README.md) | 6.3 LTS · URP 17.3 | 复用 C# 工具，组织多平台项目 | 维护双相机顺序和不同分辨率的渲染目标 |
+| [Unreal Engine](unreal/README.md) | 5.9 · DX12 · 软件 Lumen | 写实桌面场景与动态光照 | 首次编译、生成资产与管理图形预算 |
+
+[看图和技术取舍](docs/comparison.md)列出值得暂停的机位。正式对比采用固定时间步逐帧导出。渲染器、内部采样率、反射分辨率、光照和曝光各有调整，未统一渲染成本。画面中能看到的差异与本次实现有关。仅在 Windows 桌面环境中录制。
+
+## 检查导出
+
+把同一引擎、同一机位的帧放在 `renders/<engine>/<shot>/00000.png` 这样的路径。新建 `jobs.json` 如下。下例只检查两张照片，改为 `"first":0,"end":300` 可检查整段运动。
+
+```json
+[
+  {"engine":"three","shot":"bay","first":150,"end":151},
+  {"engine":"unreal","shot":"bay","first":150,"end":151}
+]
+```
+
+```sh
+python -m pip install numpy opencv-python-headless
+python tools/check_frames.py renders --list jobs.json --report audit.json --align
+```
+
+[检查器](tools/check_frames.py)核对缺帧、尺寸、明暗异常、重复帧和镜头跳变。对齐检查仅估计平移，置信度低的配对会标为 unknown。反光或曝光不同都可能影响图像估计，需要结合原帧复核。
+
 ## 来源与许可
 
 原创程序代码采用 [MIT](LICENSE)。场景数据、天空、引擎和其他第三方资源分别遵循[各自的许可](docs/credits.md)。仓库不包含商业引擎、Fab 资源或完整私有游戏。

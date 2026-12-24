@@ -6,6 +6,24 @@
 
 四个实现共用一份米制几何、一组环境图、相同的摄影机路径和太阳方向。每个引擎独立处理水面、材质、阴影、反射、抗锯齿和色调映射。这样能对齐构图并查看具体差异。结果只代表本次代码和设置，不能据此给引擎的画质上限或性能排名。
 
+| Three.js · WebGL 2 | Unity · URP |
+|:---:|:---:|
+| [![Three.js 海湾](web/posters/three/bay.webp)](web/posters/three/bay.webp) | [![Unity 海湾](web/posters/unity/bay.webp)](web/posters/unity/bay.webp) |
+| **Godot · Forward+** | **Unreal Engine 5 · Lumen** |
+| [![Godot 海湾](web/posters/godot/bay.webp)](web/posters/godot/bay.webp) | [![UE5 海湾](web/posters/unreal/bay.webp)](web/posters/unreal/bay.webp) |
+
+同一个 `bay` 机位的第 150 帧。点击图片放大，先看渔船之间的反光，再看剧院背光面的接缝。画面 © MakerJackie，地图 © OpenStreetMap contributors、OpenMapTiles，经 OpenFreeMap，含 CMAB v7 等[数据与改编](docs/credits.md)。
+
+## 不装引擎也能看
+
+下载代码，在仓库根目录运行以下命令，打开 [本机对照页](http://127.0.0.1:8808/)。静态版自带 36 张引擎截图，支持左右拖动分界线、切换引擎、四屏盲猜和全屏查看。数字键 1 至 9 换镜头，X 换边，F 放大。网页只需要静态文件服务。需要双路同步播放或复刻影片时，请看[影片制作步骤](edit/README.md)。
+
+```sh
+python -m http.server 8808 --bind 127.0.0.1 --directory web
+```
+
+在这个项目里，我们会把点开链接就能逛的网页版留给 Three.js，写实桌面游戏继续使用 UE5。若工作重点是复用跨平台 C# 工具，可以优先看 Unity URP。若需要开源、可改底层并快速验证玩法，可以先看 Godot。Three.js 是三维渲染库，本文为了行文简便，将它和三款游戏引擎放在一起讨论。
+
 ## 复现实验
 
 使用 Python 3.10 或以上版本执行下面两步。准备场景只用 Python 标准库。脚本下载并校验[固定版本的三维场景](https://github.com/makerjackie/riyuebei-engine-lab/releases/tag/stage-v1)，然后在 `stage/` 生成九条逐帧轨道。工作目录建议预留 600 MB，不包含编辑器和它们的缓存。

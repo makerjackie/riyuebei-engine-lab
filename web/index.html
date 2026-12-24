@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101113">
+  <meta name="description" content="同一座珠海日月贝，同一条摄影机轨道。拖动分界线，对照 Three.js、Godot、Unity 和 Unreal Engine 的水面、灯光与材质。">
+  <title>珠海日月贝 · 四引擎画面对照 — MakerJackie</title>
+  <link rel="icon" href="lens.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preload" href="posters/three/bay.webp" as="image">
+  <link rel="preload" href="posters/unreal/bay.webp" as="image">
+  <script type="module" src="lab.js"></script>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4.5Q6 3 7.5 4L21 12 7.5 20Q6 21 6 19.5Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M5 4h5v16H5zM14 4h5v16h-5z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-6-5 6 6 6-6M4 16v5h16v-5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="i-split" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="2"/><path d="M12 1v22"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M2 8h19l-5-5M22 16H3l5 5"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="2" y="2" width="8" height="8" rx="1"/><rect x="14" y="2" width="8" height="8" rx="1"/><rect x="2" y="14" width="8" height="8" rx="1"/><rect x="14" y="14" width="8" height="8" rx="1"/></symbol>
+    <symbol id="i-size" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5"/></symbol>
+    <symbol id="i-mini" viewBox="0 0 24 24"><path d="M3 8h5V3m13 5h-5V3M8 21v-5H3m13 5v-5h5"/></symbol>
+    <symbol id="i-select" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></symbol>
+    <symbol id="i-grip" viewBox="0 0 32 24"><path d="m11 6-6 6 6 6m10-12 6 6-6 6"/></symbol>
+  </defs>
+</svg>
+<header class="mast wrap">
+  <a class="brand" href="#top" aria-label="MakerJackie 城市实验室"><img src="lens.svg" width="32" height="27" alt=""><b>MakerJackie</b><span>城市实验室</span></a>
+  <nav aria-label="页面导航"><a href="#results">引擎选型</a><a href="#method">实验方法</a><a href="#press" id="press-nav" hidden>发布素材</a><a class="git" href="https://github.com/makerjackie/riyuebei-engine-lab" target="_blank" rel="noopener">GitHub <svg><use href="#i-arrow"/></svg></a></nav>
+</header>
+<main id="top" class="wrap">
+  <div class="intro">
+    <div>
+      <p class="kicker"><span class="tick"></span> ZHUHAI OPERA HOUSE <i></i> 22°17′N &nbsp; 113°35′E</p>
+      <h1>AI 重建珠海日月贝<span class="slash"> / </span><span>四引擎对照</span></h1>
+    </div>
+    <button class="cta" id="watch" type="button" hidden><svg><use href="#i-play"/></svg>播放对比片 <span id="cut-length"></span></button>
+  </div>
+  <noscript>启用 JavaScript 可左右拖动画面，在四个引擎间切换。下方也有文字版的对比说明。</noscript>
+  <section id="lab" aria-label="镜头对照">
+    <div id="deck">
+      <div class="modes">
+        <div role="group" aria-label="显示方式" class="tabs">
+          <button type="button" aria-pressed="true" id="split-tab"><svg><use href="#i-split"/></svg>左右对照</button>
+          <button type="button" aria-pressed="false" id="blind-tab"><svg><use href="#i-grid"/></svg>四屏盲猜</button>
+        </div>
+        <div class="guide"><span id="tech" aria-live="polite">同一模型 · 同一机位</span><span class="guide-sep"></span><button id="focus" type="button" title="放大对照（F）" aria-label="放大对照"><svg><use href="#i-size"/></svg></button></div>
+      </div>
+      <div id="screen">
+        <div id="compare">
+          <div class="frame" id="left">
+            <img src="posters/three/bay.webp" alt="Three.js 日落海湾" draggable="false" width="1280" height="720" fetchpriority="high">
+            <video muted playsinline preload="none" aria-hidden="true" disablepictureinpicture></video>
+          </div>
+          <div class="frame" id="right">
+            <img src="posters/unreal/bay.webp" alt="UE5 日落海湾" draggable="false" width="1280" height="720" fetchpriority="high">
+            <video muted playsinline preload="none" aria-hidden="true" disablepictureinpicture></video>
+          </div>
+          <div class="marker" aria-hidden="true"><span><svg viewBox="0 0 32 24"><use href="#i-grip"/></svg></span></div>
+          <div id="wipe" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="54" aria-label="左右拖动，改变两个引擎的可见比例"></div>
+          <div class="pair">
+            <label class="tag"><span class="dot"></span><strong>Three.js</strong><select id="a" aria-label="左侧引擎"></select><svg><use href="#i-select"/></svg></label>
+            <button type="button" class="swap" id="swap" aria-label="交换左右引擎" title="交换左右（X）"><svg><use href="#i-swap"/></svg></button>
+            <label class="tag"><span class="dot"></span><strong>UE5</strong><select id="b" aria-label="右侧引擎"></select><svg><use href="#i-select"/></svg></label>
+          </div>
+        </div>
+        <div id="quiz" hidden></div>
+        <div id="screen-note" role="status" hidden></div>
+      </div>
+      <div class="transport">
+        <div id="motion" hidden>
+          <button type="button" id="play"><svg><use href="#i-play"/></svg><span>同步播放</span></button>
+          <input id="seek" type="range" min="0" max="299" step="1" value="150" aria-label="共同帧号">
+          <output id="clock" for="seek">05.00 / 10s</output>
+        </div>
+        <div class="help" id="hint">左右拖动分界线，点画面上方的引擎名切换版本</div>
+        <div id="answer" hidden><span id="verdict" role="status"></span><button type="button" id="again">换一题</button></div>
+      </div>
+    </div>
+    <aside class="rail" aria-label="选择镜头">
+      <div class="rail-top"><h2>镜头</h2><span><b id="current">01</b> / 09</span></div>
+      <div id="shots" role="group" aria-label="九个机位"></div>
+    </aside>
+  </section>
+  <section class="look"><p class="mono" id="outline">01 &nbsp; / &nbsp; 日落海湾</p><p id="observation"></p></section>
+
+  <section class="editorial" id="results">
+    <div class="section-title"><p class="kicker"><span class="tick"></span> ENGINE NOTES</p><h2>做城市游戏，怎么选？</h2></div>
+    <p class="lead">我会把珠海开放世界的桌面版放在 UE5 里做，把点开链接就能逛的网页版留给 Three.js。如果团队已有成熟的 C# 工具，我会优先考虑 Unity。小团队想开源整个原型，我会先试 Godot。</p>
+    <table class="matrix">
+      <thead><tr><th scope="col">渲染方案</th><th scope="col">适用场景</th><th scope="col">这次的优势</th><th scope="col">需要投入的地方</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Three.js<small>r188 · WebGL 2</small></th><td>网页漫游、互动展厅</td><td>能与网页界面共用同一套交互，打开链接就能看。</td><td>自己安排水面、地面倒影和采样，检查浏览器兼容性。</td></tr>
+        <tr><th scope="row">Godot<small>4.8 · Forward+</small></th><td>开源游戏、小团队原型</td><td>用脚本改灯光和场景，主相机和镜像相机能共享改动。</td><td>门厅的反射探针只采集一次，近景和动态物体需另调。</td></tr>
+        <tr><th scope="row">Unity<small>6.3 · URP 17.3</small></th><td>跨端制作、已有 C# 工具的团队</td><td>预览与离屏拍摄复用同一个播放器，指定帧容易复拍。</td><td>要管理双相机的渲染顺序、纹理尺寸和各档画质。</td></tr>
+        <tr><th scope="row">Unreal Engine<small>5.9 · DX12</small></th><td>桌面写实游戏、建筑演示</td><td>用 Lumen 处理动态间接光和反射，适合反复调整布光。</td><td>首次编译和网格转换需要时间，额外的倒影视角也占用显卡资源。</td></tr>
+      </tbody>
+    </table>
+  </section>
+  <section class="editorial methods" id="method">
+    <div class="section-title"><p class="kicker"><span class="tick"></span> METHODOLOGY</p><h2>如何做到同机位</h2></div>
+    <div>
+      <p class="lead">为方便比较，这里把 Three.js 这个三维渲染库和三个游戏引擎放在一起。用 AI 协助编写四套渲染代码。先统一模型、天空、太阳方向和每帧的机位，再按各自的渲染方式调材质、灯光和海水。</p>
+      <details open><summary>四个工程共用的提示词</summary>
+        <p id="prompt">请在真实三维空间中，写实地还原珠海大剧院「日月贝」。尽可能还原双贝的尺度、辐射状穿孔铝板、玻璃门厅、临海广场、海面反射、远山和城市天际线。白天要能看清构造，日落要有空气透视，入夜要保留照明层次。支持自由移动和逐帧复拍。</p>
+        <button type="button" class="text-btn" data-copy="prompt"><svg><use href="#i-copy"/></svg>复制提示词</button>
+      </details>
+      <details><summary>这次控制了哪些变量？</summary>
+        <p>同一台 Windows 电脑，同一张 RTX 4060 Ti。四个版本共用约 272 万个三角形的场景、5 张 HDR 天空和 9 条相机轨道。镜头轨道每秒记录 30 个位置、目标点和视角。输出为 1280 × 720。</p>
+        <p>四个版本的曝光、雾、采样、色调映射与倒影分辨率分别调过。拍摄采用固定时间步逐帧导出，视频帧率不代表游玩帧率。这里比较本次实现，不给引擎的画质上限或性能排位。</p>
+      </details>
+      <details><summary>四个画面能对齐到什么程度？</summary>
+        <p>9 个机位各抽首、中、末帧，四个版本两两比对。在这 162 次测试中，边缘图的最大估计平移为 0.79 像素。它可以检查构图是否明显偏移，不能验证建筑尺寸是否和实地完全相符。</p>
+        <a class="text-btn" href="https://github.com/makerjackie/riyuebei-engine-lab/blob/main/docs/validation.md" target="_blank" rel="noopener">核对原帧检查记录 <svg><use href="#i-arrow"/></svg></a>
+      </details>
+      <details><summary>能自己复拍吗？</summary>
+        <p>仓库包含代码、场景下载与校验脚本、摄影机轨道和每个引擎的运行说明。场景包约 78.65 MB，另需安装所选的引擎。对照页展示各引擎导出的画面，经过压缩，细节请以原始导出的 PNG 为准。</p>
+        <a class="text-btn" href="https://github.com/makerjackie/riyuebei-engine-lab#readme" target="_blank" rel="noopener">去 GitHub 看复拍步骤 <svg><use href="#i-arrow"/></svg></a>
+      </details>
+    </div>
+  </section>
+  <section class="editorial" id="press" hidden>
+    <div class="section-title"><p class="kicker"><span class="tick"></span> PRESS KIT</p><h2>视频与发布素材</h2></div>
+    <div id="downloads"></div>
+    <div id="covers"></div>
+    <div id="copydesk"></div>
+  </section>
+</main>
+<footer class="wrap"><b>MakerJackie <span aria-hidden="true">/</span> 珠海大剧院</b>
+<p>美术重建，部分地形、建筑与布光经调整。地图数据 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>、OpenMapTiles，经 OpenFreeMap，ODbL。建筑轮廓 CMAB v7 © Zhang、Zhao &amp; Long，CC BY 4.0。高程取自 Terrain Tiles，部分环境取自 Poly Haven。<a href="https://github.com/makerjackie/riyuebei-engine-lab/blob/main/docs/credits.md">完整署名与许可 ↗</a></p>
+</footer>
+<dialog id="cinema" aria-label="日月贝四引擎对比片">
+  <div class="movie-bar"><strong>珠海日月贝 <span> / 四引擎实机对比</span></strong>
+    <select id="cut-variant" aria-label="影片版本" hidden></select>
+    <button id="close" type="button" autofocus aria-label="关闭影片"><svg><use href="#i-close"/></svg></button></div>
+  <video id="feature" controls playsinline preload="none"></video>
+  <div id="chapters"></div>
+  <p id="film-fallback" hidden>此浏览器暂时无法播放，请从发布素材下载 MP4。</p>
+</dialog>
+<div class="toast" id="notice" role="status" hidden></div>
+</body>
+</html>

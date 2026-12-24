@@ -1,0 +1,60 @@
+// Directional swell, short gravity waves, and a projected second camera.
+// k is radians per metre. Break up coherence before evaluating the lobes.
+// The broad derivatives start with the actual displacement in Displace.ush.
+float2 p=float2(PositionCm.y,-PositionCm.x)*.01;
+float t=Climate.y;
+float2 k0=float2(-.448,.308), k1=float2(.241,.35), k2=float2(-.531,.963), k3=float2(.89,1.64);
+float2 g=k0*.055*cos(dot(p,k0)-1.86*t)+k1*.033*cos(dot(p,k1)-2.04*t+.46);
+g+=k2*.017*cos(dot(p,k2)-3.12*t+.76)-k3*.010*sin(dot(p,k3)-3.86*t);
+float2 j=p+1.47*sin(p.yx*float2(.171,.094)+.21*t)+.31*sin(p.xy*.693-t*.27);
+j+=.96*cos(.278*p.yx+.154*p.xy+.32*t)+.124*sin(1.27*p.xy-.57*t);
+float2 axis=float2(-.82,.57);
+float footprint=max(length(ddx(j)),length(ddy(j)));
+float roughBand=saturate(.54+.24*cos(p.x*.039+p.y*.12-t*.36)+.22*sin(p.x*.82-p.y*.22));
+float blur=0.;
+float2 band=float2(.162,.74);
+float rate=.507;
+[unroll] for(int i=0;i<18;i++)
+{
+    float f=float(i);
+    float phase=dot(axis,j)*rate-t*sqrt(rate*9.80665)+f*13.63;
+    float variation=dot(band,j)*rate*.25+t*.36;
+    float visible=1.-smoothstep(.37,2.35,footprint*rate);
+    blur+=1.-visible;
+    float c=cos(phase+1.32*sin(variation+.27*phase));
+    g+=visible*axis*(.012+.006*sin(f*1.454)+.008*roughBand)*c;
+    j+=.089*axis*c/max(1.,rate);
+    rate*=1.298;
+    band=axis;
+    axis=mul(float2x2(-.7142,.69994,-.69994,-.7142),axis);
+}
+float capillary=1.-smoothstep(.035,.32,footprint);
+float2 ripple=j*float2(8.32,13.94)+sin(j.yx*.9-t*.64)*2.;
+g+=capillary*(.019*sin(ripple+t*3.61)+.011*cos(ripple.yx*1.96+t*4.17));
+float3 N=normalize(float3(g.y,-g.x,1.));
+float3 V=normalize(EyeRay);
+float3 R=reflect(-V,N);
+float3 d=normalize(float3(R.y,abs(R.z),-R.x));
+float facing=saturate(dot(N,V));
+float fres=.023+.977*pow(1.-facing,5.);
+float2 polar=float2(.5+atan2(d.z,d.x)*.159154943,.5-asin(saturate(d.y))*.318309886);
+float3 air=Texture2DSampleLevel(SkyPlate,SkyPlateSampler,polar,1.52+blur*.145).rgb*Climate.z;
+float3 wet=lerp(float3(.014,.088,.101),float3(.006,.022,.041),Climate.x);
+float3 virtualRay=lerp(-V,R*float3(1.,1.,-1.),.32+.32*facing);
+float along=dot(virtualRay,PortAxis);
+float2 st=.5+float2(dot(virtualRay,PortSide),dot(virtualRay,PortUp))/max(.035,along);
+float2 mask=smoothstep(0.,.082,min(st,1.-st));
+float3 bay=Texture2DSampleLevel(Harbour,HarbourSampler,saturate(st),.39+blur*.066+roughBand*.47).rgb;
+float seen=saturate(mask.x*mask.y*step(.047,along));
+float3 incident=lerp(air,bay,seen);
+float3 sunTint=KeyRGB*lerp(float3(1.,.91,.81),float3(1.,.7,.46),Climate.x);
+float NdotL=saturate(dot(d,KeyDir));
+float disk=pow(NdotL,lerp(3600.,490.,blur/18.))*2.95+pow(NdotL,198.)*.41;
+float3 flash=disk*sunTint*(.43+.65*roughBand);
+float3 scatter=wet*(.81+.17*cos(.038*p.x-.091*p.y)+.03*sin(g.x*35.));
+Slope=N;
+SmoothSea=.73;
+Shimmer=(min(incident,3.45)*(.825-.055*roughBand)+flash)*fres
+        +scatter*(.125+.27*Climate.x)*(1.-fres);
+Conductor=.001;
+return scatter*((1.-fres)*.65);

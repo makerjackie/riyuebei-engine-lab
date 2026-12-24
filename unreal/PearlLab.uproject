@@ -1,0 +1,16 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "5.9",
+  "Category": "Experiments",
+  "Description": "Riyuebei / One opera house, four renderers",
+  "Modules": [
+    { "Name":"PearlLab", "Type":"Runtime", "LoadingPhase":"Default" },
+    { "Name":"PearlTools", "Type":"Editor", "LoadingPhase":"Default" }
+  ],
+  "Plugins": [
+    { "Name":"ProceduralMeshComponent", "Enabled":true },
+    { "Name":"ModelingToolsEditorMode", "Enabled":false },
+    { "Name":"Fab", "Enabled":false },
+    { "Name":"Bridge", "Enabled":false }
+  ]
+}

@@ -1,0 +1,167 @@
+// Shared fan coordinates for the two white screens. All spatial details are
+// drawn in building or surface space. No projected camera texture is used.
+struct PearlFinish
+{
+    float seamCoverage(float x, float r)
+    {
+        float footprint=max(fwidth(x),.0001);
+        float d=.5-abs(frac(x)-.5);
+        float nearMask=saturate(.5+(r-d)/footprint)*saturate(2.*r/footprint);
+        return lerp(nearMask,2.*r,smoothstep(.42,1.15,footprint));
+    }
+    float cellID(float2 p)
+    {
+        float3 k=frac(p.xyx*float3(.1031,.11369,.13787));
+        k+=dot(k,k.yzx+19.19);
+        return frac((k.x+k.y)*k.z);
+    }
+    float grain(float2 x)
+    {
+        float2 i=floor(x),w=frac(x);
+        w=w*w*(3.-2.*w);
+        return lerp(lerp(cellID(i),cellID(i+float2(1,0)),w.x),lerp(cellID(i+float2(0,1)),cellID(i+1.),w.x),w.y);
+    }
+};
+PearlFinish fn;
+float3 pos=float3(PositionCm.y,PositionCm.z,-PositionCm.x)*.01;
+float3 eye=float3(EyeRay.y,EyeRay.z,-EyeRay.x);
+float2 uv=St.xy;
+float4 img=Texture2DSample(Atlas,AtlasSampler,float2(uv.x,1.-uv.y));
+float3 albedo=Tint.rgb*img.rgb*(Colour.rgb*Colour.rgb);
+float night=saturate(Climate.x);
+float3 warm=float3(1.,.582,.292);
+float3 light=LightTint*night;
+float3 penumbra=lerp(float3(.041,.056,.083),float3(.009,.014,.028),night);
+int fx=int(round(Properties.z));
+int item=int(round(Sheet.z));
+float metal=Properties.x, rough=Properties.y;
+Coverage=Sheet.y>.001 ? saturate(.5+img.a-Sheet.y) : Sheet.x;
+float h=saturate((pos.y-8.32)/(fx==2?51.68:81.68));
+
+if(fx==1 || fx==2)
+{
+    float R=fx==1 ? 49.5 : 32.4;
+    float2 p=float2(uv.x,abs(uv.y)+.0001);
+    float r=length(p);
+    float2 q=float2(atan2(p.x,p.y)*43.2,r/1.16);
+    float panel=fn.cellID(floor(q));
+    float group=fn.cellID(floor(q*float2(.33,.125)));
+    float join=max(fn.seamCoverage(q.x,.022),fn.seamCoverage(q.y,.018));
+    float spoke=fn.seamCoverage(q.x*.5,.013);
+    float2 holes=p/.054;
+    float footprint=max(fwidth(holes.x),fwidth(holes.y));
+    holes.x+=.5*fmod(floor(holes.y),2.);
+    float radius=lerp(.242,.186,smoothstep(.58,1.81,r/R));
+    float bore=1.-smoothstep(radius-.018-.38*footprint,radius+.018+.38*footprint,length(frac(holes)-.5));
+    float hole=lerp(bore,3.14159*radius*radius,smoothstep(.12,.70,footprint));
+    float rim=saturate(length(float2(p.x/R,p.y/R-1.15)));
+    float2 steel=q+float2(eye.z,-eye.y)*.11;
+    float brace=max(fn.seamCoverage(.47*steel.x+.342*steel.y,.04),fn.seamCoverage(.47*steel.x-.342*steel.y,.04));
+    float ring=max(fn.seamCoverage(steel.y*.237,.028),fn.seamCoverage(steel.x*.5,.022));
+    float ribs=max(.74*brace,.67*ring);
+    float sheen=.96+.044*cos(3.141593*q.x)*(.80+.20*rim)+.068*(panel-.5)+.035*(group-.5);
+    float relief=1.-.58*join-.15*spoke;
+    float skin=lerp(sheen*relief*(1.-hole*.91)*(1.-ribs*.29),.78,step(uv.y,0.));
+    albedo=lerp(float3(.709,.778,.83),float3(.885,.854,.804),saturate(h*.8+.25*panel))*skin;
+    metal=.14;
+    rough=.39+.075*panel+.041*spoke;
+    float lobe=pow(saturate(.5+.5*cos(q.x*.54+.2)),3.)*pow(1.-h,3.5);
+    float through=(1.-ribs*.69)*(1.-join*.48)*(1.-spoke*.3);
+    float wash=.061+.34*pow(1.-h,1.53)+.97*pow(1.-h,5.1)+.26*lobe+.65*pow(1.-h,15.);
+    float3 phosphor=lerp(float3(1.,.713,.48),float3(.60,.742,1.),smoothstep(0.,.58,h));
+    light+=night*phosphor*wash*through*(1.-.22*smoothstep(.58,1.,rim))*(.918+.118*panel);
+    light+=night*float3(.031,.044,.073)*(1.-.64*join);
+    light+=albedo*penumbra*1.65;
+}
+else if(fx==3 || fx==4 || fx==22)
+{
+    float vertical=fn.seamCoverage(uv.x,.037);
+    float horizontal=fn.seamCoverage(uv.y,.041);
+    float mullion=max(vertical,horizontal);
+    float pane=fn.cellID(floor(uv));
+    albedo*=1.-.31*mullion;
+    light*=lerp(.74,1.19,pane)*(1.-.73*mullion);
+    if(fx==4) light+=night*warm*.40*(1.-mullion);
+    if(fx==22) rough=max(.13,rough-.065);
+}
+else if(fx==6 || fx==7 || fx==9 || fx==10 || fx==16 || fx==5)
+{
+    float variation=fn.grain(pos.xz*.136)+fn.grain(pos.xz*2.01)*.14;
+    float damp=(.36+.64*smoothstep(.32,1.33,variation))*(.11+.41*night);
+    albedo*=(1.-damp*.21)*(.90+.154*variation);
+    rough=lerp(rough,fx==7?.23:.33,damp);
+    if(fx==16||fx==5)
+    {
+        rough=.87;
+        albedo*=float3(.68,.92,.72);
+        float pool=exp(-.027*abs(pos.x-16.)-.024*abs(pos.z+54.));
+        pool+=exp(-.038*abs(pos.x+62.)-.027*abs(pos.z-6.));
+        light+=night*float3(.011,.018,.023)*(.38+.92*pool);
+    }
+    if(fx==6 || fx==7 || fx==10)
+    {
+        float strip=exp(-.032*abs(pos.x)*abs(pos.x))*exp(-.05*abs(pos.z-69.));
+        light+=night*warm*strip*(.042+.08*variation);
+    }
+}
+else if(fx==18)
+{
+    float2 q=uv*6.;
+    float2 pixel=max(fwidth(q),.006);
+    float2 cell=floor(q);
+    float seed=fn.cellID(cell+float2(item,41.));
+    float room=fn.cellID(floor(cell*float2(.33,.5))+item);
+    float on=smoothstep(.71,.86,seed*.69+room*.31);
+    float2 edge=saturate(.5+(float2(.316,.245)-abs(frac(q)-.5))/pixel);
+    float nearWindow=edge.x*edge.y*on;
+    float overlap=saturate((max(pixel.x,pixel.y)-.34)*.57);
+    float tint=fn.cellID(floor(pos.xz/32.)+item);
+    float power=lerp(nearWindow,.034*(.32+tint),overlap);
+    light+=lerp(float3(1.,.599,.318),float3(.522,.78,1.),room)*power*night*.71;
+}
+else if(fx==33)
+{
+    rough=max(.087,rough);
+    float spandrel=fn.seamCoverage(uv.x*.25,.018);
+    float vitrine=fn.cellID(floor(float2(uv.x*.12,0)));
+    light*=lerp(.64,1.24,vitrine)*(1.-.87*spandrel);
+    Coverage=clamp(Coverage+.09,.15,.77);
+}
+else if(fx==12 || fx==24)
+{
+    float tint=.86+.21*fn.grain(pos.xz*.15);
+    albedo*=float3(.85,1.,.81)*tint;
+    rough=.82;
+}
+else if(fx==20)
+{
+    albedo*=.66+.21*fn.grain(pos.xz*.027)+.15*fn.grain(pos.xz*.112);
+    albedo=lerp(albedo,min(albedo,float3(.083,.114,.098)),smoothstep(6.,32.,pos.y));
+}
+if(item==21 || item==22 || item==26 || item==29)
+{
+    light+=night*warm*(item==29?.67:.076);
+}
+if(item==25 || item==27 || item==19)
+{
+    light+=night*float3(.01,.014,.019);
+}
+if(fx==14) light*=max(img.a,.08);
+if(fx!=11 && fx!=1 && fx!=2)
+{
+    light+=penumbra*albedo*lerp(1.08,.46,smoothstep(14.,120.,pos.y));
+    if (max(abs(pos.x),abs(pos.z))<225. && pos.y<10. && fx!=20)
+    {
+        float lowSide=1.-smoothstep(0.,32.,abs(pos.y-7.));
+        light+=night*float3(.007,.009,.016)*lowSide;
+    }
+    if (abs(pos.x)<120. && abs(pos.z)<190. && pos.y < 1.2)
+    {
+        float doors=exp(-abs(pos.z-72.)*.137)*exp(-abs(pos.x)*.018);
+        light+=night*warm*doors*.038;
+    }
+}
+MetalOut=saturate(metal);
+RoughOut=clamp(rough,.078,.98);
+Illumination=max(light,0.);
+return clamp(albedo,0.,.99);

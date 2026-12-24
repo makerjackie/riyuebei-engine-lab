@@ -1,0 +1,8 @@
+// Vertical geometry motion in centimetres. Keep the shoreline calm.
+float2 sea=float2(PositionCm.y,-PositionCm.x)*.01;
+float t=Climate.y;
+float longRoll=sin(dot(sea,float2(-.448,.308))-1.86*t)*.085;
+longRoll+=sin(dot(sea,float2(.241,.35))-2.04*t+.46)*.049;
+longRoll+=sin(dot(sea,float2(-.531,.963))-3.12*t+.76)*.023;
+float chop=cos(dot(sea,float2(.89,1.64))-3.86*t)*.014;
+return float3(0.,0.,(longRoll+chop)*100.);

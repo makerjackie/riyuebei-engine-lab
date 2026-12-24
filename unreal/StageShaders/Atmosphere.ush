@@ -1,0 +1,5 @@
+float3 d=normalize(float3(-EyeRay.y,-EyeRay.z,EyeRay.x));
+float2 uv=float2(.5+atan2(d.z,d.x)*.159154943,.5-asin(clamp(d.y,-1.,1.))*.318309886);
+float3 sky=Texture2DSampleLevel(SkyPlate,SkyPlateSampler,uv,0.).rgb*Climate.z;
+float3 low=lerp(Skyline.rgb*.18,Skyline.rgb,smoothstep(-.33,.02,d.y));
+return lerp(low,sky,smoothstep(-.033,.027,d.y));

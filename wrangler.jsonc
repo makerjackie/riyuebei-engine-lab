@@ -4,10 +4,19 @@
   "workers_dev": false,
   "preview_urls": false,
   "routes": [
-    { "pattern": "riyuebei.makerjackie.com", "custom_domain": true }
+    {
+      "pattern": "riyuebei.makerjackie.com",
+      "custom_domain": true
+    }
   ],
   "assets": {
     "directory": "./artifacts/site",
-    "not_found_handling": "none"
-  }
+    "not_found_handling": "none",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/media/*",
+      "/ocean.mp4"
+    ]
+  },
+  "main": "worker/media.mjs"
 }

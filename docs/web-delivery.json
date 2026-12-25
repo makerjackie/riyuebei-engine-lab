@@ -1,0 +1,353 @@
+{
+  "date": "2026-12-25",
+  "baseCommit": "b56d7b1e1df3fee9a65de0a32d47ba3937350005",
+  "stage": "stage-v1",
+  "host": {
+    "os": "macOS 27.0.1",
+    "architecture": "arm64",
+    "chrome": "159.0.8154.113",
+    "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
+    "node": "v26.14.0",
+    "python": "3.12.16",
+    "numpy": "2.5.5",
+    "zlib": "1.2.12"
+  },
+  "measurement": {
+    "mode": "WebGL 2 preview",
+    "width": 1280,
+    "height": 720,
+    "frame": 0,
+    "samplesPerPixel": 1,
+    "shadow": 2048,
+    "triangles": 2724894,
+    "origin": "local HTTP/1.1, static files without dynamic content coding",
+    "start": "navigation start",
+    "end": "complete synchronous RGBA8 readback after first preview draw, before hashing",
+    "cold": "fresh browser process per navigation, HTTP cache disabled, no service workers, filesystem and GPU caches retained after bay trials",
+    "httpBytes": "body plus response headers, no request or TCP overhead",
+    "bodyBytes": "server body byte counts matched browser encodedBodySize in every sample",
+    "zip": "ZIP DEFLATE level 6",
+    "extraction": "one warm-cache extraction after writing, including CRC, SHA-256 verification separately timed"
+  },
+  "packages": {
+    "original": {
+      "target": "Three.js r188 static web bundle, browser and HTTP server excluded",
+      "playerFiles": 82,
+      "playerBytes": 238022286,
+      "zipBytes": 111969044,
+      "sha256": "ca3b3c390e22eb07294a8adac9783810411a6adfef10775ea8d0b943dc6217cb",
+      "zipSeconds": 6.778,
+      "extractSeconds": 0.416,
+      "verifySeconds": 0.106,
+      "verifiedFiles": 82,
+      "transformSeconds": 0
+    },
+    "compact": {
+      "target": "Three.js r188 static web bundle, browser and HTTP server excluded",
+      "playerFiles": 116,
+      "playerBytes": 76910069,
+      "zipBytes": 74711092,
+      "sha256": "a7a354f739617d28081e29a212a172b75d3c955e5b72e717d61f744b5f419909",
+      "zipSeconds": 1.326,
+      "extractSeconds": 0.105,
+      "verifySeconds": 0.039,
+      "verifiedFiles": 116,
+      "transformSeconds": 9.587
+    }
+  },
+  "verification": {
+    "geometrySha256": "911019dff458928e14feadd99c2efb143b9215153fa6e1a223ef1a4cc3347ad3",
+    "byteLength": 166656204,
+    "blocks": 23,
+    "meshes": 734,
+    "textures": 51,
+    "skyHalfFloatSha256": {
+      "sky/ember.hdr": "71c7a74b35a003be43c938fd85856d5f29567c42051254a4da2240b1ed5e68f6",
+      "sky/clouds.hdr": "345b43b27a7c7dfe14ec1d2f913739b6f7453fd498a47fbd3380ae08d0604491",
+      "sky/west.hdr": "21a85ca0985671d63f7e7410e0b30e905b14c27016d8eaf364047b4570761140",
+      "sky/ink.hdr": "166da9782693a7dedbafa57fa5cfd2f2c4802892c0752234566a6f3701a02194",
+      "sky/gold.hdr": "3a31ce28bb2e36db964eed9c47daee2fd81c501ba34442088859d8fc0cb4578e"
+    },
+    "tracks": 9,
+    "cameraFrames": 2100
+  },
+  "firstFrame": {
+    "bay": {
+      "rgbaSha256": "a01005f59c078bdf51ff8be098e0c6c36ecf4a5dc31c6c56f80412b917f221f9",
+      "original": {
+        "bodyBytes": 204045751,
+        "httpBytes": 204058969,
+        "responses": 74,
+        "geometryBytes": 166656204,
+        "skyBytes": 16004844,
+        "textureBytes": 18692014,
+        "otherBytes": 2692689
+      },
+      "compact": {
+        "bodyBytes": 63839572,
+        "httpBytes": 63857775,
+        "responses": 100,
+        "geometryBytes": 36966945,
+        "skyBytes": 5871148,
+        "textureBytes": 18692014,
+        "otherBytes": 2309465
+      }
+    },
+    "plaza": {
+      "rgbaSha256": "56a44849e35c6bdfaf11ed5257897be139e2212dc84f592ab3a5bbdb67e470fd",
+      "original": {
+        "bodyBytes": 208715875,
+        "httpBytes": 208729093,
+        "responses": 74,
+        "geometryBytes": 166656204,
+        "skyBytes": 20674968,
+        "textureBytes": 18692014,
+        "otherBytes": 2692689,
+        "singleUnshapedMs": 6479
+      },
+      "compact": {
+        "bodyBytes": 66481403,
+        "httpBytes": 66499605,
+        "responses": 100,
+        "geometryBytes": 36966945,
+        "skyBytes": 8516028,
+        "textureBytes": 18692014,
+        "otherBytes": 2306416,
+        "singleUnshapedMs": 1857
+      }
+    },
+    "coast": {
+      "rgbaSha256": "2ce9f9dd0aa206c39b9d86d25b97a687a365576a5e9e1215de074ef4181cc48b",
+      "original": {
+        "bodyBytes": 192387423,
+        "httpBytes": 192400640,
+        "responses": 74,
+        "geometryBytes": 166656204,
+        "skyBytes": 4346516,
+        "textureBytes": 18692014,
+        "otherBytes": 2692689,
+        "singleUnshapedMs": 7844
+      },
+      "compact": {
+        "bodyBytes": 59408947,
+        "httpBytes": 59427150,
+        "responses": 100,
+        "geometryBytes": 36966945,
+        "skyBytes": 1441295,
+        "textureBytes": 18692014,
+        "otherBytes": 2308693,
+        "singleUnshapedMs": 1673
+      }
+    },
+    "dusk": {
+      "rgbaSha256": "03575620985f854527c0cb706a66cd14fd00c5af6406d3b070fce0da5e1b28f7",
+      "original": {
+        "bodyBytes": 192386954,
+        "httpBytes": 192400171,
+        "responses": 74,
+        "geometryBytes": 166656204,
+        "skyBytes": 4346047,
+        "textureBytes": 18692014,
+        "otherBytes": 2692689,
+        "singleUnshapedMs": 1528
+      },
+      "compact": {
+        "bodyBytes": 59522131,
+        "httpBytes": 59540334,
+        "responses": 100,
+        "geometryBytes": 36966945,
+        "skyBytes": 1554262,
+        "textureBytes": 18692014,
+        "otherBytes": 2308910,
+        "singleUnshapedMs": 1675
+      }
+    },
+    "skyline": {
+      "rgbaSha256": "86a17a026f874d540690c06223edec053000be9cf01fa54758e1f3b93f2ded10",
+      "original": {
+        "bodyBytes": 208715875,
+        "httpBytes": 208729093,
+        "responses": 74,
+        "geometryBytes": 166656204,
+        "skyBytes": 20674968,
+        "textureBytes": 18692014,
+        "otherBytes": 2692689,
+        "singleUnshapedMs": 6503
+      },
+      "compact": {
+        "bodyBytes": 66483170,
+        "httpBytes": 66501372,
+        "responses": 100,
+        "geometryBytes": 36966945,
+        "skyBytes": 8516028,
+        "textureBytes": 18692014,
+        "otherBytes": 2308183,
+        "singleUnshapedMs": 1873
+      }
+    },
+    "sail": {
+      "rgbaSha256": "635bf779c2bdc575d2ecf3ec0e5fcad3a19184f6d1af4c18be61feb69145e624",
+      "original": {
+        "bodyBytes": 192642181,
+        "httpBytes": 192655398,
+        "responses": 74,
+        "geometryBytes": 166656204,
+        "skyBytes": 4601274,
+        "textureBytes": 18692014,
+        "otherBytes": 2692689,
+        "singleUnshapedMs": 5807
+      },
+      "compact": {
+        "bodyBytes": 59447498,
+        "httpBytes": 59465700,
+        "responses": 100,
+        "geometryBytes": 36966945,
+        "skyBytes": 1483037,
+        "textureBytes": 18692014,
+        "otherBytes": 2305502,
+        "singleUnshapedMs": 1557
+      }
+    },
+    "steps": {
+      "rgbaSha256": "1a1cdf006c7b19c3994da527c61f748c7813c1c982e479b04fc1c5889f1d8bb2",
+      "original": {
+        "bodyBytes": 204045751,
+        "httpBytes": 204058969,
+        "responses": 74,
+        "geometryBytes": 166656204,
+        "skyBytes": 16004844,
+        "textureBytes": 18692014,
+        "otherBytes": 2692689,
+        "singleUnshapedMs": 6514
+      },
+      "compact": {
+        "bodyBytes": 63835476,
+        "httpBytes": 63853678,
+        "responses": 100,
+        "geometryBytes": 36966945,
+        "skyBytes": 5871148,
+        "textureBytes": 18692014,
+        "otherBytes": 2305369,
+        "singleUnshapedMs": 1914
+      }
+    },
+    "arc": {
+      "rgbaSha256": "8a2e87bf41a8b51e6d22859b6efa20b965899cba8c4b374ace91f325482900e3",
+      "original": {
+        "bodyBytes": 192642181,
+        "httpBytes": 192655398,
+        "responses": 74,
+        "geometryBytes": 166656204,
+        "skyBytes": 4601274,
+        "textureBytes": 18692014,
+        "otherBytes": 2692689,
+        "singleUnshapedMs": 6136
+      },
+      "compact": {
+        "bodyBytes": 59449614,
+        "httpBytes": 59467816,
+        "responses": 100,
+        "geometryBytes": 36966945,
+        "skyBytes": 1483037,
+        "textureBytes": 18692014,
+        "otherBytes": 2307618,
+        "singleUnshapedMs": 1586
+      }
+    },
+    "crest": {
+      "rgbaSha256": "367cb495eb8d08993cd910e44e69eaafcf32bc24676a29c211a255fb7263dca0",
+      "original": {
+        "bodyBytes": 192387423,
+        "httpBytes": 192400640,
+        "responses": 74,
+        "geometryBytes": 166656204,
+        "skyBytes": 4346516,
+        "textureBytes": 18692014,
+        "otherBytes": 2692689,
+        "singleUnshapedMs": 5968
+      },
+      "compact": {
+        "bodyBytes": 59407028,
+        "httpBytes": 59425230,
+        "responses": 100,
+        "geometryBytes": 36966945,
+        "skyBytes": 1441295,
+        "textureBytes": 18692014,
+        "otherBytes": 2306774,
+        "singleUnshapedMs": 1637
+      }
+    }
+  },
+  "bayTrials": [
+    {
+      "mbps": 100,
+      "addedLatencyMs": 0,
+      "rounds": 3,
+      "msInRunOrder": [
+        {
+          "edition": "original",
+          "ms": 17772
+        },
+        {
+          "edition": "compact",
+          "ms": 6370
+        },
+        {
+          "edition": "compact",
+          "ms": 6367
+        },
+        {
+          "edition": "original",
+          "ms": 17802
+        },
+        {
+          "edition": "original",
+          "ms": 17781
+        },
+        {
+          "edition": "compact",
+          "ms": 6375
+        }
+      ],
+      "medianMs": {
+        "original": 17781,
+        "compact": 6370
+      }
+    },
+    {
+      "mbps": null,
+      "addedLatencyMs": 0,
+      "rounds": 3,
+      "msInRunOrder": [
+        {
+          "edition": "original",
+          "ms": 1874
+        },
+        {
+          "edition": "compact",
+          "ms": 1892
+        },
+        {
+          "edition": "compact",
+          "ms": 1911
+        },
+        {
+          "edition": "original",
+          "ms": 1862
+        },
+        {
+          "edition": "original",
+          "ms": 1822
+        },
+        {
+          "edition": "compact",
+          "ms": 1904
+        }
+      ],
+      "medianMs": {
+        "original": 1862,
+        "compact": 1904
+      }
+    }
+  ]
+}

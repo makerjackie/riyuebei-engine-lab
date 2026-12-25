@@ -2,6 +2,8 @@
 
 这里是日月贝四引擎对照工程的浏览器端实现。与其他引擎共用 `../stage/` 的网格、相机、时间和 HDR 天空。只读取场景交换文件，实际画面由 Three.js 与 WebGL 2 渲染。
 
+若要交付给观众，见[完整静态包与冷缓存首画实测](../docs/web-delivery.md)。无损压缩版可以用普通静态 HTTP 服务运行，保留九条轨道和自由机位。下方开发预览与逐帧采集仍直接读取原始场景。
+
 ## 启动
 
 建议使用 Node.js 22 或 24，最低 20.19。安装桌面版 Chrome 或 Edge 并启用硬件加速。原生依赖锁定于 [Three.js r188](https://github.com/mrdoob/three.js/releases/tag/r188) 和 [playwright-core](https://playwright.dev/docs/api/class-browsertype)。安装过程使用 npm，预览和逐帧输出只访问本地回环地址。

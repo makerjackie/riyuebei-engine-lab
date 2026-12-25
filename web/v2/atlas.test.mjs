@@ -224,7 +224,7 @@ test('public manifest points to complete local source sheets', t => {
 test('the measurement tables preserve cell counts and unique navigation targets', () => {
   const data = JSON.parse(readFileSync(new URL('data.json', import.meta.url)));
   const targets = new Set();
-  for (const table of [...data.tables, ...data.delivery]) {
+  for (const table of [...(data.capture ?? []), ...data.tables, ...data.delivery]) {
     const [header, ...body] = table.rows;
     assert.ok(header.length && body.length, table.name);
     assert.ok(body.every(row => row.length === header.length), table.name);
@@ -266,7 +266,7 @@ test('the viewer distinguishes the archive, HTTP body, headers and measured cold
   }
 });
 
-test('the UE Ocean footage, ZIP and inventory agree with the measurement record', () => {
+test('the archived third edition UE Ocean footage and ZIP agree with the measurement record', () => {
   const read = path => JSON.parse(readFileSync(new URL(path, import.meta.url)));
   const data = read('data.json');
   const record = read('../../docs/v3-measurements.json');
@@ -293,4 +293,81 @@ test('the UE Ocean footage, ZIP and inventory agree with the measurement record'
   assert.equal(record.audit.errors, 0);
   assert.ok(record.ueCameraLog.maxPrintedPositionErrorCm <= 0.01);
   assert.ok(record.ueCameraLog.maxHorizontalFovErrorDegrees <= 0.001);
+});
+
+test('public viewer separates the README quote from reconstruction prompts and contains no screening copy', () => {
+  const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
+  const data = JSON.parse(read('data.json'));
+  const quote = data.prompts[0];
+  assert.equal(quote.source, '项目 README 记录原文');
+  assert.ok(read('../../README.md').split(/\r?\n/).includes('> ' + quote.text));
+  assert.deepEqual(data.prompts.map(p => p.name), ['总任务', '统一镜头', '海面排障', '同帧剪辑']);
+  for (const p of data.prompts.slice(1)) {
+    assert.equal(p.source, '整理的复现提示词');
+    assert.ok(p.text.length > 80);
+  }
+  for (const key of ['film', 'captions', 'chapters', 'covers', 'title', 'copy', 'alternatives'])
+    assert.ok(!Object.hasOwn(data, key), key);
+  const markup = read('index.html');
+  assert.match(markup, /首版和四版/);
+  assert.match(markup, /每格 1280 × 720/);
+  assert.match(markup, /三版 · 调整前.*四版 · 调整后/);
+  assert.match(markup, /href="#prompts"/);
+  assert.match(markup, /docs\/credits\.md/);
+  const sizes = data.tables.find(t => t.id === 'downloads');
+  assert.match(sizes.summary, /四版未重新打包/);
+  assert.deepEqual(sizes.rows[0].slice(1, 3), ['三版完整 ZIP', '二版完整 ZIP']);
+});
+
+test('three distinct cover sets match the measured ZIP difference and carry credits', () => {
+  const read = path => JSON.parse(readFileSync(new URL(path, import.meta.url)));
+  const press = read('../../edit/v2/press.json');
+  const record = read('../../docs/v3-measurements.json');
+  const options = [press, ...press.alternatives];
+  assert.equal(options.length, 3);
+  assert.equal(new Set(options.map(p => p.title)).size, 3);
+  assert.equal(new Set(options.map(p => p.copy)).size, 3);
+  assert.equal(new Set(options.flatMap(p => p.covers.map(c => c.src))).size, 8);
+  for (const [index, option] of options.entries()) {
+    const prefix = ['', 'ocean-', 'size-'][index];
+    const names = ['wide', 'standard', ...(index ? [] : ['portrait', 'tall'])];
+    assert.deepEqual(option.covers.map(c => c.src), names.map(name => prefix + name + '.jpg'));
+    assert.match(option.copy, /docs\/credits\.md/);
+    assert.match(option.copy, /二、三版实测/);
+  }
+  const delta = ((record.previous.zipBytes - record.unreal.zipBytes) / 1e6).toFixed(2);
+  assert.ok(options[2].title.includes(delta + ' MB'));
+});
+
+test('fourth edition capture table matches coast and the controlled UE test presets', () => {
+  const read = path => JSON.parse(readFileSync(new URL(path, import.meta.url)));
+  const data = read('data.json');
+  const setups = read('../../unreal/Config/OceanTests.json');
+  const capture = data.capture.find(t => t.id === 'capture');
+  const ocean = data.capture.find(t => t.id === 'water-settings');
+  assert.deepEqual(capture.rows.slice(1).map(row => row.at(-1)), ['2 遍', '2 遍', '48 帧', '18 帧']);
+  assert.equal(data.shots.reduce((sum, s) => sum + s.frames, 0), 1470);
+  const poster = posterIndex(data.shots.find(s => s.id === 'coast'));
+  assert.ok(ocean.summary.includes('第 ' + poster + ' 帧'));
+  assert.ok(ocean.summary.includes('49.389°') && ocean.summary.includes('45.5 秒'));
+  const row = label => ocean.rows.find(r => r[0] === label);
+  const numbers = (label, index) => row(label)[index].replaceAll(',', '').match(/\d+(?:\.\d+)?/g).map(Number);
+  const reflection = 'r.Water.SingleLayer.Reflection';
+  assert.equal(setups.v3[reflection], setups.delay[reflection]);
+  assert.equal(setups.scene[reflection], setups.lumen[reflection]);
+  assert.deepEqual({ ...setups.long, [reflection]: setups.scene[reflection] }, setups.lumen);
+  assert.deepEqual(setups.offset, {'Water Distant Normal Offset': 24000});
+  assert.equal(setups.harbor[reflection], setups.scene[reflection]);
+  for (const [index, preset] of [[1, setups.delay], [2, setups.harbor]]) {
+    assert.deepEqual(numbers('单层水反射', index), [preset[reflection]]);
+    assert.deepEqual(numbers('近处法线', index), [preset['Default Near Water Scale'], preset['Default Near Normal Strength']]);
+    assert.deepEqual(numbers('远处法线', index), [preset['Default Distant Water Scale'],
+      preset['Default Distant Normal Strength'], preset['Default Distant Normal StrengthB']]);
+  }
+  for (const [label, key, previous] of [['起点', 'Offset', 5000], ['长度', 'Length', 10000]]) {
+    const parameter = 'Water Distant Normal ' + key;
+    assert.equal(setups.delay[parameter], setups.lumen[parameter]);
+    assert.deepEqual(numbers('远处法线过渡' + label, 1), [previous]);
+    assert.deepEqual(numbers('远处法线过渡' + label, 2), [setups.lumen[parameter]]);
+  }
 });

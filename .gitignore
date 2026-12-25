@@ -50,3 +50,6 @@ web/press/
 *.otf
 .venv-*/
 .ruff_cache/
+
+# Local Cloudflare deployment state
+.wrangler/

@@ -20,7 +20,7 @@ const seek = $('#seek'), rail = $('#shots'), cinema = $('#cinema'), film = $('#f
 const oceanFilm = $('#oceanFilm');
 const selects = [$('#left'), $('#right')];
 const hints = {
-  bay: '先看渔船之间的金色反光，再看远山轮廓。点「前后」对照同一引擎的首版和三版。',
+  bay: '先看渔船之间的金色反光，再看远山轮廓。点「前后」对照同一引擎的首版和四版。',
   skyline: '顺着桥面看向对岸，比较远处楼群的清晰度和空气透视。',
   plaza: '看门厅玻璃后的结构、挑檐下的阴影和地砖接缝。',
   sail: '看弧面上的板缝、穿孔和斜撑，留意移动时细线是否闪烁。',
@@ -35,7 +35,7 @@ let shots = [], index = 0, edition = 'native', mode = 'grid', blind = false;
 let pair = [0, 2], fraction = .5, view = center(1, .5, .5);
 let editionEngine = 2, resume = false, pairFraction = .5;
 const before = new Editions();
-const versionNames = () => before.reversed ? ['三版', '首版'] : ['首版', '三版'];
+const versionNames = () => before.reversed ? ['四版', '首版'] : ['首版', '四版'];
 const name = i => blind ? 'ABCD'[i] : engines[i];
 function status(line, busy = false) {
   screen.setAttribute('aria-busy', String(busy));
@@ -322,6 +322,7 @@ async function fullscreen() {
 
 function keys(e) {
   if (e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey || cinema.open ||
+      e.target.closest('#prompts,#measurements,#advice,#press,#credits') ||
       e.target.matches('select, input, textarea, [contenteditable]')) return;
   if (e.key === ' ' && e.target.closest('button, summary')) return;
   const key = e.key.toLowerCase();
@@ -456,7 +457,7 @@ function setupOcean(src) {
   }
   function updateButton() {
     icon('#oceanPlay', clip.paused ? 'play' : 'pause');
-    button.setAttribute('aria-label', clip.paused ? '播放换海对照' : '暂停换海对照');
+    button.setAttribute('aria-label', clip.paused ? '播放海面对照' : '暂停海面对照');
   }
   function play() {
     if (button.disabled || cinema.open || document.hidden) return;
@@ -474,7 +475,7 @@ function setupOcean(src) {
   function fail() {
     clip.pause();
     button.disabled = range.disabled = true;
-    message.textContent = '无法读取换海动片，请核对视频格式和尺寸。';
+    message.textContent = '无法读取海面动片，请核对视频格式和尺寸。';
     message.hidden = false;
   }
   clip.addEventListener('error', fail);
@@ -540,6 +541,7 @@ function editorial(data) {
   }
   const tables = data.tables || [], root = $('#tables');
   if (data.rows?.length) addTable(root, { rows: data.rows });
+  for (const t of data.capture || []) addTable(root, t);
   for (const t of tables.filter(t => t.featured && !t.archive)) addTable(root, t);
   for (const t of data.delivery || []) addTable(root, t);
   for (const t of tables.filter(t => !t.featured && !t.archive)) addTable(root, t);
@@ -552,9 +554,10 @@ function editorial(data) {
   for (const note of data.notes || []) $('#notes').append(elem('li', note));
   const measured = !!$('#tables').children.length || !!$('#notes').children.length;
   $('#measurements').hidden = $('a[href="#measurements"]').hidden = !measured;
-  if (!data.film) return;
+  if (data.prompts?.length) setupPrompts(data.prompts);
   if (data.ocean) setupOcean(data.ocean);
-  $('#watch').hidden = false;
+  if (!data.film) return;
+  $('#publicSite').hidden = $('#watch').hidden = false;
   film.src = $('#filmLink').href = data.film;
   function runtime(frames) {
     if (!Number.isSafeInteger(frames) || frames < 1) return;
@@ -611,36 +614,94 @@ function editorial(data) {
   film.addEventListener('error', () => { $('#filmError').hidden = false; });
   $('#close').addEventListener('click', () => cinema.close());
   cinema.addEventListener('close', () => film.pause());
-  if (!(data.covers?.length || data.copy || data.title)) return;
-  $('#press').hidden = $('#pressLink').hidden = false;
-  for (const cover of data.covers || []) {
-    const link = elem('a'), image = new Image();
-    image.loading = 'lazy';
-    image.src = link.href = cover.src;
-    image.alt = cover.name;
-    link.target = '_blank';
-    link.rel = 'noopener';
-    link.append(image, elem('span', cover.name + ' ↗'));
-    $('#covers').append(link);
+  if (data.covers?.length || data.copy || data.title) setupPress(data);
+}
+
+function choices(root, items, display) {
+  const buttons = items.map((item, i) => {
+    const button = elem('button', item.name || '方案 ' + (i + 1));
+    button.type = 'button';
+    button.addEventListener('click', () => choose(i));
+    return button;
+  });
+  function choose(i) {
+    buttons.forEach((button, j) => pressed(button, i === j));
+    display(items[i]);
   }
-  $('#title').textContent = data.title || '';
-  $('#copy').textContent = data.copy || '';
-  const copy = $('#copyText'), text = [data.title, data.copy].filter(Boolean).join('\n\n');
-  copy.hidden = !text;
-  copy.addEventListener('click', async () => {
-    let success = false;
-    try { await navigator.clipboard.writeText(text); success = true; } catch {
-      // Most local HTTP origins do not expose the async clipboard API.
-      const field = elem('textarea');
-      field.value = text;
-      field.style.cssText = 'position:fixed;left:-120vw;top:0';
-      document.body.append(field);
-      field.select();
-      try { success = document.execCommand('copy'); } catch { /* manual copy */ }
+  root.replaceChildren(...buttons);
+  root.hidden = items.length < 2;
+  choose(0);
+}
+
+// Local HTTP playback usually lacks the secure-context clipboard API.
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const field = elem('textarea'), previous = document.activeElement;
+    field.value = text;
+    field.readOnly = true;
+    field.style.cssText = 'position:fixed;left:-120vw;top:0';
+    document.body.append(field);
+    field.select();
+    try { return document.execCommand('copy'); } catch { return false; }
+    finally {
       field.remove();
+      previous?.focus({ preventScroll: true });
     }
-    copy.textContent = success ? '已复制' : '请选中文字复制';
-    setTimeout(() => { copy.textContent = '复制标题和正文'; }, 2500);
+  }
+}
+
+function copyControl(button) {
+  const label = button.textContent;
+  let text, timer, revision = 0;
+  button.addEventListener('click', async () => {
+    const request = ++revision;
+    clearTimeout(timer);
+    const success = await copyText(text);
+    if (revision !== request) return;
+    button.textContent = success ? '已复制' : '请选中文字复制';
+    timer = setTimeout(() => { button.textContent = label; }, 2500);
+  });
+  return value => {
+    revision++;
+    clearTimeout(timer);
+    text = value;
+    button.hidden = !text;
+    button.textContent = label;
+  };
+}
+
+function setupPrompts(items) {
+  $('#prompts').hidden = $('#promptLink').hidden = false;
+  const copy = copyControl($('#copyPrompt'));
+  choices($('#promptChoices'), items, item => {
+    $('#promptSource').textContent = item.source;
+    $('#promptBody').textContent = item.text;
+    copy(item.text);
+  });
+}
+
+function setupPress(data) {
+  $('#press').hidden = $('#pressLink').hidden = false;
+  const both = copyControl($('#copyText')), title = copyControl($('#copyTitle')), body = copyControl($('#copyBody'));
+  choices($('#pressChoices'), [data, ...(data.alternatives || [])], item => {
+    $('#covers').replaceChildren(...(item.covers || []).map(cover => {
+      const link = elem('a'), image = new Image();
+      image.loading = 'lazy';
+      image.src = link.href = cover.src;
+      image.alt = [item.name, cover.name].filter(Boolean).join(' · ');
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.append(image, elem('span', cover.name + ' ↗'));
+      return link;
+    }));
+    $('#title').textContent = item.title || '';
+    $('#copy').textContent = item.copy || '';
+    both([item.title, item.copy].filter(Boolean).join('\n\n'));
+    title(item.title);
+    body(item.copy);
   });
 }
 
@@ -654,7 +715,8 @@ async function start() {
       s.frames > 0 && Number.isInteger(posterIndex(s)) && posterIndex(s) >= 0 && posterIndex(s) < s.frames))
     throw new Error('请核对机位清单和静帧序号');
   const paths = shots.flatMap(s => [s.thumb, s.base.image, s.base.video, s.native.image, s.native.video]);
-  paths.push(data.film, data.captions, data.ocean, ...(data.covers || []).map(c => c.src));
+  paths.push(data.film, data.captions, data.ocean);
+  for (const item of [data, ...(data.alternatives || [])]) paths.push(...(item.covers || []).map(c => c.src));
   if (paths.some(path => path && new URL(path, location.href).origin !== location.origin))
     throw new Error('画面与影片应与页面位于同一来源');
   setupStrip();
@@ -662,6 +724,8 @@ async function start() {
   applyView();
   load(0, 'native');
   editorial(data);
+  if (['#prompts', '#press', '#measurements', '#advice', '#credits', '#water-settings', '#capture'].includes(location.hash))
+    $(location.hash).scrollIntoView({ block: 'start' });
 }
 
 start().catch(error => {

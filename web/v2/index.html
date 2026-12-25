@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0d1012">
   <meta name="description" content="同一座珠海大剧院，同一条相机轨道。对照 Three.js、Unity、Unreal Engine 5 与 Godot 的实机画面，核对完整试玩包和网页首次打开的下载量。">
-  <title>日月贝 · 四引擎实机对比 · 第三版 | MakerJackie</title>
+  <title>日月贝 · 四引擎实机对比 · 第四版 | MakerJackie</title>
   <link rel="icon" href="shell.svg" type="image/svg+xml">
   <link rel="stylesheet" href="viewer.css">
   <script type="module" src="viewer.mjs"></script>
@@ -35,9 +35,13 @@
 <header class="wrap">
   <div class="brand">
     <img src="shell.svg" alt="" width="45" height="38">
-    <h1>日月贝 <span>四引擎实机对比</span></h1>
+    <div>
+      <h1>日月贝 <span>四引擎实机对比</span></h1>
+      <a href="https://riyuebei.makerjackie.com/" target="_blank" rel="noopener" id="publicSite" hidden>公开对比站 ↗</a>
+    </div>
   </div>
   <nav aria-label="本页导航">
+    <a href="#prompts" id="promptLink" hidden>提示词</a>
     <a href="#measurements">实测数据</a>
     <a href="#advice">使用建议</a>
     <a href="#press" id="pressLink" hidden>封面与文案</a>
@@ -52,7 +56,7 @@
       <div class="toolbar">
         <div class="switch" role="group" aria-label="制作版本" id="editions">
           <button type="button" data-edition="base" aria-pressed="false">同底座 · 首版</button>
-          <button type="button" data-edition="native" aria-pressed="true">原生优化 · 三版</button>
+          <button type="button" data-edition="native" aria-pressed="true">原生优化 · 四版</button>
         </div>
         <label id="editionPick" hidden>同一引擎 <select id="editionEngine" aria-label="前后对照引擎"></select><svg><use href="#i-chevron"/></svg></label>
         <div class="switch" role="group" aria-label="对比模式" id="modes">
@@ -102,42 +106,56 @@
     </aside>
   </section>
   <details id="ocean" hidden>
-    <summary><strong>UE5 换海</strong><span>贴海逆光 · 同帧划线 · 9 秒</span><svg><use href="#i-chevron"/></svg></summary>
+    <summary><strong>UE5 海面</strong><span>原生海洋 · 同帧划线 · 9 秒</span><svg><use href="#i-chevron"/></svg></summary>
     <div id="oceanStage">
       <video id="oceanFilm" muted loop playsinline preload="none" aria-hidden="true"></video>
-      <canvas id="oceanCanvas" width="1280" height="720" role="img" aria-label="左为二版手写海面，右为三版原生海面"></canvas>
-      <div id="oceanLabels"><span class="badge">二版 · 手写海面</span><span class="badge">三版 · 原生海面</span></div>
+      <canvas id="oceanCanvas" width="1280" height="720" role="img" aria-label="UE5 原生海洋，左为三版旧设置，右为四版调整后"></canvas>
+      <div id="oceanLabels"><span class="badge">三版 · 调整前</span><span class="badge">四版 · 调整后</span></div>
       <input id="oceanSplit" type="range" min="0" max="100" value="50" aria-label="拖动比较两版海面">
       <div id="oceanDivider" aria-hidden="true"><span><svg><use href="#i-slide"/></svg></span></div>
       <div id="oceanStatus" role="status">正在加载海面动片…</div>
     </div>
     <div id="oceanControls">
-      <button type="button" id="oceanPlay" aria-label="播放换海对照"><svg><use href="#i-play"/></svg></button>
+      <button type="button" id="oceanPlay" aria-label="播放海面对照"><svg><use href="#i-play"/></svg></button>
       <input id="oceanSeek" type="range" min="0" max="269" step="1" value="0" aria-label="海面原轨帧号" disabled>
       <output id="oceanFrame" for="oceanSeek">F 000 / 269</output>
     </div>
+    <p>两侧均为 UE5 原生海洋。左侧保留三版 720p，右侧从四版 1080p 缩至 720p。采集分辨率也会影响水纹细节。<a href="#water-settings">查看海面参数与排查步骤 ↓</a></p>
   </details>
   <div class="method">
     <div>
-      <p><strong>画面对照首版和三版。</strong>四端共用模型、天空原图、太阳方向和逐帧机位，每路输出 1280 × 720。各端沿用自己的渲染管线和采样策略，首版没有分别记录调校工时。画面经过压缩，只反映这次实现。每秒 30 帧为导出规格，游玩帧率需另测。</p>
+      <p><strong>画面对照首版和四版。</strong>四端共用模型、天空原图、太阳方向和逐帧机位。首版保留 720p，四版各端从 1920 × 1080 采集，交互页统一缩至每格 1280 × 720。每秒 30 帧为导出规格，游玩帧率需另测。各端采用各自的渲染管线和采样策略，首版未分别记录调校工时。</p>
       <p id="production" hidden></p>
       <p class="sources">
+        <a href="https://github.com/makerjackie/riyuebei-engine-lab/blob/main/docs/v4.md" target="_blank" rel="noopener">四版参数与排障 ↗</a>
+        <a href="https://github.com/makerjackie/riyuebei-engine-lab/blob/main/unreal/Config/OceanTests.json" target="_blank" rel="noopener">UE5 海面预设 ↗</a>
         <a href="https://github.com/makerjackie/riyuebei-engine-lab/blob/main/docs/v3.md" target="_blank" rel="noopener">三版复拍与测量 ↗</a>
         <a href="https://github.com/makerjackie/riyuebei-engine-lab/blob/main/docs/web-delivery.md" target="_blank" rel="noopener">网页首帧报告 ↗</a>
         <a href="https://github.com/makerjackie/riyuebei-engine-lab/blob/b56d7b1e1df3fee9a65de0a32d47ba3937350005/docs/v2.md" target="_blank" rel="noopener">二版记录 ↗</a>
         <a href="https://github.com/makerjackie/riyuebei-engine-lab/blob/main/docs/v2-evidence.md" target="_blank" rel="noopener">首版调查与下载依据 ↗</a>
       </p>
+      <p class="credit">画面 © MakerJackie · CC BY 4.0　地图 © OpenStreetMap contributors、OpenMapTiles，含 CMAB v7 等素材。<a href="#credits">查看署名与许可</a></p>
     </div>
     <details><summary>操作快捷键</summary><p>数字键按顺序切换机位，B 隐藏或显示名称，X 交换划线两侧，F 进入或退出全屏。双击放大，再次双击还原。动片可用空格播放或暂停，用左右方向键逐帧查看。拖动时间轴会暂停画面。</p></details>
   </div>
+  <section id="prompts" class="chapter" hidden>
+    <h2><span>01</span> 复现提示词</h2>
+    <div id="promptChoices" class="choices" role="group" aria-label="按制作环节选择提示词"></div>
+    <div id="promptInfo">
+      <strong id="promptSource"></strong>
+      <a href="https://github.com/makerjackie/riyuebei-engine-lab/blob/main/README.md" target="_blank" rel="noopener">查看 README ↗</a>
+    </div>
+    <p id="promptBody" aria-live="polite"></p>
+    <button type="button" class="copyAction" id="copyPrompt">复制提示词</button>
+  </section>
   <section id="measurements" class="chapter" hidden>
-    <h2><span>01</span> 实测数据</h2>
+    <h2><span>02</span> 实测数据</h2>
     <div id="factLinks" role="navigation" aria-label="跳转到测量项目" hidden></div>
     <div id="tables"></div>
     <ul id="notes"></ul>
   </section>
   <section id="advice" class="chapter">
-    <h2><span>02</span> 使用建议</h2>
+    <h2><span>03</span> 使用建议</h2>
     <p>Three.js 是三维渲染库，另外三款是游戏引擎。挑选工具时，先看作品要交给谁、运行在哪里。</p>
     <div class="tableScroll" tabindex="0" role="region" aria-label="使用建议表，可横向滚动">
       <table>
@@ -145,27 +163,32 @@
         <tbody>
           <tr><th scope="row">Three.js<small>WebGL 2</small></th><td>在展览页嵌入互动漫游</td><td>用目标手机和真实网络测首屏等待。分开记录场景传输、解码和绘制，再决定哪些资源可以延后加载。</td></tr>
           <tr><th scope="row">Unity<small>URP</small></th><td>已有 C# 工具的团队做跨端项目</td><td>分别用预览和拍摄档观察铝板细线，核对倒影相机与主相机的顺序和成本。</td></tr>
-          <tr><th scope="row">Unreal Engine 5<small>DX12 · Lumen</small></th><td>桌面建筑展示、动态布光</td><td>贴近海面看反射和岸线，在实际发布包里复查光照。打包时检查随附的着色器、模型与运行库。</td></tr>
+          <tr><th scope="row">Unreal Engine 5<small>DX12 · Lumen</small></th><td>桌面建筑展示、动态布光</td><td>岸边水纹突然变平时，固定机位和水面时间，分开试反射模式与法线过渡距离。参照<a href="#water-settings">第 135 帧排查步骤</a>，再到夜景复核。</td></tr>
           <tr><th scope="row">Godot<small>Forward+</small></th><td>小团队做开源交互原型</td><td>在玻璃门厅附近检查反射视差。正式交付前用导出模板再量一次，当前样本随包带有标准编辑器。</td></tr>
         </tbody>
       </table>
     </div>
   </section>
   <section id="press" class="chapter" hidden>
-    <h2><span>03</span> 封面与文案</h2>
+    <h2><span>04</span> 封面与文案</h2>
+    <div id="pressChoices" class="choices" role="group" aria-label="选择封面与文案组合"></div>
     <div id="covers"></div>
-    <h3 id="title"></h3>
+    <h3 id="title" aria-live="polite"></h3>
     <p id="copy"></p>
-    <button type="button" id="copyText">复制标题和正文</button>
+    <div class="copyOptions">
+      <button type="button" class="copyAction" id="copyText">复制标题和简介</button>
+      <button type="button" class="copyAction" id="copyTitle">仅复制标题</button>
+      <button type="button" class="copyAction" id="copyBody">仅复制简介</button>
+    </div>
   </section>
 </main>
-<footer class="wrap">
+<footer class="wrap" id="credits">
   <b>珠海日月贝四引擎实验 · MakerJackie</b>　<a href="https://github.com/makerjackie/riyuebei-engine-lab">开源工程 ↗</a>
   <p>实机截图 CC BY 4.0。美术重建，地形、建筑和灯光经调整。地图数据 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>、OpenMapTiles，经 OpenFreeMap，ODbL 1.0。建筑轮廓 CMAB v7 © Zhang、Zhao &amp; Long，CC BY 4.0。高程来自 Terrain Tiles，部分环境来自 Poly Haven。<a href="https://github.com/makerjackie/riyuebei-engine-lab/blob/main/docs/credits.md">完整署名与许可 ↗</a></p>
 </footer>
 <dialog id="cinema" aria-label="完整对比片">
   <div>
-    <strong>日月贝 · 四引擎实机对比</strong>
+    <strong>日月贝 · 四引擎实机对比 · 1080p</strong>
     <span id="runtime"></span>
     <button type="button" id="close" autofocus aria-label="关闭影片"><svg><use href="#i-close"/></svg></button>
   </div>

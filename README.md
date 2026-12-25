@@ -22,6 +22,8 @@ python -m http.server 8808 --bind 127.0.0.1 --directory web
 
 [四版海面排障](docs/v4.md)包含 19 次同机位试验的读数、单变量对照图和重拍方法。在线版可逐帧播放，仓库离线页仅含中点静帧。
 
+[复做第七版 720p 对比片](edit/v7/README.md)可直接使用公开的六段四屏动片。剪辑表保留 117.9 秒的镜头节奏、单路放大和字幕时间点，附示例字幕，可换成自己的录音。
+
 [三版实测](docs/v3.md)列出 UE 海洋插件、打包前后差异和[网页版首次加载](docs/web-delivery.md)。[二版记录](docs/v2.md)保留前两版的投入、工具下载量和使用建议。[从原帧制作动片](edit/v2/README.md)说明如何给本地页面加入可拖动的同步视频、完整影片、字幕和封面。仓库内提供静态对照页、复拍工具和剪辑脚本。
 
 **历史版本。** [三版原生海洋](https://github.com/makerjackie/riyuebei-engine-lab/tree/16c2dcf)保留旧材质设置。 [二版完整工程和原始水面](https://github.com/makerjackie/riyuebei-engine-lab/tree/b56d7b1)保留在 Git 历史中。 [首版网页](http://127.0.0.1:8808/)保留九个机位的 36 张图，按首版自己的顺序显示。[首版完整代码](https://github.com/makerjackie/riyuebei-engine-lab/tree/284077884180c5d5fb4a2cce7536f3dedc95017e)和公共场景 `stage-v1` 均可单独取用。三版共享定稿场景。首版各端调校时长未知，二版每端做了两轮调整，并给 UE5 补做远景和材质细节。三版只重录 UE5，其余三端复用二版无损原卷。Three.js 另做无损传输优化，逐项核对解码结果。

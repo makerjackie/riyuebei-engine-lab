@@ -18,5 +18,8 @@
       "/ocean.mp4"
     ]
   },
-  "main": "worker/media.mjs"
+  "main": "worker/media.mjs",
+  "build": {
+    "command": "node worker/lengths.mjs"
+  }
 }

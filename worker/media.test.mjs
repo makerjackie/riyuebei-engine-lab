@@ -34,3 +34,10 @@ test('pass through full body and upstream errors, advertise 416 length', async (
   assert.equal(bad.status, 416);
   assert.equal(bad.headers.get('Content-Range'), 'bytes */3');
 });
+
+test('the size ledger serves an origin stream that has no Content-Length', async () => {
+  const req = new Request('https://example.org/ocean.mp4', {headers: {Range:'bytes=99999999-'}});
+  const res = await worker.fetch(req, {ASSETS: {fetch: () => new Response('abc')}});
+  assert.equal(res.status, 416);
+  assert.match(res.headers.get('Content-Range'), /^bytes \*\/[1-9]\d+$/);
+});

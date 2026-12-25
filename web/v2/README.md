@@ -62,3 +62,5 @@
 [原创程序 MIT](../../LICENSE) · [截图、地图和场景数据的署名与许可](../../docs/credits.md)
 
 线上部署用 [Worker](../../worker/media.mjs)处理 MP4 的单段字节请求，拖动时可按需取后续片段。使用 `node --test worker/media.test.mjs` 验证边界处理。部署后还应检查 206、Content-Range、实际返回的字节与无效范围 416，并在浏览器里拖动。网页、样式、数据和脚本仍由静态资源服务直接返回。
+
+Wrangler 的构建命令 `node worker/lengths.mjs` 按实际 MP4 字节数更新 `worker/lengths.json`，供源响应缺少长度时读取。重拍后重新构建网站，再更新并核对这份索引。未生成本地媒体时仍可从仓库运行静帧版和单元测试。

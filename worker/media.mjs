@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MIT
+import sizes from './lengths.json' with { type: 'json' };
+
 // Return at most one byte range. Never buffer an entire reel in a Worker isolate.
 export function byteRange(header, length) {
   const m = /^bytes=(\d*)-(\d*)$/i.exec(header?.trim());
@@ -37,9 +39,10 @@ export default {
     const response = await env.ASSETS.fetch(request);
     if (response.status !== 200) return response;
     const headers = new Headers(response.headers);
-    const length = Number(headers.get('Content-Length'));
-    if (!Number.isSafeInteger(length) || length <= 0 || headers.has('Content-Encoding')) return response;
+    const length = Number(headers.get('Content-Length')) || sizes[path];
+    if (!Number.isSafeInteger(length) || length <= 0 || (headers.has('Content-Encoding') && headers.get('Content-Encoding') !== 'identity')) return response;
     headers.set('Accept-Ranges', 'bytes');
+    headers.set('X-Reel-Bytes', String(length));
     headers.set('Cache-Control', 'public, max-age=900, no-transform');
     const range = byteRange(request.headers.get('Range'), length);
     const check = request.headers.get('If-Range');

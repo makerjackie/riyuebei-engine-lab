@@ -524,6 +524,8 @@ function setupOcean(src) {
       if (panel.open && !entry.isIntersecting) clip.pause();
     }).observe(panel);
   }
+  $('#oceanLink').hidden = false;
+  $('#oceanLink').addEventListener('click', () => { panel.open = true; });
   panel.hidden = false;
   const visit = () => {
     if (location.hash !== '#ocean') return;

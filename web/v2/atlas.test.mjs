@@ -371,3 +371,39 @@ test('fourth edition capture table matches coast and the controlled UE test pres
     assert.deepEqual(numbers('远处法线过渡' + label, 2), [setups.lumen[parameter]]);
   }
 });
+
+test('frame ledger matches the six native reels and both sides of the Water wipe', () => {
+  const read = path => JSON.parse(readFileSync(new URL(path, import.meta.url)));
+  const data = read('data.json');
+  const r = read('../../docs/v4-measurements.json');
+  const w = read('../../docs/v4-water.json');
+  assert.deepEqual(r.output, [1920, 1080]);
+  assert.equal(r.fps, 30);
+  assert.equal(w.cases.length, 19);
+  assert.equal(w.preload + w.warmup, 54);
+  const times = data.tables.find(t => t.id === 'recording');
+  for (const [i,e] of ['three','unity','unreal','godot','previous'].entries()) {
+    const list = data.shots.filter(s => e !== 'previous' || s.id === 'coast');
+    let total = 0;
+    for (const {id, frames} of list) {
+      const shot = r.captures[e][id];
+      assert.equal(shot.frames, frames);
+      assert.match(shot.losslessRollSHA256, /^[a-f0-9]{64}$/);
+      total += shot.processSeconds;
+      if (e === 'previous' || e === 'unreal') {
+        assert.ok(shot.camera.waterTimeMaxDeltaS <= .001);
+        assert.ok(shot.camera.hfovMaxDeltaDegrees <= .001);
+        assert.ok(shot.camera.maxPositionErrorCm <= .01);
+        const control = e === 'previous';
+        assert.equal(shot.water['r.Water.SingleLayer.Reflection'], control ? 3 : 1);
+        assert.equal(shot.water['Water Distant Normal Offset'], control ? 5000 : 24000);
+      }
+    }
+    assert.equal(r.audit[e].decoded, list.reduce((a, s) => a + s.frames, 0));
+    assert.equal(r.audit[e].errors, 0);
+    assert.equal(+total.toFixed(2), r.recordingProcessSeconds[e]);
+    if (i < 4) assert.equal(times.rows[i + 1].at(-1), total.toFixed(2) + ' 秒');
+  }
+  assert.equal(r.alignment.measurements.length, 108);
+  assert.ok(r.alignment.measurements.every(t => t.status === 'ok' && t.shift_px <= 4));
+});

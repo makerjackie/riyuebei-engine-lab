@@ -1,0 +1,1544 @@
+{
+  "stage": "stage-v1",
+  "tracksSHA256": "e76329944dde7fbc162bfe2a527a29bb02e6201ce2d829f3678b93ef3824fc16",
+  "inputTrack": [
+    1280,
+    720
+  ],
+  "output": [
+    1920,
+    1080
+  ],
+  "fps": 30,
+  "host": {
+    "os": "Windows 11 x64",
+    "gpu": "NVIDIA GeForce RTX 4060 Ti",
+    "shared": true
+  },
+  "versions": {
+    "three": "r188",
+    "unity": "6000.3.30f1",
+    "unreal": "5.9.0",
+    "godot": "4.8"
+  },
+  "priorWater": "previous = UE v3 settings re-captured at 1080p",
+  "captures": {
+    "three": {
+      "coast": {
+        "frames": 270,
+        "processSeconds": 73.38,
+        "losslessRollSHA256": "7eb20cee31d149cee3895e13d6065c040145eabb7563029990d33bdda7f0bb41"
+      },
+      "bay": {
+        "frames": 300,
+        "processSeconds": 73.68,
+        "losslessRollSHA256": "33e0d684aad200d41151d30fc7b75e6e91ac282a87d6f1eb4f05a467c249cc6d"
+      },
+      "skyline": {
+        "frames": 240,
+        "processSeconds": 74.31,
+        "losslessRollSHA256": "7770cd338da55a6a20333f5ee6060662520761672f29e178d818b47fd057e9a7"
+      },
+      "dusk": {
+        "frames": 270,
+        "processSeconds": 63.59,
+        "losslessRollSHA256": "579b08396a494481edf5fcaf1256ffc2d12a8277afafe47338e21b019a9809d4"
+      },
+      "sail": {
+        "frames": 180,
+        "processSeconds": 51.12,
+        "losslessRollSHA256": "22546387b81806c56531854c95c00e268ad3a8e57d7b631cc86bb5497d2fe95e"
+      },
+      "plaza": {
+        "frames": 210,
+        "processSeconds": 53.55,
+        "losslessRollSHA256": "8409a0b75aa66e3da20c1fe516536b2db7c78a92afd371d5ca57e9dcaec1c971"
+      }
+    },
+    "unity": {
+      "coast": {
+        "frames": 270,
+        "processSeconds": 49.12,
+        "losslessRollSHA256": "f366984405bc984288805c99d712e9bcfef01d3c004a426dd4074e87bb6277c5"
+      },
+      "bay": {
+        "frames": 300,
+        "processSeconds": 51.24,
+        "losslessRollSHA256": "4e6ffb7ca7347d793b5566e89a7de7668c184d86ce121910902484288e9803f7"
+      },
+      "skyline": {
+        "frames": 240,
+        "processSeconds": 42.94,
+        "losslessRollSHA256": "3e1e0d5820a793cd07df70d8cf4443fab4a969f761909aa8ca3695e8c558cf8a"
+      },
+      "dusk": {
+        "frames": 270,
+        "processSeconds": 76.68,
+        "losslessRollSHA256": "149371c07db27d30ee8fb91a4086fd2eb576e0161e6f3ecc2b0cf280b717e77e"
+      },
+      "sail": {
+        "frames": 180,
+        "processSeconds": 32.8,
+        "losslessRollSHA256": "4da88cb2a5b58f69ede80451f6b4cc4e0309b37104ad68dd00b1f5b3adc94312"
+      },
+      "plaza": {
+        "frames": 210,
+        "processSeconds": 38.85,
+        "losslessRollSHA256": "e079f450da0429c8ad522a310be6aabae8e204ec6adc1057d8b414888e6d5ec2"
+      }
+    },
+    "godot": {
+      "coast": {
+        "frames": 270,
+        "processSeconds": 148.46,
+        "losslessRollSHA256": "00e113b4ba3de9b64e12f0bbb8177ab46a1d01c16a51b424211d4ae2cce30803"
+      },
+      "bay": {
+        "frames": 300,
+        "processSeconds": 198.15,
+        "losslessRollSHA256": "8f617fd578f9a99f3fa1e635ab62269a159ee0c23abf455892ebd39a6136d95b"
+      },
+      "skyline": {
+        "frames": 240,
+        "processSeconds": 185.17,
+        "losslessRollSHA256": "1fedc4a24ae71ec39a3a883cd6fc7226c1af786bcf046d4621c5a37d769fd4bf"
+      },
+      "dusk": {
+        "frames": 270,
+        "processSeconds": 153.91,
+        "losslessRollSHA256": "b86d5d2f327e2e6e8991763bb106750ffdf71f4143b4d7bac7e8117b612fe125"
+      },
+      "sail": {
+        "frames": 180,
+        "processSeconds": 92.7,
+        "losslessRollSHA256": "0c54d2ae9a09f6ea4a7dad6e45b0d2387a255e02f81c05a4b456644bd3498c17"
+      },
+      "plaza": {
+        "frames": 210,
+        "processSeconds": 168.57,
+        "losslessRollSHA256": "e9bf37168332196d0e3f994b560341d0e8ed11c795c24d3dc9aee9800c46e8da"
+      }
+    },
+    "previous": {
+      "coast": {
+        "frames": 270,
+        "processSeconds": 119.84,
+        "losslessRollSHA256": "7d72a6fa0d57f39dff8d90dfff73a0828bd0e41ddc0dc6e7500ede96ba06a72b",
+        "camera": {
+          "hfovMaxDeltaDegrees": 5.321e-05,
+          "waterTimeMaxDeltaS": 2e-06,
+          "maxPositionErrorCm": 0.0
+        },
+        "water": {
+          "r.Water.SingleLayer.Reflection": 3.0,
+          "r.Water.SingleLayer.Reflection.DownsampleFactor": 1.0,
+          "r.Water.SingleLayer.Reflection.Denoising": 0.0,
+          "r.Water.SingleLayer.Reflection.ScreenSpaceReconstruction": 0.0,
+          "Water Roughness": 0.095,
+          "Water Fresnel Roughness": 0.165,
+          "Default Near Water Scale": 168.0,
+          "Default Near Normal Strength": 1.05,
+          "Default Distant Water Scale": 1550.0,
+          "Default Distant Normal Strength": 0.4,
+          "Default Distant Normal StrengthB": 0.33,
+          "Water Distant Normal Offset": 5000.0,
+          "Water Distant Normal Length": 10000.0
+        }
+      }
+    },
+    "unreal": {
+      "coast": {
+        "frames": 270,
+        "processSeconds": 122.07,
+        "losslessRollSHA256": "bf4000c7255142bd02238b9f9df5931cd645d80321015f0e18a9a51eed7b4e6a",
+        "camera": {
+          "hfovMaxDeltaDegrees": 5.321e-05,
+          "waterTimeMaxDeltaS": 2e-06,
+          "maxPositionErrorCm": 0.0
+        },
+        "water": {
+          "r.Water.SingleLayer.Reflection": 1.0,
+          "r.Water.SingleLayer.Reflection.DownsampleFactor": 1.0,
+          "r.Water.SingleLayer.Reflection.Denoising": 0.0,
+          "r.Water.SingleLayer.Reflection.ScreenSpaceReconstruction": 0.0,
+          "Water Roughness": 0.095,
+          "Water Fresnel Roughness": 0.165,
+          "Default Near Water Scale": 512.0,
+          "Default Near Normal Strength": 0.64,
+          "Default Distant Water Scale": 1650.0,
+          "Default Distant Normal Strength": 0.245,
+          "Default Distant Normal StrengthB": 0.2,
+          "Water Distant Normal Offset": 24000.0,
+          "Water Distant Normal Length": 25000.0
+        }
+      },
+      "bay": {
+        "frames": 300,
+        "processSeconds": 142.45,
+        "losslessRollSHA256": "f3d9848f525e348da18b1da23f3e67c5512a03d7ac5fcddf54ea10a138f2a2dd",
+        "camera": {
+          "hfovMaxDeltaDegrees": 5.724e-05,
+          "waterTimeMaxDeltaS": 1e-06,
+          "maxPositionErrorCm": 0.0
+        },
+        "water": {
+          "r.Water.SingleLayer.Reflection": 1.0,
+          "r.Water.SingleLayer.Reflection.DownsampleFactor": 1.0,
+          "r.Water.SingleLayer.Reflection.Denoising": 0.0,
+          "r.Water.SingleLayer.Reflection.ScreenSpaceReconstruction": 0.0,
+          "Water Roughness": 0.095,
+          "Water Fresnel Roughness": 0.165,
+          "Default Near Water Scale": 512.0,
+          "Default Near Normal Strength": 0.64,
+          "Default Distant Water Scale": 1650.0,
+          "Default Distant Normal Strength": 0.245,
+          "Default Distant Normal StrengthB": 0.2,
+          "Water Distant Normal Offset": 24000.0,
+          "Water Distant Normal Length": 25000.0
+        }
+      },
+      "skyline": {
+        "frames": 240,
+        "processSeconds": 121.69,
+        "losslessRollSHA256": "3fb886752c49e068a9dd1d609c3bccc282462f762114d9e4543e4196fdaa149c",
+        "camera": {
+          "hfovMaxDeltaDegrees": 5.789e-05,
+          "waterTimeMaxDeltaS": 1e-06,
+          "maxPositionErrorCm": 0.0
+        },
+        "water": {
+          "r.Water.SingleLayer.Reflection": 1.0,
+          "r.Water.SingleLayer.Reflection.DownsampleFactor": 1.0,
+          "r.Water.SingleLayer.Reflection.Denoising": 0.0,
+          "r.Water.SingleLayer.Reflection.ScreenSpaceReconstruction": 0.0,
+          "Water Roughness": 0.095,
+          "Water Fresnel Roughness": 0.165,
+          "Default Near Water Scale": 512.0,
+          "Default Near Normal Strength": 0.64,
+          "Default Distant Water Scale": 1650.0,
+          "Default Distant Normal Strength": 0.245,
+          "Default Distant Normal StrengthB": 0.2,
+          "Water Distant Normal Offset": 24000.0,
+          "Water Distant Normal Length": 25000.0
+        }
+      },
+      "dusk": {
+        "frames": 270,
+        "processSeconds": 127.22,
+        "losslessRollSHA256": "89d5a10a217214f8bd29c6e0abef017f711554ad75c4a2a0d7fe0c055e22ae25",
+        "camera": {
+          "hfovMaxDeltaDegrees": 5.877e-05,
+          "waterTimeMaxDeltaS": 3e-06,
+          "maxPositionErrorCm": 0.0
+        },
+        "water": {
+          "r.Water.SingleLayer.Reflection": 1.0,
+          "r.Water.SingleLayer.Reflection.DownsampleFactor": 1.0,
+          "r.Water.SingleLayer.Reflection.Denoising": 0.0,
+          "r.Water.SingleLayer.Reflection.ScreenSpaceReconstruction": 0.0,
+          "Water Roughness": 0.095,
+          "Water Fresnel Roughness": 0.165,
+          "Default Near Water Scale": 512.0,
+          "Default Near Normal Strength": 0.64,
+          "Default Distant Water Scale": 3680.0,
+          "Default Distant Normal Strength": 0.064,
+          "Default Distant Normal StrengthB": 0.054,
+          "Water Distant Normal Offset": 24000.0,
+          "Water Distant Normal Length": 25000.0
+        }
+      },
+      "sail": {
+        "frames": 180,
+        "processSeconds": 96.15,
+        "losslessRollSHA256": "0a96a8f808142767e39878ba00652df895b89358d0ffce2b48b078166b767a80",
+        "camera": {
+          "hfovMaxDeltaDegrees": 5.956e-05,
+          "waterTimeMaxDeltaS": 1e-06,
+          "maxPositionErrorCm": 0.0
+        },
+        "water": {
+          "r.Water.SingleLayer.Reflection": 1.0,
+          "r.Water.SingleLayer.Reflection.DownsampleFactor": 1.0,
+          "r.Water.SingleLayer.Reflection.Denoising": 0.0,
+          "r.Water.SingleLayer.Reflection.ScreenSpaceReconstruction": 0.0,
+          "Water Roughness": 0.095,
+          "Water Fresnel Roughness": 0.165,
+          "Default Near Water Scale": 512.0,
+          "Default Near Normal Strength": 0.64,
+          "Default Distant Water Scale": 1650.0,
+          "Default Distant Normal Strength": 0.245,
+          "Default Distant Normal StrengthB": 0.2,
+          "Water Distant Normal Offset": 24000.0,
+          "Water Distant Normal Length": 25000.0
+        }
+      },
+      "plaza": {
+        "frames": 210,
+        "processSeconds": 106.25,
+        "losslessRollSHA256": "d3c538fd9553ef2f3226f9815dbebe4ff8063ebbc172287e153bf4da8539ee55",
+        "camera": {
+          "hfovMaxDeltaDegrees": 5.899e-05,
+          "waterTimeMaxDeltaS": 0.0,
+          "maxPositionErrorCm": 0.0
+        },
+        "water": {
+          "r.Water.SingleLayer.Reflection": 1.0,
+          "r.Water.SingleLayer.Reflection.DownsampleFactor": 1.0,
+          "r.Water.SingleLayer.Reflection.Denoising": 0.0,
+          "r.Water.SingleLayer.Reflection.ScreenSpaceReconstruction": 0.0,
+          "Water Roughness": 0.095,
+          "Water Fresnel Roughness": 0.165,
+          "Default Near Water Scale": 512.0,
+          "Default Near Normal Strength": 0.64,
+          "Default Distant Water Scale": 1650.0,
+          "Default Distant Normal Strength": 0.245,
+          "Default Distant Normal StrengthB": 0.2,
+          "Water Distant Normal Offset": 24000.0,
+          "Water Distant Normal Length": 25000.0
+        }
+      }
+    }
+  },
+  "audit": {
+    "three": {
+      "decoded": 1470,
+      "errors": 0,
+      "reviews": 0
+    },
+    "unity": {
+      "decoded": 1470,
+      "errors": 0,
+      "reviews": 0
+    },
+    "godot": {
+      "decoded": 1470,
+      "errors": 0,
+      "reviews": 0
+    },
+    "previous": {
+      "decoded": 270,
+      "errors": 0,
+      "reviews": 0
+    },
+    "unreal": {
+      "decoded": 1470,
+      "errors": 0,
+      "reviews": 0
+    }
+  },
+  "compileProcessSeconds": {
+    "unity": 106.2562,
+    "ueSuccessful": [
+      6.6745,
+      11.1902,
+      8.1705
+    ],
+    "ueFirstFailedUBAOnly": 43.79
+  },
+  "downloads": "Existing tools, engine caches and stage-v1. No timed first download or reinstall in this run.",
+  "alignment": {
+    "pairs": 108,
+    "samplesPerPair": "first, middle and last",
+    "counts": {
+      "ok": 108
+    },
+    "maxEstimatedShiftPixels": 0.94,
+    "measurements": [
+      {
+        "shot": "bay",
+        "frame": 0,
+        "reference": "godot",
+        "target": "three",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.12,
+        "dy_px": -0.05,
+        "shift_px": 0.13
+      },
+      {
+        "shot": "bay",
+        "frame": 150,
+        "reference": "godot",
+        "target": "three",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.08,
+        "dy_px": -0.1,
+        "shift_px": 0.12
+      },
+      {
+        "shot": "bay",
+        "frame": 299,
+        "reference": "godot",
+        "target": "three",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.03,
+        "dy_px": 0.06,
+        "shift_px": 0.07
+      },
+      {
+        "shot": "bay",
+        "frame": 0,
+        "reference": "godot",
+        "target": "unity",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.22,
+        "dy_px": -0.02,
+        "shift_px": 0.22
+      },
+      {
+        "shot": "bay",
+        "frame": 150,
+        "reference": "godot",
+        "target": "unity",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.23,
+        "dy_px": -0.06,
+        "shift_px": 0.24
+      },
+      {
+        "shot": "bay",
+        "frame": 299,
+        "reference": "godot",
+        "target": "unity",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.17,
+        "dy_px": 0.1,
+        "shift_px": 0.2
+      },
+      {
+        "shot": "bay",
+        "frame": 0,
+        "reference": "godot",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.06,
+        "dy_px": -0.03,
+        "shift_px": 0.07
+      },
+      {
+        "shot": "bay",
+        "frame": 150,
+        "reference": "godot",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.05,
+        "dy_px": -0.04,
+        "shift_px": 0.06
+      },
+      {
+        "shot": "bay",
+        "frame": 299,
+        "reference": "godot",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.02,
+        "dy_px": 0.12,
+        "shift_px": 0.12
+      },
+      {
+        "shot": "bay",
+        "frame": 0,
+        "reference": "three",
+        "target": "unity",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.03,
+        "dy_px": 0.0,
+        "shift_px": 0.03
+      },
+      {
+        "shot": "bay",
+        "frame": 150,
+        "reference": "three",
+        "target": "unity",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.14,
+        "dy_px": -0.05,
+        "shift_px": 0.14
+      },
+      {
+        "shot": "bay",
+        "frame": 299,
+        "reference": "three",
+        "target": "unity",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.12,
+        "dy_px": -0.21,
+        "shift_px": 0.24
+      },
+      {
+        "shot": "bay",
+        "frame": 0,
+        "reference": "three",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": 0.01,
+        "dy_px": -0.04,
+        "shift_px": 0.04
+      },
+      {
+        "shot": "bay",
+        "frame": 150,
+        "reference": "three",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": 0.02,
+        "dy_px": 0.02,
+        "shift_px": 0.03
+      },
+      {
+        "shot": "bay",
+        "frame": 299,
+        "reference": "three",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.07,
+        "dy_px": 0.03,
+        "shift_px": 0.07
+      },
+      {
+        "shot": "bay",
+        "frame": 0,
+        "reference": "unity",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": 0.02,
+        "dy_px": -0.08,
+        "shift_px": 0.08
+      },
+      {
+        "shot": "bay",
+        "frame": 150,
+        "reference": "unity",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": 0.05,
+        "dy_px": -0.05,
+        "shift_px": 0.07
+      },
+      {
+        "shot": "bay",
+        "frame": 299,
+        "reference": "unity",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": 0.06,
+        "dy_px": 0.08,
+        "shift_px": 0.1
+      },
+      {
+        "shot": "coast",
+        "frame": 0,
+        "reference": "godot",
+        "target": "three",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.09,
+        "dy_px": -0.05,
+        "shift_px": 0.11
+      },
+      {
+        "shot": "coast",
+        "frame": 135,
+        "reference": "godot",
+        "target": "three",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.08,
+        "dy_px": -0.02,
+        "shift_px": 0.08
+      },
+      {
+        "shot": "coast",
+        "frame": 269,
+        "reference": "godot",
+        "target": "three",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": 0.21,
+        "dy_px": -0.01,
+        "shift_px": 0.21
+      },
+      {
+        "shot": "coast",
+        "frame": 0,
+        "reference": "godot",
+        "target": "unity",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.01,
+        "dy_px": 0.15,
+        "shift_px": 0.15
+      },
+      {
+        "shot": "coast",
+        "frame": 135,
+        "reference": "godot",
+        "target": "unity",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": 0.01,
+        "dy_px": 0.18,
+        "shift_px": 0.18
+      },
+      {
+        "shot": "coast",
+        "frame": 269,
+        "reference": "godot",
+        "target": "unity",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.02,
+        "dy_px": 0.06,
+        "shift_px": 0.06
+      },
+      {
+        "shot": "coast",
+        "frame": 0,
+        "reference": "godot",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.32,
+        "dy_px": -0.21,
+        "shift_px": 0.38
+      },
+      {
+        "shot": "coast",
+        "frame": 135,
+        "reference": "godot",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.36,
+        "dy_px": -0.07,
+        "shift_px": 0.37
+      },
+      {
+        "shot": "coast",
+        "frame": 269,
+        "reference": "godot",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.13,
+        "dy_px": -0.01,
+        "shift_px": 0.13
+      },
+      {
+        "shot": "coast",
+        "frame": 0,
+        "reference": "three",
+        "target": "unity",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.11,
+        "dy_px": 0.15,
+        "shift_px": 0.19
+      },
+      {
+        "shot": "coast",
+        "frame": 135,
+        "reference": "three",
+        "target": "unity",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": 0.01,
+        "dy_px": 0.15,
+        "shift_px": 0.15
+      },
+      {
+        "shot": "coast",
+        "frame": 269,
+        "reference": "three",
+        "target": "unity",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.08,
+        "dy_px": 0.09,
+        "shift_px": 0.12
+      },
+      {
+        "shot": "coast",
+        "frame": 0,
+        "reference": "three",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.35,
+        "dy_px": -0.03,
+        "shift_px": 0.35
+      },
+      {
+        "shot": "coast",
+        "frame": 135,
+        "reference": "three",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.38,
+        "dy_px": -0.12,
+        "shift_px": 0.4
+      },
+      {
+        "shot": "coast",
+        "frame": 269,
+        "reference": "three",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.15,
+        "dy_px": -0.06,
+        "shift_px": 0.16
+      },
+      {
+        "shot": "coast",
+        "frame": 0,
+        "reference": "unity",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.22,
+        "dy_px": -0.31,
+        "shift_px": 0.38
+      },
+      {
+        "shot": "coast",
+        "frame": 135,
+        "reference": "unity",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.37,
+        "dy_px": -0.24,
+        "shift_px": 0.44
+      },
+      {
+        "shot": "coast",
+        "frame": 269,
+        "reference": "unity",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.13,
+        "dy_px": -0.11,
+        "shift_px": 0.17
+      },
+      {
+        "shot": "dusk",
+        "frame": 0,
+        "reference": "godot",
+        "target": "three",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.07,
+        "dy_px": 0.04,
+        "shift_px": 0.09
+      },
+      {
+        "shot": "dusk",
+        "frame": 135,
+        "reference": "godot",
+        "target": "three",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.19,
+        "dy_px": 0.05,
+        "shift_px": 0.2
+      },
+      {
+        "shot": "dusk",
+        "frame": 269,
+        "reference": "godot",
+        "target": "three",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.07,
+        "dy_px": -0.08,
+        "shift_px": 0.1
+      },
+      {
+        "shot": "dusk",
+        "frame": 0,
+        "reference": "godot",
+        "target": "unity",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.1,
+        "dy_px": 0.0,
+        "shift_px": 0.1
+      },
+      {
+        "shot": "dusk",
+        "frame": 135,
+        "reference": "godot",
+        "target": "unity",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.19,
+        "dy_px": -0.03,
+        "shift_px": 0.19
+      },
+      {
+        "shot": "dusk",
+        "frame": 269,
+        "reference": "godot",
+        "target": "unity",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.1,
+        "dy_px": -0.12,
+        "shift_px": 0.15
+      },
+      {
+        "shot": "dusk",
+        "frame": 0,
+        "reference": "godot",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": 0.07,
+        "dy_px": -0.07,
+        "shift_px": 0.1
+      },
+      {
+        "shot": "dusk",
+        "frame": 135,
+        "reference": "godot",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.16,
+        "dy_px": -0.01,
+        "shift_px": 0.16
+      },
+      {
+        "shot": "dusk",
+        "frame": 269,
+        "reference": "godot",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.01,
+        "dy_px": -0.06,
+        "shift_px": 0.06
+      },
+      {
+        "shot": "dusk",
+        "frame": 0,
+        "reference": "three",
+        "target": "unity",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": 0.02,
+        "dy_px": -0.05,
+        "shift_px": 0.06
+      },
+      {
+        "shot": "dusk",
+        "frame": 135,
+        "reference": "three",
+        "target": "unity",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.03,
+        "dy_px": -0.06,
+        "shift_px": 0.07
+      },
+      {
+        "shot": "dusk",
+        "frame": 269,
+        "reference": "three",
+        "target": "unity",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.12,
+        "dy_px": -0.04,
+        "shift_px": 0.12
+      },
+      {
+        "shot": "dusk",
+        "frame": 0,
+        "reference": "three",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": 0.12,
+        "dy_px": -0.07,
+        "shift_px": 0.14
+      },
+      {
+        "shot": "dusk",
+        "frame": 135,
+        "reference": "three",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": 0.06,
+        "dy_px": -0.05,
+        "shift_px": 0.08
+      },
+      {
+        "shot": "dusk",
+        "frame": 269,
+        "reference": "three",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": 0.1,
+        "dy_px": -0.03,
+        "shift_px": 0.1
+      },
+      {
+        "shot": "dusk",
+        "frame": 0,
+        "reference": "unity",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": 0.11,
+        "dy_px": -0.15,
+        "shift_px": 0.19
+      },
+      {
+        "shot": "dusk",
+        "frame": 135,
+        "reference": "unity",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": 0.05,
+        "dy_px": -0.11,
+        "shift_px": 0.12
+      },
+      {
+        "shot": "dusk",
+        "frame": 269,
+        "reference": "unity",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": 0.05,
+        "dy_px": -0.12,
+        "shift_px": 0.13
+      },
+      {
+        "shot": "plaza",
+        "frame": 0,
+        "reference": "godot",
+        "target": "three",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.14,
+        "dy_px": -0.07,
+        "shift_px": 0.15
+      },
+      {
+        "shot": "plaza",
+        "frame": 105,
+        "reference": "godot",
+        "target": "three",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.06,
+        "dy_px": -0.01,
+        "shift_px": 0.06
+      },
+      {
+        "shot": "plaza",
+        "frame": 209,
+        "reference": "godot",
+        "target": "three",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.02,
+        "dy_px": 0.06,
+        "shift_px": 0.06
+      },
+      {
+        "shot": "plaza",
+        "frame": 0,
+        "reference": "godot",
+        "target": "unity",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.11,
+        "dy_px": 0.01,
+        "shift_px": 0.11
+      },
+      {
+        "shot": "plaza",
+        "frame": 105,
+        "reference": "godot",
+        "target": "unity",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": 0.01,
+        "dy_px": 0.02,
+        "shift_px": 0.02
+      },
+      {
+        "shot": "plaza",
+        "frame": 209,
+        "reference": "godot",
+        "target": "unity",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.01,
+        "dy_px": -0.03,
+        "shift_px": 0.03
+      },
+      {
+        "shot": "plaza",
+        "frame": 0,
+        "reference": "godot",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": 0.01,
+        "dy_px": -0.17,
+        "shift_px": 0.17
+      },
+      {
+        "shot": "plaza",
+        "frame": 105,
+        "reference": "godot",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.0,
+        "dy_px": 0.03,
+        "shift_px": 0.03
+      },
+      {
+        "shot": "plaza",
+        "frame": 209,
+        "reference": "godot",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.1,
+        "dy_px": -0.06,
+        "shift_px": 0.12
+      },
+      {
+        "shot": "plaza",
+        "frame": 0,
+        "reference": "three",
+        "target": "unity",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.0,
+        "dy_px": 0.03,
+        "shift_px": 0.03
+      },
+      {
+        "shot": "plaza",
+        "frame": 105,
+        "reference": "three",
+        "target": "unity",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.02,
+        "dy_px": 0.01,
+        "shift_px": 0.02
+      },
+      {
+        "shot": "plaza",
+        "frame": 209,
+        "reference": "three",
+        "target": "unity",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.01,
+        "dy_px": -0.03,
+        "shift_px": 0.03
+      },
+      {
+        "shot": "plaza",
+        "frame": 0,
+        "reference": "three",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": 0.2,
+        "dy_px": -0.03,
+        "shift_px": 0.2
+      },
+      {
+        "shot": "plaza",
+        "frame": 105,
+        "reference": "three",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": 0.09,
+        "dy_px": 0.07,
+        "shift_px": 0.11
+      },
+      {
+        "shot": "plaza",
+        "frame": 209,
+        "reference": "three",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.06,
+        "dy_px": -0.06,
+        "shift_px": 0.09
+      },
+      {
+        "shot": "plaza",
+        "frame": 0,
+        "reference": "unity",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": 0.03,
+        "dy_px": -0.14,
+        "shift_px": 0.14
+      },
+      {
+        "shot": "plaza",
+        "frame": 105,
+        "reference": "unity",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": 0.05,
+        "dy_px": 0.07,
+        "shift_px": 0.09
+      },
+      {
+        "shot": "plaza",
+        "frame": 209,
+        "reference": "unity",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.06,
+        "dy_px": 0.02,
+        "shift_px": 0.06
+      },
+      {
+        "shot": "sail",
+        "frame": 0,
+        "reference": "godot",
+        "target": "three",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.54,
+        "dy_px": -0.31,
+        "shift_px": 0.62
+      },
+      {
+        "shot": "sail",
+        "frame": 90,
+        "reference": "godot",
+        "target": "three",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": 0.02,
+        "dy_px": -0.3,
+        "shift_px": 0.3
+      },
+      {
+        "shot": "sail",
+        "frame": 179,
+        "reference": "godot",
+        "target": "three",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": 0.16,
+        "dy_px": -0.02,
+        "shift_px": 0.16
+      },
+      {
+        "shot": "sail",
+        "frame": 0,
+        "reference": "godot",
+        "target": "unity",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.53,
+        "dy_px": -0.29,
+        "shift_px": 0.6
+      },
+      {
+        "shot": "sail",
+        "frame": 90,
+        "reference": "godot",
+        "target": "unity",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.25,
+        "dy_px": -0.23,
+        "shift_px": 0.34
+      },
+      {
+        "shot": "sail",
+        "frame": 179,
+        "reference": "godot",
+        "target": "unity",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.02,
+        "dy_px": 0.01,
+        "shift_px": 0.03
+      },
+      {
+        "shot": "sail",
+        "frame": 0,
+        "reference": "godot",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": 0.1,
+        "dy_px": 0.13,
+        "shift_px": 0.16
+      },
+      {
+        "shot": "sail",
+        "frame": 90,
+        "reference": "godot",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.14,
+        "dy_px": -0.08,
+        "shift_px": 0.16
+      },
+      {
+        "shot": "sail",
+        "frame": 179,
+        "reference": "godot",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": 0.12,
+        "dy_px": -0.21,
+        "shift_px": 0.24
+      },
+      {
+        "shot": "sail",
+        "frame": 0,
+        "reference": "three",
+        "target": "unity",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.21,
+        "dy_px": 0.41,
+        "shift_px": 0.46
+      },
+      {
+        "shot": "sail",
+        "frame": 90,
+        "reference": "three",
+        "target": "unity",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.29,
+        "dy_px": 0.09,
+        "shift_px": 0.3
+      },
+      {
+        "shot": "sail",
+        "frame": 179,
+        "reference": "three",
+        "target": "unity",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.13,
+        "dy_px": -0.1,
+        "shift_px": 0.16
+      },
+      {
+        "shot": "sail",
+        "frame": 0,
+        "reference": "three",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": 0.27,
+        "dy_px": 0.9,
+        "shift_px": 0.94
+      },
+      {
+        "shot": "sail",
+        "frame": 90,
+        "reference": "three",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": 0.11,
+        "dy_px": 0.14,
+        "shift_px": 0.18
+      },
+      {
+        "shot": "sail",
+        "frame": 179,
+        "reference": "three",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": 0.11,
+        "dy_px": -0.0,
+        "shift_px": 0.11
+      },
+      {
+        "shot": "sail",
+        "frame": 0,
+        "reference": "unity",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": 0.35,
+        "dy_px": 0.46,
+        "shift_px": 0.57
+      },
+      {
+        "shot": "sail",
+        "frame": 90,
+        "reference": "unity",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": 0.27,
+        "dy_px": 0.29,
+        "shift_px": 0.4
+      },
+      {
+        "shot": "sail",
+        "frame": 179,
+        "reference": "unity",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": 0.23,
+        "dy_px": 0.09,
+        "shift_px": 0.25
+      },
+      {
+        "shot": "skyline",
+        "frame": 0,
+        "reference": "godot",
+        "target": "three",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.04,
+        "dy_px": 0.11,
+        "shift_px": 0.12
+      },
+      {
+        "shot": "skyline",
+        "frame": 120,
+        "reference": "godot",
+        "target": "three",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.15,
+        "dy_px": 0.1,
+        "shift_px": 0.18
+      },
+      {
+        "shot": "skyline",
+        "frame": 239,
+        "reference": "godot",
+        "target": "three",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.11,
+        "dy_px": 0.16,
+        "shift_px": 0.19
+      },
+      {
+        "shot": "skyline",
+        "frame": 0,
+        "reference": "godot",
+        "target": "unity",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": 0.04,
+        "dy_px": 0.06,
+        "shift_px": 0.07
+      },
+      {
+        "shot": "skyline",
+        "frame": 120,
+        "reference": "godot",
+        "target": "unity",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.08,
+        "dy_px": 0.07,
+        "shift_px": 0.11
+      },
+      {
+        "shot": "skyline",
+        "frame": 239,
+        "reference": "godot",
+        "target": "unity",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.01,
+        "dy_px": 0.11,
+        "shift_px": 0.11
+      },
+      {
+        "shot": "skyline",
+        "frame": 0,
+        "reference": "godot",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": 0.16,
+        "dy_px": 0.11,
+        "shift_px": 0.2
+      },
+      {
+        "shot": "skyline",
+        "frame": 120,
+        "reference": "godot",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.01,
+        "dy_px": 0.11,
+        "shift_px": 0.11
+      },
+      {
+        "shot": "skyline",
+        "frame": 239,
+        "reference": "godot",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": 0.2,
+        "dy_px": 0.12,
+        "shift_px": 0.24
+      },
+      {
+        "shot": "skyline",
+        "frame": 0,
+        "reference": "three",
+        "target": "unity",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": 0.01,
+        "dy_px": -0.05,
+        "shift_px": 0.05
+      },
+      {
+        "shot": "skyline",
+        "frame": 120,
+        "reference": "three",
+        "target": "unity",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": 0.04,
+        "dy_px": -0.03,
+        "shift_px": 0.05
+      },
+      {
+        "shot": "skyline",
+        "frame": 239,
+        "reference": "three",
+        "target": "unity",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": 0.09,
+        "dy_px": -0.04,
+        "shift_px": 0.1
+      },
+      {
+        "shot": "skyline",
+        "frame": 0,
+        "reference": "three",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": 0.15,
+        "dy_px": 0.1,
+        "shift_px": 0.18
+      },
+      {
+        "shot": "skyline",
+        "frame": 120,
+        "reference": "three",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": 0.19,
+        "dy_px": 0.07,
+        "shift_px": 0.21
+      },
+      {
+        "shot": "skyline",
+        "frame": 239,
+        "reference": "three",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": 0.25,
+        "dy_px": 0.06,
+        "shift_px": 0.25
+      },
+      {
+        "shot": "skyline",
+        "frame": 0,
+        "reference": "unity",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": 0.13,
+        "dy_px": 0.13,
+        "shift_px": 0.18
+      },
+      {
+        "shot": "skyline",
+        "frame": 120,
+        "reference": "unity",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": 0.12,
+        "dy_px": 0.07,
+        "shift_px": 0.14
+      },
+      {
+        "shot": "skyline",
+        "frame": 239,
+        "reference": "unity",
+        "target": "unreal",
+        "status": "ok",
+        "votes": 5,
+        "dx_px": -0.0,
+        "dy_px": 0.04,
+        "shift_px": 0.04
+      }
+    ]
+  },
+  "recordingProcessSeconds": {
+    "three": 389.63,
+    "unity": 291.63,
+    "godot": 946.96,
+    "previous": 119.84,
+    "unreal": 715.83
+  }
+}

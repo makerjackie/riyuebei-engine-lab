@@ -22,7 +22,7 @@ $uat = Join-Path $Engine 'Build\BatchFiles\RunUAT.bat'
 $generated = Join-Path $PSScriptRoot 'Content\Generated'
 foreach ($file in @($project, $build, $uat, "$Stage\scene.json", "$Stage\shots.json",
         "$PSScriptRoot\Binaries\Win64\UnrealEditor-PearlLab.dll",
-        "$generated\SM_Block000.uasset", "$generated\M_Ocean.uasset", "$generated\T_ember.uasset")) {
+        "$generated\SM_Block000.uasset", "$generated\Harbour.umap", "$generated\T_ember.uasset")) {
     if (!(Test-Path -LiteralPath $file -PathType Leaf)) { throw "Missing $file. Check the engine, Stage, Build and Bake." }
 }
 if (Test-Path -LiteralPath $OutputDir) { throw 'Choose a new output directory for each player measurement.' }
@@ -54,7 +54,7 @@ Invoke-PearlStep 'build' $build @('PearlLab', 'Win64', 'Shipping', "-Project=$pr
     '-NoEngineChanges', '-NoHotReloadFromIDE')
 $cookOptions = "-corelimit=$Workers -CookProcessCount=1 -Multiprocess -NullRHI -NoSplash -NoSound -NoCrashDialog"
 Invoke-PearlStep 'cookStageArchive' $uat @('BuildCookRun', "-project=$project",
-    '-platform=Win64', '-clientconfig=Shipping', '-target=PearlLab', '-map=/Engine/Maps/Entry',
+    '-platform=Win64', '-clientconfig=Shipping', '-target=PearlLab', '-map=/Game/Generated/Harbour',
     '-skipbuild', '-skipbuildeditor', '-nocompileeditor', '-nocompileuat', '-unattended',
     '-nop4', '-utf8output', '-nodebuginfo', '-cook', "-AdditionalCookerOptions=$cookOptions",
     '-stage', '-pak', '-iostore', '-compressed', '-archive', "-archivedirectory=$archive")

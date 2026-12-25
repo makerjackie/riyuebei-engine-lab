@@ -8,7 +8,7 @@ public class PearlTools : ModuleRules
         PrivateDependencyModuleNames.AddRange(new[] {
             "Core", "CoreUObject", "Engine", "UnrealEd", "Json", "ImageCore",
             "ImageWrapper", "AssetRegistry", "MeshDescription", "StaticMeshDescription",
-            "MaterialEditor", "RenderCore", "RHI", "PearlLab"
+            "MaterialEditor", "RenderCore", "RHI", "PearlLab", "Water"
         });
     }
 }

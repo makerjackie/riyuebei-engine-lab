@@ -7,7 +7,7 @@ public class PearlLab : ModuleRules
         PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
         PublicDependencyModuleNames.AddRange(new[] {
             "Core", "CoreUObject", "Engine", "InputCore", "Json",
-            "RenderCore", "RHI", "ImageWrapper", "ImageCore", "ProceduralMeshComponent"
+            "RenderCore", "RHI", "ImageWrapper", "ImageCore", "Water"
         });
     }
 }

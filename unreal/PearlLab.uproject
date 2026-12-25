@@ -8,7 +8,9 @@
     { "Name":"PearlTools", "Type":"Editor", "LoadingPhase":"Default" }
   ],
   "Plugins": [
-    { "Name":"ProceduralMeshComponent", "Enabled":true },
+    { "Name":"Water", "Enabled":true },
+    { "Name":"NNEDenoiser", "Enabled":false },
+    { "Name":"NNERuntimeORT", "Enabled":false },
     { "Name":"ModelingToolsEditorMode", "Enabled":false },
     { "Name":"Fab", "Enabled":false },
     { "Name":"ModelContextProtocol", "Enabled":false },

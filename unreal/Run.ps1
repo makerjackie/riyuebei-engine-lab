@@ -9,7 +9,7 @@ param(
     [int] $First = 0,
     [int] $End = -1,
     [ValidateRange(1,240)] [int] $Warmup = 48,
-    [ValidateSet('All','Textures','Materials','Geometry')] [string] $Part = 'All',
+    [ValidateSet('All','Textures','Materials','Geometry','Ocean')] [string] $Part = 'All',
     [string] $OutputDir = '',
     [ValidateRange(1,12)] [int] $Workers = 2,
     [switch] $SharedHost
@@ -46,7 +46,11 @@ if ($SharedHost) { $common += '-Multiprocess' }
 $logs = (New-Item -Type Directory -Path (Join-Path $PSScriptRoot 'Saved\Pearl') -Force).FullName
 if ($Action -eq 'Bake') {
     $log = Join-Path $logs "Bake-$Part.log"
-    & $bin @common -unattended -NoCrashDialog -run=PearlBake -nullrhi -NoAssetRegistryCache "-Part=$Part" "-abslog=$log"
+    # The Water plugin skips generating its water-info mesh without a rendering RHI.
+    if ($Part -in @('Ocean','All')) {
+        $common += @('-AllowCommandletRendering','-RenderOffscreen','-dx12','-SM6')
+    } else { $common += '-nullrhi' }
+    & $bin @common -unattended -NoCrashDialog -run=PearlBake -NoAssetRegistryCache "-Part=$Part" "-abslog=$log"
     if ($LASTEXITCODE -or !(Select-String -LiteralPath $log -SimpleMatch "PEARL_BAKED $Part" -Quiet)) {
         throw "Baking failed. Check $log"
     }
@@ -63,6 +67,7 @@ $folder = (New-Item -ItemType Directory -Force -Path $OutputDir).FullName
 $log = Join-Path $logs "Capture-$Shot-$First-$End.log"
 & $bin @common -unattended -NoCrashDialog -NoVSync -RenderOffscreen "-PearlFirst=$First" "-PearlEnd=$End" "-PearlWarmup=$Warmup" "-PearlOut=$folder" "-abslog=$log"
 if ($LASTEXITCODE -or !(Test-Path -LiteralPath $log -PathType Leaf) -or
+    !(Select-String -LiteralPath $log -SimpleMatch 'PEARL_OCEAN /Water/Materials/WaterSurface/Water_Material_Ocean.Water_Material_Ocean GerstnerWaterWaves' -Quiet) -or
     !(Select-String -LiteralPath $log -SimpleMatch "PEARL_DONE $Shot" -Quiet) -or
     (Select-String -LiteralPath $log -Pattern 'Failed to compile Material|LogShaderCompilers: Warning: Failed to compile|LogTemp: Error:|Fatal error:|Critical error|: error: ' -Quiet)) {
     throw "Capture failed, or an engine material was substituted. Check $log"

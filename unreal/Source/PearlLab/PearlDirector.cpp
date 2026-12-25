@@ -12,7 +12,7 @@
 #include "ImageCore.h"
 #include "InputCoreTypes.h"
 #include "Kismet/GameplayStatics.h"
-#include "Materials/MaterialInstanceDynamic.h"
+#include "WaterSubsystem.h"
 #include "Misc/App.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Paths.h"
@@ -169,13 +169,7 @@ void APearlDirector::SetView(int32 Index)
     Eye->SetActorLocationAndRotation(At,(Target-At).Rotation());
     Eye->GetCameraComponent()->SetFieldOfView(HorizontalFov(FovY));
     if (Dome) Dome->SetActorLocation(At);
-    if (Sea)
-    {
-        FLinearColor State=Climate();
-        State.G=Pose->GetNumberField(TEXT("time"));
-        Sea->SetVectorParameterValue(TEXT("Climate"),State);
-    }
-    Reflect();
+    if (Sea) Sea->SetSmoothedWorldTimeSeconds(Pose->GetNumberField(TEXT("time")));
     Posed=Index;
 }
 
@@ -213,10 +207,7 @@ void APearlDirector::Pilot(float Dt)
     Eye->SetActorLocationAndRotation(P,Rot);
     Eye->GetCameraComponent()->SetFieldOfView(HorizontalFov(FovY));
     Dome->SetActorLocation(P);
-    FLinearColor State=Climate();
-    State.G=GetWorld()->GetTimeSeconds();
-    Sea->SetVectorParameterValue(TEXT("Climate"),State);
-    Reflect();
+    Sea->SetSmoothedWorldTimeSeconds(GetWorld()->GetTimeSeconds());
 }
 
 void APearlDirector::Tick(float DeltaSeconds)

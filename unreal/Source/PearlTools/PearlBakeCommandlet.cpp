@@ -51,10 +51,11 @@ int32 UPearlBakeCommandlet::Main(const FString& Params)
     FRow Scene = ReadJson(StagePath() / TEXT("scene.json"));
     FRow Shots = ReadJson(StagePath() / TEXT("shots.json"));
     if (!Scene || !Shots) return 1;
-    if (!(Needs(TEXT("Materials"))||Needs(TEXT("Textures"))||Needs(TEXT("Geometry")))) return 2;
+    if (!(Needs(TEXT("Materials"))||Needs(TEXT("Textures"))||Needs(TEXT("Geometry"))||Needs(TEXT("Ocean")))) return 2;
     if (Needs(TEXT("Textures")) && !Forge::Textures(Scene,Shots)) return 3;
     if (Needs(TEXT("Materials")) && !Forge::Materials()) return 4;
     if (Needs(TEXT("Geometry")) && !Forge::Geometry(Scene)) return 5;
+    if (Needs(TEXT("Ocean")) && !Forge::Ocean()) return 6;
     UE_LOG(LogTemp,Display,TEXT("PEARL_BAKED %s"),*Part);
     return 0;
 }

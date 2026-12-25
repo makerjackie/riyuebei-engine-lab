@@ -15,7 +15,7 @@ $env:UE_ROOT = 'C:\Program Files\Epic Games\UE_5.9'
 ./unreal/Run.ps1 Preview -Shot bay
 ```
 
-首次构建会生成两个 C++ 模块。首次打开还需生成距离场、编译着色器并填充缓存，耗时取决于设备。可将构建参数设为 `-Workers 1` 降低并发。空白的引擎 Entry 地图是预期行为，游戏模式在开始运行时创建场景。预览用空格切换跟拍和自由机位，右键拖动转向，WASD 移动，E/Q 抬高或降低机位，左 Shift 加速，滚轮变焦，R 复位，Esc 退出。
+首次构建会生成两个 C++ 模块。首次打开还需生成距离场、编译着色器并填充缓存，耗时取决于设备。可将构建参数设为 `-Workers 1` 降低并发。海洋关卡 Harbour 由本机的 Water 插件生成，游戏模式加载后按场景表安放建筑和灯光。预览用空格切换跟拍和自由机位，右键拖动转向，WASD 移动，E/Q 抬高或降低机位，左 Shift 加速，滚轮变焦，R 复位，Esc 退出。
 
 ```powershell
 ./unreal/Run.ps1 Capture -Shot bay -First 150 -End 151 -OutputDir ./renders/unreal/bay
@@ -27,21 +27,22 @@ $env:UE_ROOT = 'C:\Program Files\Epic Games\UE_5.9'
 ## 调整和核对
 
 - 源数据由 [PearlTools](Source/PearlTools/PearlBakeCommandlet.cpp) 转换为 `Content/Generated` 下的本地资源。不要手动修改自动生成的包。只改 [HLSL](StageShaders/) 后用 `./unreal/Run.ps1 Bake -Part Materials`。网格分组或资源清单改变后重新执行完整 Bake。
-- 采用软件 Lumen、虚拟阴影贴图、TSR，关闭硬件光追和动态分辨率。穿孔铝板使用米制 UV，海面由网格位移和实时[镜像相机](Source/PearlLab/Basin.cpp)共同实现。次级视图关闭动态阴影，水中阴影会与主视图有差别。
+- 采用软件 Lumen、虚拟阴影贴图、TSR，关闭硬件光追和动态分辨率。穿孔铝板使用米制 UV。海面由引擎 Water 插件的 Water Zone、Water Body Ocean 和原生单层水材质生成。近岸与远海都不需要自定义水面着色器。
+- [海洋关卡生成器](Source/PearlTools/ForgeOcean.cpp)使用内置 Gerstner 简单生成器调节港湾的风向、振幅与波长。改参数后执行 Build，再执行 Bake -Part Ocean。该步应保持离屏渲染，NullRHI 会跳过生成水体信息网格。首轮材质编译可能较久。
 - `Capture` 使用离屏游戏视口，1280×720、30 fps 固定时间步，先预热时域历史再逐帧回读 PNG。脚本检查输出文件、运行结果和镜头上报的位置及水平视角。相机校验容差为 0.01 厘米和 0.001 度。时域累积会使分段起始帧与整轨中间帧略有不同。
 - 日志保存在 `unreal/Saved/Pearl/`。大型非 Nanite 网格有时触发 VSM 划页队列性能提示。实验以画面为观察对象，包含回读、编码和同步等待，不能从录制耗时推算实时帧率。
 
-## 在同一条轨道检查两版
+## 在同一条轨道检查三版
 
-基线取提交 `284077884180c5d5fb4a2cce7536f3dedc95017e`。请使用两个独立目录，在两边指定同一份 `-Stage`，分开存放生成的 `Content/Generated` 和输出帧。已有第一版资产的副本可以保留纹理和网格，更新源码、配置与着色器后执行 `Build` 和 `Bake -Part Materials`。全新目录仍需完整 `Bake`。同机位对照应使用相同的起止帧和预热时长。
+用独立目录分别检出[首版](https://github.com/makerjackie/riyuebei-engine-lab/tree/2840778)、[二版](https://github.com/makerjackie/riyuebei-engine-lab/tree/b56d7b1)及当前版本，指定同一份 `-Stage`。保持相机、时段、起止帧、预热、输出尺寸相同。各版请分开生成资源，旧版的 `M_Ocean.uasset` 不应打入新版。
 
-| 核对位置 | 基线与第二版的区别 |
+| 核对位置 | 现场观察 |
 | --- | --- |
-| `skyline` 第 120 帧 | 第二版把主视图的 `r.ScreenPercentage` 配置从 100 调到 150，调整天光填充与 Lumen 最终聚集质量，保留输出尺寸。比较壳体暗面、草坡和对岸建筑。 |
-| `bay` 第 150 帧 | 镜像相机从 1024×576 调到 1536×864。第二版沿各波向分别过滤小波纹，以微表面模型计算太阳高光，收敛天空中最亮的部分。 |
-| `dusk` 第 135 帧 | 第二版按像素覆盖率处理铝板缝和远处窗口，区分玻璃后的楼层、灯槽及底部洗墙光。天穹下缘和高度雾使用同一组地平线颜色。 |
+| `coast` 第 4 至 235 帧 | 二版手写波浪及镜像相机与三版 Water 插件的连续近岸反光。 |
+| `skyline` 第 120 帧 | 沿桥墩、对岸和船只查看远海的覆盖、亮度与波纹尺度。 |
+| `dusk` 第 135 帧 | 暗处照明、穿孔板、窗格及水中亮斑。 |
 
-两版共用场景数据库、HDR 环境文件、太阳方向、机位和轨道时间。采样成本不同。逐帧输出用于看画质，无法据此比较帧率。
+固定 1/30 秒步长，相机按轨道取值，Water 子系统也读取对应秒数。引擎时域历史、自动细节等级与材质内部计时会影响像素。整轨采集结果比单独跳帧更适合比较运动。
 
 ## 测量 Windows 玩家包
 
@@ -57,7 +58,7 @@ $env:UE_ROOT = 'C:\Program Files\Epic Games\UE_5.9'
 - 默认在打包目录离屏启动，读取同目录下的文件并导出 `smoke/00150.png`。通过后仍需看图检查内容。加 `-SkipSmoke` 仅测大小，运行状态记为未验证。使用本机已安装的运行库启动，无法验证全新 Windows 环境。
 - 可以用独立的 `-Stage`，请确保两份 JSON 与烘焙时的数据一致。不要把 `Saved`、`Intermediate`、日志或引擎安装目录计入下载量。
 
-二版用 `-SkipSmoke` 后另行验证解压版。在非交互式 Win64 会话中安装 Pillow，从仓库根目录执行下列命令。脚本在新目录里逐文件核对解压结果，运行解压后的程序并检查输出。保留原来的 `archive` 和 `measurement.json`。若没有整段参考帧，可以省略 `--reference`。首次解压启动可能出现明显较暗的画面，请另开输出目录重复默认测试，并用 `--warmup 144` 对照。详见[三次实测记录](../docs/v2.md#玩家拿到的内容)。
+使用 `-SkipSmoke` 后应另行验证解压版。在非交互式 Win64 会话中安装 Pillow，从仓库根目录执行下列命令。脚本在新目录里逐文件核对解压结果，运行解压后的程序并检查输出。保留原来的 `archive` 和 `measurement.json`。若没有整段参考帧，可以省略 `--reference`。首次解压启动可能出现明显较暗的画面，请另开输出目录重复默认测试，并用 `--warmup 144` 对照。详见[三次实测记录](../docs/v2.md#玩家拿到的内容)。
 
 ```powershell
 python tools/smoke_unreal.py artifacts/ue-win64-01 --out artifacts/ue-proof --reference renders/native

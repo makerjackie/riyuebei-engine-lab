@@ -15,7 +15,11 @@
 #include "Engine/Texture2D.h"
 #include "Engine/World.h"
 #include "Materials/MaterialInstanceDynamic.h"
-#include "ProceduralMeshComponent.h"
+#include "EngineUtils.h"
+#include "WaterBodyOceanActor.h"
+#include "WaterBodyComponent.h"
+#include "WaterSubsystem.h"
+#include "WaterWaves.h"
 #include "StageData.h"
 
 namespace
@@ -109,9 +113,8 @@ bool APearlDirector::PlaceSeaAndSky()
     using namespace Pearl;
     Sky=Generated<UTexture2D>(ImageName(Shot->GetStringField(TEXT("sky"))));
     auto* SkyMat=Generated<UMaterialInterface>(TEXT("M_Sky"));
-    auto* SeaMat=Generated<UMaterialInterface>(TEXT("M_Ocean"));
     auto* Sphere=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Sphere.Sphere"));
-    if (!Sky||!Sphere||!SkyMat||!SeaMat) return false;
+    if (!Sky||!Sphere||!SkyMat) return false;
     AStaticMeshActor* SphereActor=CreateShell(GetWorld(),Sphere,false,true);
     Dome=SphereActor;
     Dome->SetActorLocation(Eye->GetActorLocation());
@@ -123,51 +126,24 @@ bool APearlDirector::PlaceSeaAndSky()
     SphereActor->GetStaticMeshComponent()->SetMaterial(0,Cloud);
     SphereActor->GetStaticMeshComponent()->SetAffectDistanceFieldLighting(false);
 
-    AActor* Water=GetWorld()->SpawnActor<AActor>();
-    auto* Grid=NewObject<UProceduralMeshComponent>(Water);
-    Water->SetRootComponent(Grid);
-    Grid->SetCanEverAffectNavigation(false);
-    Grid->SetCastShadow(false);
-    Grid->SetHiddenInSceneCapture(true);
-    Grid->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-    Grid->RegisterComponent();
-    Sea=UMaterialInstanceDynamic::Create(SeaMat,Grid);
-    Sea->SetTextureParameterValue(TEXT("SkyPlate"),Sky);
-    Sea->SetVectorParameterValue(TEXT("KeyDir"),Triplet(Shot,TEXT("sun")));
-    Sea->SetVectorParameterValue(TEXT("KeyRGB"),Triplet(Shot,TEXT("sunColor")));
-    Sea->SetVectorParameterValue(TEXT("Climate"),Climate());
-    TArray<FVector> Points,Normals;
-    TArray<int32> Tri;
-    TArray<FVector2D> Coords;
-    constexpr int32 Res=448;
-    constexpr int32 Stride=Res+1;
-    auto Span=[](double A)
-    {
-        // Smooth spacing change outside the foreground. The same geometry is
-        // visible in every view, including the off-axis building reflections.
-        const double S=FMath::Max(0.,(FMath::Abs(A)-.61)/.39);
-        return (A*530.+FMath::Sign(A)*14700.*S*S*S*S)*100.;
-    };
-    Points.Reserve(Stride*Stride);
-    Normals.Reserve(Stride*Stride);
-    Coords.Reserve(Stride*Stride);
-    for (int Y=0;Y<Stride;++Y)
-        for (int X=0;X<Stride;++X)
-        {
-            const double U=double(X)/Res,V=double(Y)/Res;
-            Points.Emplace(Span(U*2.-1.),Span(V*2.-1.),-235.);
-            Normals.Emplace(0,0,1);
-            Coords.Emplace(U,V);
-            if (Y<Res&&X<Res)
-            {
-                int I=Y*Stride+X;
-                Tri.Append({I,I+Stride,I+1,I+1,I+Stride,I+Stride+1});
-            }
-        }
-    Grid->CreateMeshSection_LinearColor(0,Points,Tri,Normals,Coords,
-        TArray<FLinearColor>(),TArray<FProcMeshTangent>(),false);
-    Grid->SetMaterial(0,Sea);
-    CreateReflection();
+    Sea=GetWorld()->GetSubsystem<UWaterSubsystem>();
+    TActorIterator<AWaterBodyOcean> Ocean(GetWorld());
+    if (!Sea||!Ocean) return false;
+    auto* Body=Ocean->GetWaterBodyComponent();
+    if (!Body||!Body->GetWaterZone()||!Body->GetWaterMaterial()||!Ocean->GetWaterWaves()) return false;
+    // Tune the plugin instance for a breezy shore, keeping the installed
+    // material, its normal maps and the engine's reflection pass intact.
+    auto* Surface=Body->GetWaterMaterialInstance();
+    if (!Surface) return false;
+    Surface->SetScalarParameterValue(TEXT("Water Roughness"),.095f);
+    Surface->SetScalarParameterValue(TEXT("Water Fresnel Roughness"),.165f);
+    Surface->SetScalarParameterValue(TEXT("Default Near Water Scale"),168.f);
+    Surface->SetScalarParameterValue(TEXT("Default Near Normal Strength"),1.05f);
+    Surface->SetScalarParameterValue(TEXT("Default Distant Water Scale"),1550.f);
+    Surface->SetScalarParameterValue(TEXT("Default Distant Normal Strength"),.40f);
+    Surface->SetScalarParameterValue(TEXT("Default Distant Normal StrengthB"),.33f);
+    UE_LOG(LogTemp,Display,TEXT("PEARL_OCEAN %s %s"),
+        *Body->GetWaterMaterial()->GetPathName(),*Ocean->GetWaterWaves()->GetClass()->GetName());
     return true;
 }
 

@@ -8,8 +8,7 @@
 #include "PearlDirector.generated.h"
 
 class ACameraActor;
-class UMaterialInstanceDynamic;
-class USceneCaptureComponent2D;
+class UWaterSubsystem;
 
 UCLASS()
 class APearlObserver : public APlayerController
@@ -42,9 +41,8 @@ public:
 private:
     UPROPERTY() TObjectPtr<ACameraActor> Eye;
     UPROPERTY() TObjectPtr<AActor> Dome;
-    UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> Sea;
+    UPROPERTY() TObjectPtr<UWaterSubsystem> Sea;
     UPROPERTY() TObjectPtr<UTexture2D> Sky;
-    UPROPERTY() TObjectPtr<USceneCaptureComponent2D> Basin;
     Pearl::FRow Shot;
     FString NameTag;
     FString Output;
@@ -55,8 +53,6 @@ private:
     bool PlaceMeshes(const Pearl::FRow& Layout);
     bool PlaceSeaAndSky();
     void Light();
-    void CreateReflection();
-    void Reflect();
     void SetView(int32 Index);
     void Pilot(float Dt);
     FLinearColor Climate() const;

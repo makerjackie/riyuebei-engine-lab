@@ -131,51 +131,12 @@ static bool SkyGraph()
     return G.Finish();
 }
 
-static bool SeaGraph()
-{
-    FGraph G(TEXT("M_Ocean"));
-    G.Mat->TwoSided=true;
-    G.Mat->bTangentSpaceNormal=false;
-    auto* P=G.Node<UMaterialExpressionWorldPosition>();
-    P->WorldPositionShaderOffset=WPT_ExcludeAllShaderOffsets;
-    auto* Clock=G.Param(TEXT("Climate"),FLinearColor::White);
-    auto* Shape=G.Block(TEXT("Displace"),-210);
-    Shape->MaterialExpressionEditorY=590;
-    G.In(Shape,TEXT("PositionCm"),P);
-    G.In(Shape,TEXT("Climate"),Clock);
-    Shape->RebuildOutputs();
-    auto* Code=G.Block(TEXT("Ocean"));
-    G.In(Code,TEXT("PositionCm"),P);
-    G.In(Code,TEXT("Climate"),Clock);
-    G.In(Code,TEXT("EyeRay"),G.Node<UMaterialExpressionCameraVectorWS>());
-    G.In(Code,TEXT("KeyDir"),G.Param(TEXT("KeyDir"),FLinearColor::White));
-    G.In(Code,TEXT("KeyRGB"),G.Param(TEXT("KeyRGB"),FLinearColor::White));
-    G.In(Code,TEXT("SkyPlate"),G.Texture(TEXT("SkyPlate"),TEXT("/Game/Generated/T_ember.T_ember"),true));
-    G.In(Code,TEXT("Harbour"),G.Texture(TEXT("Harbour"),TEXT("/Game/Generated/T_ember.T_ember"),true));
-    G.In(Code,TEXT("PortAxis"),G.Param(TEXT("PortAxis"),FLinearColor::Black));
-    G.In(Code,TEXT("PortUp"),G.Param(TEXT("PortUp"),FLinearColor::Black));
-    G.In(Code,TEXT("PortSide"),G.Param(TEXT("PortSide"),FLinearColor::Black));
-    G.Out(Code,TEXT("Slope"),CMOT_Float3);
-    G.Out(Code,TEXT("SmoothSea"),CMOT_Float1);
-    G.Out(Code,TEXT("Shimmer"),CMOT_Float3);
-    G.Out(Code,TEXT("Conductor"),CMOT_Float1);
-    Code->RebuildOutputs();
-    auto* Pins=G.Mat->GetEditorOnlyData();
-    Pins->WorldPositionOffset.Connect(0,Shape);
-    Pins->BaseColor.Connect(0,Code);
-    Pins->Normal.Connect(1,Code);
-    Pins->Roughness.Connect(2,Code);
-    Pins->EmissiveColor.Connect(3,Code);
-    Pins->Specular.Connect(4,Code);
-    return G.Finish();
-}
-
 bool Materials()
 {
     return SurfaceGraph(TEXT("M_Two"),true,false,false)
         && SurfaceGraph(TEXT("M_Front"),false,false,false)
         && SurfaceGraph(TEXT("M_Mask"),true,true,false)
         && SurfaceGraph(TEXT("M_Glass"),true,false,true)
-        && SkyGraph() && SeaGraph();
+        && SkyGraph();
 }
 }

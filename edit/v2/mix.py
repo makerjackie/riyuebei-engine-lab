@@ -81,7 +81,7 @@ def mix(bed, folder, output, original_takes=False):
         # may have a different cadence, so only use these within their duration.
         anchors = {
             3: [(11.39, "四边"), (12.94, "先看")],
-            4: [(16.54, "左边"), (18.51, "右边"), (20.70, "注意")],
+            4: [(17.64, "左边"), (19.82, "右边"), (21.64, "再看岸边")],
             5: [(26.385, "看阳光"), (28.09, "是连成")],
             8: [(52.34, "贝壳"), (54.03, "里面")],
         }

@@ -81,8 +81,11 @@ if ($trace.Count -ne ($End-$First)) { throw "Frame count mismatch. Check $log" }
 for ($f=$First; $f -lt $End; $f++) {
     $path = Join-Path $folder ('{0:D5}.png' -f $f)
     if (!(Test-Path $path -PathType Leaf)) { throw "Missing frame $path" }
-    if ($trace[$f-$First].Line -notmatch "PEARL_FRAME $f locationErrorCm=(\d+\.\d+) HFOV=(\d+\.\d+)") {
+    if ($trace[$f-$First].Line -notmatch "PEARL_FRAME $f locationErrorCm=(\d+\.\d+) HFOV=(\d+\.\d+) waterTime=([-0-9.]+)") {
         throw "Missing camera telemetry at $f. Check $log"
+    }
+    if ([Math]::Abs([double]$Matches[3] - [double]$all[0].frames[$f].time) -gt 0.001) {
+        throw "Water clock mismatch at $f. Check $log"
     }
     $angle = $all[0].frames[$f].vfov * [Math]::PI / 360.0
     $expected = [Math]::Atan([Math]::Tan($angle) * 16.0 / 9.0) * 360.0 / [Math]::PI

@@ -7,8 +7,8 @@ from pathlib import Path
 import subprocess as sp
 import cv2
 import numpy as np
-from atlas import ORDER, probe
-from film import EDL, plan
+from atlas import ORDER, check_web_size, probe
+from film import EDL, H, W, plan, roll_height
 
 cv2.setNumThreads(1)
 
@@ -31,11 +31,19 @@ def sample(cap, frame):
     return img
 
 
-def atlas(rolls, folder, manifest, version):
+def reference(img, height):
+    if img.shape != (height, height * 16 // 9, 3):
+        raise ValueError(f"Expected {height}p reference roll, got {img.shape}")
+    # Independent resampler. Web pictures remain 720p per quadrant.
+    return img if height == H else cv2.resize(img, (W, H), interpolation=cv2.INTER_AREA)
+
+
+def atlas(rolls, folder, manifest, version, height=H):
     for shot in manifest["shots"]:
         s, n = shot["id"], shot["frames"]
         path = folder / "media" / version
         file = path / f"{s}.mp4"
+        check_web_size(file)
         probe(file, 2560, 1440, n)
         still = cv2.imread(str(path / f"{s}.webp"))
         if still is None or still.shape != (1440, 2560, 3):
@@ -48,7 +56,7 @@ def atlas(rolls, folder, manifest, version):
                 sheet = sample(mosaic, frame)
                 for i, cap in enumerate(src):
                     y, x = (i // 2) * 720, (i % 2) * 1280
-                    original = sample(cap, frame)
+                    original = reference(sample(cap, frame), roll_height(version, height))
                     for board in [sheet, still] if frame == n // 2 else [sheet]:
                         crop = board[y : y + 720, x : x + 1280]
                         # Allow for YUV conversion and compression. This is a check
@@ -62,9 +70,10 @@ def atlas(rolls, folder, manifest, version):
         print(version, s, "panels", len(errors), "max MAE", round(max(errors), 3), flush=True)
 
 
-def ocean(rolls, folder, tracks):
+def ocean(rolls, folder, tracks, height=H):
     n = next(len(t["frames"]) for t in tracks["shots"] if t["id"] == "coast")
     path = folder / "ocean.mp4"
+    check_web_size(path)
     probe(path, 2560, 720, n)
     worst = 0
     with ExitStack() as stack:
@@ -73,7 +82,7 @@ def ocean(rolls, folder, tracks):
         for i in range(n):
             frame = sample(pair, i)
             for j, cap in enumerate(sources):
-                original = sample(cap, i)
+                original = reference(sample(cap, i), height)
                 pane = frame[:, 1280 * j : 1280 * (j + 1)]
                 err = float(cv2.absdiff(original, pane).mean())
                 if err > 10:
@@ -84,9 +93,9 @@ def ocean(rolls, folder, tracks):
     print("ocean", n, "panels", 2 * n, "max MAE", round(worst, 3))
 
 
-def film(folder, tracks):
+def film(folder, tracks, height=H):
     path = folder / "film.mp4"
-    probe(path, 1280, 720, EDL["end"])
+    probe(path, height * 16 // 9, height, EDL["end"])
     meta = json.loads(sp.check_output(["ffprobe", "-v", "error", "-show_streams", "-of", "json", str(path)]))
     audio = [s for s in meta["streams"] if s["codec_type"] == "audio"]
     if len(audio) != 1 or audio[0]["channels"] != 2 or audio[0]["sample_rate"] != "48000":
@@ -126,15 +135,17 @@ if __name__ == "__main__":
     p.add_argument("folder", type=Path)
     p.add_argument("mode", choices=["film", "base", "native", "ocean"])
     p.add_argument("--rolls", type=Path)
+    p.add_argument("--height", type=int, choices=(720, 1080), default=H,
+                   help="Film and native/previous roll height. Base rolls and web panes remain 720p.")
     p.add_argument("--tracks", type=Path, default=Path("stage/shots.json"))
     p.add_argument("--manifest", type=Path, default=Path("web/v2/data.json"))
     args = p.parse_args()
     if args.mode == "film":
-        film(args.folder, json.loads(args.tracks.read_text("utf8")))
+        film(args.folder, json.loads(args.tracks.read_text("utf8")), args.height)
     else:
         if args.rolls is None:
             p.error("Provide --rolls")
         if args.mode == "ocean":
-            ocean(args.rolls, args.folder, json.loads(args.tracks.read_text("utf8")))
+            ocean(args.rolls, args.folder, json.loads(args.tracks.read_text("utf8")), args.height)
         else:
-            atlas(args.rolls, args.folder, json.loads(args.manifest.read_text("utf8")), args.mode)
+            atlas(args.rolls, args.folder, json.loads(args.manifest.read_text("utf8")), args.mode, args.height)

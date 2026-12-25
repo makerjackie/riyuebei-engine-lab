@@ -1,11 +1,56 @@
 {
-  "title": "四个引擎重建珠海日月贝，哪片海最像真的？",
-  "copy": "先把四个名字遮住。看渔船底下的倒影，再看太阳在海面上铺开的是一条金线，还是一片碎光。\n\n我让 Three.js、Unity、UE5 和 Godot 共用一套日月贝模型和同一条相机轨道。第二版每端调了两轮。这次只重拍 UE5，其他三路沿用上次的画面。\n\n15.5 秒开始，两边都是 UE5。左边是上次手写的水面，右边换成引擎自带的海洋，调低了港湾的浪高。随后从同一帧开始，把四个版本的水面一起放大。\n\nUE5 保留了原有的场景模型和贴图，精简插件后，试玩包从 471.63 MB 减到 355.88 MB。Three.js 无损压缩模型和天空后，完整 ZIP 从 111.97 MB 减到 74.71 MB。\n\n第一次打开网页版的落日海湾，到第一帧画完，浏览器收到的响应正文从 204.05 MB 降到 63.84 MB。本机限速 100 Mbps 时，三次首帧用时的中位数从 17.78 秒降到 6.37 秒。不限速时，两版都在 1.9 秒左右。\n\n开源工程、公共场景与实测方法 https://github.com/makerjackie/riyuebei-engine-lab\n\n四端实机逐帧导出，AI 辅助开发与配音。画面只代表这次实现。美术重建 © MakerJackie。地图 © OpenStreetMap contributors、OpenMapTiles，经 OpenFreeMap，ODbL 1.0。建筑轮廓 CMAB v7 © Zhang、Zhao 与 Long，CC BY 4.0。地形和环境含 Terrain Tiles 与 Poly Haven 素材。完整署名见仓库 docs/credits.md。",
-  "filmNote": "影片的「UE5 换海」单独对照两次拍摄，左侧是二版手写水面，右侧是三版原生海洋。接下来的四屏放大从同一个机位、同一帧开始。",
+  "name": "四屏对比 · 推荐",
+  "title": "珠海日月贝的四路实机同步对照",
+  "copy": "同底模六机位，四端独立渲染。试玩包沿用二、三版实测。\n署名与许可 https://github.com/makerjackie/riyuebei-engine-lab/blob/main/docs/credits.md",
+  "filmNote": "完整影片为 1080p。15.5 秒起，UE5 左侧是三版、右侧是四版，随后四路从同一帧放大海面。",
   "covers": [
-    {"src":"wide.jpg","name":"横版 · 16∶9"},
-    {"src":"standard.jpg","name":"横版 · 4∶3"},
-    {"src":"portrait.jpg","name":"竖版 · 3∶4"},
-    {"src":"tall.jpg","name":"竖版 · 9∶16"}
+    {
+      "src": "wide.jpg",
+      "name": "横版 · 16∶9"
+    },
+    {
+      "src": "standard.jpg",
+      "name": "横版 · 4∶3"
+    },
+    {
+      "src": "portrait.jpg",
+      "name": "竖版 · 3∶4"
+    },
+    {
+      "src": "tall.jpg",
+      "name": "竖版 · 9∶16"
+    }
+  ],
+  "alternatives": [
+    {
+      "name": "海面特写",
+      "title": "UE5 原生海面参数对照",
+      "copy": "固定贴海逆光镜头，比较两次 Water 设置。试玩包沿用二、三版实测。\n署名与许可 https://github.com/makerjackie/riyuebei-engine-lab/blob/main/docs/credits.md",
+      "covers": [
+        {
+          "src": "ocean-wide.jpg",
+          "name": "横版 · 16∶9"
+        },
+        {
+          "src": "ocean-standard.jpg",
+          "name": "横版 · 4∶3"
+        }
+      ]
+    },
+    {
+      "name": "打包实测",
+      "title": "UE5 完整 ZIP 两次实测相差 115.75 MB",
+      "copy": "Win64 与网页试玩包分开统计。试玩包沿用二、三版实测。\n署名与许可 https://github.com/makerjackie/riyuebei-engine-lab/blob/main/docs/credits.md",
+      "covers": [
+        {
+          "src": "size-wide.jpg",
+          "name": "横版 · 16∶9"
+        },
+        {
+          "src": "size-standard.jpg",
+          "name": "横版 · 4∶3"
+        }
+      ]
+    }
   ]
 }

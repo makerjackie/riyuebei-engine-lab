@@ -1,10 +1,12 @@
 # SPDX-License-Identifier: MIT
-"""Typeset four JPEG covers directly from the native edition's aligned WebP sheets.
+"""Typeset three cover sets with the credited in-engine WebP sheets.
 
-python edit/v2/covers.py --media web/v2/media/native --font local/SC.ttf --out local/covers
+python edit/v2/covers.py --media renders/review/media/native --font local/SC.ttf --out local/covers
+The previous version's coast.webp goes under media/previous or in --previous-coast.
 """
 
 import argparse
+import json
 from dataclasses import dataclass
 from functools import lru_cache
 from io import BytesIO
@@ -162,13 +164,16 @@ def engine_label(cell, text, lower, layout, lettering):
     center(cell, label, x + w / 2 + round(size * 0.085), y + h / 2)
 
 
-def compose(media, layout, lettering):
-    page = Image.new("RGB", (layout.width, layout.height), INK)
-    path = media / (layout.shot + ".webp")
+def read_atlas(path):
     with Image.open(path) as source:
         if source.size != (2 * W, 2 * H) or getattr(source, "is_animated", False):
             raise ValueError(f"Expected a static 2560x1440 engine atlas: {path}")
-        sheet = source.convert("RGB")
+        return source.convert("RGB")
+
+
+def compose(media, layout, lettering):
+    page = Image.new("RGB", (layout.width, layout.height), INK)
+    sheet = read_atlas(media / (layout.shot + ".webp"))
     cw, ch = layout.cell
     for i, text in enumerate(NAMES):
         row, col = divmod(i, 2)
@@ -183,9 +188,81 @@ def compose(media, layout, lettering):
     return page
 
 
-def write_jpeg(page, layout, out):
+def ue_coast(path):
+    return read_atlas(path).crop((0, H, W, H * 2))
+
+
+def ocean_cover(old, new, lettering, width):
+    """Both halves use the same near-shore window, including the gold reflection."""
+    height, horizon, rule = 1080, 348, 6
+    page = Image.new("RGB", (width, height), "#f4eddf")
+    dark, teal = "#092333", "#006958"
+    mid = width // 2
+    pen = ImageDraw.Draw(page)
+    kicker = lettering.line("珠海日月贝  /  原生海洋同帧对照", 40, dark, 700)
+    credit = lettering.line(CREDIT, 40, dark, 800)
+    inset = (width - 1280) // 2
+    center(page, kicker, inset + kicker.width / 2, 64)
+    center(page, credit, width - inset - credit.width / 2, 64)
+    pen.line((inset, 109, width - inset, 109), fill="#afa99a", width=3)
+    first = lettering.line("UE5 海面", 160, dark)
+    second = lettering.line("怎么调？", 160, teal)
+    # The full-width question mark has extra right sidebearing.
+    center(page, first, mid - (second.width + 45) / 2, 222)
+    center(page, second, mid + (first.width + 45) / 2, 222)
+    cell_w, cell_h = mid - rule // 2, height - horizon
+    src_h = 324
+    src_w = round(cell_w * src_h / cell_h)
+    x = 300 - src_w // 2
+    window = (x, H - src_h, x + src_w, H)
+    for i, (frame, name) in enumerate(((old, "三版 · 调整前"), (new, "四版 · 调整后"))):
+        cell = frame.crop(window).resize((cell_w, cell_h), Image.Resampling.LANCZOS)
+        page.paste(cell, (i * (mid + rule // 2), horizon))
+        label = lettering.line(name, 64, PAPER, 840)
+        cx, cy = mid // 2 + i * mid, horizon + 88
+        half = label.width // 2 + 32
+        pen.rectangle((cx - half, cy - 54, cx + half, cy + 54), fill=dark)
+        center(page, label, cx, cy)
+    return page
+
+
+def zip_sizes():
+    source = Path(__file__).resolve().parents[2] / "docs/v3-measurements.json"
+    record = json.loads(source.read_text("utf8"))
+    return tuple(record[key]["zipBytes"] / 1_000_000 for key in ("previous", "unreal"))
+
+
+def package_cover(old, lettering, width):
+    """Use the measured third-edition player scene, not the fourth-edition retake."""
+    height = 1080
+    src_w = round(H * width / height)
+    left = W - src_w
+    page = old.crop((left, 0, W, H)).resize((width, height), Image.Resampling.LANCZOS)
+    # A colour wash only behind the type leaves the right-hand shell in daylight.
+    mask = Image.new("L", (width, 1))
+    mask.putdata([round(246 * min(1, max(0, (0.79 - x / width) / 0.39))) for x in range(width)])
+    page.paste(INK, (0, 0, width, height), mask.resize((width, height)))
+    pen = ImageDraw.Draw(page)
+    inset = 195 if width == 1920 else 82
+    old_mb, new_mb = zip_sizes()
+    def line(text, size, y, color=PAPER, weight=900):
+        label = lettering.line(text, size, color, weight)
+        center(page, label, inset + label.width / 2, y)
+    line("珠海日月贝  /  二版与三版", 44, 206, SILVER, 710)
+    line("UE5 试玩包", 118, 347)
+    line(f"−{old_mb - new_mb:.2f} MB", 161 if width == 1920 else 135, 516, ORANGE)
+    # Both ZIP bars start at zero and share one scale.
+    size = 645 if width == 1920 else 550
+    for y, name, mb, color in ((680, "二版", old_mb, PAPER), (795, "三版", new_mb, ORANGE)):
+        line(f"{name}    {mb:.2f} MB", 49, y, color, 760)
+        pen.rectangle((inset, y + 42, inset + round(size * mb / old_mb), y + 57), fill=color)
+    line(f"完整 ZIP 实测   /   {CREDIT}", 37, 917, SILVER, 660)
+    return page
+
+
+def write_jpeg(page, name, description, out):
     meta = Image.Exif()
-    meta[270] = f"Riyuebei - native {layout.shot} - " + ", ".join(NAMES) + " - " + REPO
+    meta[270] = f"Riyuebei - {description} - {REPO}"
     meta[315] = CREDIT
     meta[33432] = (
         "Engine captures CC BY 4.0 MakerJackie. Map data and attribution: "
@@ -197,25 +274,35 @@ def write_jpeg(page, layout, out):
         page.save(buffer, format="JPEG", quality=quality, optimize=True, subsampling=0, exif=meta)
         if buffer.tell() <= 490 * 1024:
             break
-    path = out / (layout.name + ".jpg")
+    path = out / (name + ".jpg")
     path.write_bytes(buffer.getvalue())
     with Image.open(path) as check:
         check.load()
         if check.size != page.size:
             raise ValueError(f"Dimension mismatch: {path}")
-    print(path.name, page.size, layout.shot, layout.window, f"q={quality}", f"{buffer.tell()} bytes")
+    print(path.name, page.size, description, f"q={quality}", f"{buffer.tell()} bytes")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--media", type=Path, required=True, help="Native WebP atlas directory")
+    parser.add_argument("--previous-coast", type=Path, help="Third edition's aligned coast.webp atlas")
     parser.add_argument("--font", type=Path, required=True, help="Noto Sans SC variable TTF")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
+    previous = args.previous_coast or args.media.parent / "previous/coast.webp"
+    old = ue_coast(previous)
+    new = ue_coast(args.media / "coast.webp")
     args.out.mkdir(parents=True, exist_ok=True)
     lettering = Lettering(args.font)
     for layout in LAYOUTS:
-        write_jpeg(compose(args.media, layout, lettering), layout, args.out)
+        detail = f"v4 {layout.shot} {layout.window} - " + ", ".join(NAMES)
+        write_jpeg(compose(args.media, layout, lettering), layout.name, detail, args.out)
+    for name, width in (("wide", 1920), ("standard", 1440)):
+        ocean = ocean_cover(old, new, lettering, width)
+        write_jpeg(ocean, "ocean-" + name, "UE5 coast, v3 left vs v4 right", args.out)
+        package = package_cover(old, lettering, width)
+        write_jpeg(package, "size-" + name, "UE5 coast v3, v2 and v3 ZIP measurements", args.out)
 
 
 if __name__ == "__main__":

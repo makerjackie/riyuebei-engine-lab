@@ -1,73 +1,77 @@
-# 从四端原帧制作第三版
+# 从四端原帧制作第四版
 
-目录保留 `v2` 以便沿用制片工具。三版全片 30 fps、2,786 帧、92.87 秒，四格按 Three.js、Unity、UE5、Godot 排列，左上起逐行读取。[剪辑表](cut.json)记录源轨、入点、布局和放大位置。
+目录沿用 `v2`。四版成片为 1920×1080、30 fps、2,786 帧，共 92.87 秒。[剪辑表](cut.json)沿用原有入点、布局和放大中心。四格从左上起逐行是 Three.js、Unity、UE5、Godot。UE5 划线两边均使用引擎自带的 Water，左侧为三版设置，右侧为四版调校。
 
-## 三个工作副本
+## 准备原卷
 
-在三版仓库根目录运行下列命令。请分开使用编辑器缓存和生成的资源。
+共享场景按[仓库说明](../../README.md)准备。保留原始 `stage/shots.json` 的 1280×720、30 fps 参数与相机轨迹，SHA-256 应为 `e76329944dde7fbc162bfe2a527a29bb02e6201ce2d829f3678b93ef3824fc16`。导出尺寸来自拍摄参数。按 [Three.js](../../three/README.md)、[Unity](../../unity/README.md)、[UE5](../../unreal/README.md) 和 [Godot](../../godot/README.md) 的说明安装依赖、编译和生成资源。
 
-```sh
-git worktree add --detach ../riyuebei-base 284077884180c5d5fb4a2cce7536f3dedc95017e
-git worktree add --detach ../riyuebei-previous b56d7b1e1df3fee9a65de0a32d47ba3937350005
-```
-
-在各个目录分别执行 `python tools/prepare.py` 与 `python tools/prepare.py --check`。可传 `--archive` 复用同一份本地场景压缩包。按各自目录下的 [Three.js](../../three/README.md)、[Unity](../../unity/README.md)、[UE5](../../unreal/README.md)、[Godot](../../godot/README.md) 说明安装依赖、编译并生成资源。相机表 SHA-256 应同为 `e76329944dde7fbc162bfe2a527a29bb02e6201ce2d829f3678b93ef3824fc16`。
-
-下面是每个工作副本生成六条轨道的示例。Windows 复拍前设置对应引擎的环境变量，使用硬件加速。采集需要空目录，可先加 `--dry-run` 查看计划。检查需 NumPy 和 OpenCV，压卷需 FFmpeg 和 ffprobe，包含 libx264rgb 和 libx264。
-
-```sh
-python tools/shoot.py --engine all --shot bay --shot skyline --shot dusk --shot coast --shot sail --shot plaza --full --angle vulkan --shared-host --output renders/roll
-python tools/check_frames.py renders/roll --list renders/roll/jobs.json --align --report renders/audit.json
-python tools/encode.py pack renders/roll renders/master --shot bay --shot skyline --shot dusk --shot coast --shot sail --shot plaza
-```
-
-每端六条共 1,470 帧，按 `renders/rolls/版本/引擎/镜头.mkv` 组织无损 RGB 原卷。每条从零开始。下列流程均在当前版本运行。
-
-| 目录 | 所用内容 |
-|---|---|
-| `base` | 首版四端，影片使用 skyline，网页使用六条。 |
-| `previous` | 二版 `unreal/coast.mkv`，用于近岸划线。 |
-| `native` | 三版 UE5 六条，以及二版 Three.js、Unity、Godot 各六条。三版只重录 UE5，可直接复用其他原卷。[网页压缩](../../docs/web-delivery.md)独立验证。 |
-
-## 同步页面
-
-制作时使用 Python 3、NumPy 2.5.5、OpenCV 5.1.0、Pillow 13.0.0、FFmpeg 9.0.2。字体需要自备有使用权的简体中文可变字重字体，以下示例放在 `local/SC.ttf`。剪辑和网页查看器分开使用也可以。
+以下命令在仓库根目录执行。使用 Python 3.10 或更新版，以及带 libx264rgb、libx264 的 FFmpeg 和 ffprobe。Windows 复拍需设置引擎环境变量，启用硬件加速。采用空采集目录，可先为拍摄命令加 `--dry-run` 查看计划。
 
 ```sh
 python -m pip install numpy opencv-python-headless Pillow
+python tools/shoot.py --engine all --shot bay --shot skyline --shot dusk --shot coast --shot sail --shot plaza --full --height 1080 --angle vulkan --shared-host --output renders/roll
+python tools/check_frames.py renders/roll --list renders/roll/jobs.json --height 1080 --align --report renders/audit.json
+python tools/encode.py pack renders/roll renders/rolls/native --height 1080 --shot bay --shot skyline --shot dusk --shot coast --shot sail --shot plaza
+python tools/shoot.py --engine unreal --shot coast --preset v3 --height 1080 --full --shared-host --output renders/previous
+python tools/check_frames.py renders/previous --list renders/previous/jobs.json --height 1080 --report renders/previous-audit.json
+python tools/encode.py pack renders/previous renders/rolls/previous --height 1080 --engine unreal --shot coast
+```
+
+无损 RGB 原卷存放在 `renders/rolls/版本/引擎/镜头.mkv`，每条从第 0 帧开始。
+
+| 目录 | 来源与用途 |
+|---|---|
+| `base` | 首版 1280×720。影片只用四路 `skyline`，完整互动页面另需其余五条。 |
+| `previous` | 以三版 UE5 参数复拍 1920×1080 的 `unreal/coast.mkv`，使用当前工程的 `--preset v3`。 |
+| `native` | 四版四端各六条 1920×1080 轨道，每端 1,470 帧。UE5 使用四版默认设置。 |
+
+如需从头生成首版，在独立工作副本运行原版的拍摄和压卷命令，使用同一份场景和相机表，省略 `--height`。将首版压卷输出目录设为当前工程的 `renders/rolls/base`。保留各自的引擎缓存和构建目录。
+
+```sh
+git worktree add --detach ../riyuebei-base 284077884180c5d5fb4a2cce7536f3dedc95017e
+```
+
+## 同步页面
+
+```sh
+python edit/v2/test_edit.py
 python -c "import shutil; shutil.copytree('web/v2','renders/review',ignore=shutil.ignore_patterns('media','data.json','*.test.mjs','README.md'))"
 python edit/v2/atlas.py renders/rolls/base renders/review/media/base
-python edit/v2/atlas.py renders/rolls/native renders/review/media/native
+python edit/v2/atlas.py renders/rolls/native renders/review/media/native --height 1080
+python edit/v2/atlas.py renders/rolls renders/review --ocean --height 1080
 python edit/v2/check_media.py renders/review base --rolls renders/rolls
-python edit/v2/check_media.py renders/review native --rolls renders/rolls
+python edit/v2/check_media.py renders/review native --rolls renders/rolls --height 1080
+python edit/v2/check_media.py renders/review ocean --rolls renders/rolls --height 1080
 python edit/v2/review.py web/v2/data.json renders/review
 ```
 
-运行 `python edit/v2/test_edit.py` 可离线核对两组划线的时长、源轨帧区间、四格顺序、画面裁切范围和影片与页面的实测数字。每条拼图动片先核对四个输入的尺寸、包数和全部时间戳。按帧号合并 RGB 图像后统一编码，四格共用同一个播放器时钟。2560 × 1440 的拼图中每格是独立的 1280 × 720 输出。WebP 静帧直接取自无损输入的中点。验收脚本另将首、中、尾四格及静帧与各自原卷对照，允许色彩转换和编码误差。
+`atlas.py` 的 `--height` 指原卷高度。可加 `--shot bay` 等参数单独重做一条四格轨道。脚本先检查输入尺寸、包数和逐帧时间戳，再按帧号拼接。每个 1080p 画面先单独用 Lanczos 缩至 1280×720，合并 RGB 后统一转 BT.709 并编码。四格同步动片为 2560×1440，`ocean.mp4` 为 2560×720，含海面轨道第 0 至 269 帧。四格 WebP 从原卷中点提取。
 
-## 剪辑、封面和有声审核
+网页 MP4 使用 x264 CRF 16、最大码率 15,500 kbit/s、缓冲 21,000 kbit 和 faststart。脚本在替换文件前确认单件小于 24 MiB。验收时用独立的面积重采样核对原卷，四格检查首、中、尾帧及静帧，海面对照逐帧检查两侧。容许缩放、色彩转换和编码产生小幅误差。
 
-用相同的取景框放大四个象限，同一源帧逐行读取。两次天际线划线分别从第 63 帧开始。UE5 的前后划线从二版与三版贴海轨道的第 4 帧开始。正片没有补帧或按单个引擎再调色。要迭代剪辑，请先检查 `cut.json` 里的每段时长是否能由源轨完整覆盖。
+## 影片、封面与声音
+
+字体需自备有使用权的简体中文可变字重字体，示例放在 `local/SC.ttf`。可先使用三版网页的 `coast.webp` 作左侧排版参考。下面的 `--boards` 只生成排版样张，正式剪辑直接读取各版无损原卷。
 
 ```sh
-# 仅版式检查另需二版贴海四宫格。影片实际编码直接读取两版原卷。
-python -c "from pathlib import Path; import shutil; d=Path('renders/review/media/previous'); d.mkdir(parents=True, exist_ok=True); shutil.copyfile('../riyuebei-previous/web/v2/media/native/coast.webp',d/'coast.webp')"
-python edit/v2/film.py --boards renders/review/media --tracks stage/shots.json --font local/SC.ttf --tables edit/v2/tables.json --output renders/boards
+python -c "from pathlib import Path; import subprocess; p=Path('renders/review/media/previous/coast.webp'); p.parent.mkdir(parents=True,exist_ok=True); p.write_bytes(subprocess.check_output(['git','show','16c2dcf0ff0b734dca84da3a57ffe835ba636655:web/v2/media/native/coast.webp']))"
+python edit/v2/film.py --boards renders/review/media --height 1080 --tracks stage/shots.json --font local/SC.ttf --tables edit/v2/tables.json --output renders/boards
 python edit/v2/covers.py --media renders/review/media/native --font local/SC.ttf --out renders/review
 ```
 
-`--boards` 仅供检查版式。正式视频使用 `--rolls`。本仓库提供[旁白文本、入点和语速](voice.json)、[表格](tables.json)和[发布文案草案](press.json)，不分发音乐、录音、字体、引擎程序或成片。可提供自己有权使用的 48 kHz 立体声底轨（至少 92.87 秒）和 13 个按序命名的语音文件（FFmpeg 可读的 `1.dat` 至 `13.dat`）。三版使用即梦 Seed TTS 3.0「知性熟女」。`--original-takes` 仅用于原录音，换录音后请核对停顿与字幕。
+仓库提供[旁白文本、入点和语速](voice.json)、[表格](tables.json)与[文案草案](press.json)。制作有声版时，自备有权使用的 48 kHz 立体声底轨（至少 92.87 秒）和 13 个按序命名的语音文件（FFmpeg 可读的 `1.dat` 至 `13.dat`）。`--original-takes` 只适合原录音，替换语音后请重新核对停顿和字幕。无声音素材可跳过混音并省略 `--mix`，静音版无法通过有声验收。
 
 ```sh
 python edit/v2/mix.py local/bed.wav local/voice renders/zh.wav
-python edit/v2/film.py --rolls renders/rolls --tracks stage/shots.json --font local/SC.ttf --tables edit/v2/tables.json --mix renders/zh.wav --output renders/review/film.mp4
+python edit/v2/film.py --rolls renders/rolls --height 1080 --tracks stage/shots.json --font local/SC.ttf --tables edit/v2/tables.json --mix renders/zh.wav --output renders/review/film.mp4
 python -c "import shutil; shutil.copyfile('renders/zh.vtt','renders/review/zh.vtt')"
-python edit/v2/check_media.py renders/review film
-python edit/v2/atlas.py renders/rolls renders/review --ocean
-python edit/v2/check_media.py renders/review ocean --rolls renders/rolls
+python edit/v2/check_media.py renders/review film --height 1080
 python edit/v2/review.py web/v2/data.json renders/review --film
 ```
 
-「UE5 换海」使用二版与三版的完整贴海逆光原轨，从第 0 帧播放至第 269 帧。上面的两条 `ocean` 命令生成并核验左右并排的 `renders/review/ocean.mp4`。如无需此项可跳过这两条命令。仅当指定 `--film` 且该文件存在时，审核清单才会加入换海对照。
+`film.py` 默认 720p，选择 `--height 1080` 后只允许首版使用 720p 原卷。四格各为 960×540，按同一源帧、裁切中心和倍率取景。两次天际线划线都从第 63 帧开始，海面划线从第 4 帧开始。全幅划线直接使用两路原始 1080p 像素。文字按成片尺寸绘制。默认最多四个线程并行解码、处理画面，繁忙时可设 `--workers 2`。x264 另使用四个编码线程。
 
-`mix.py` 同时写出与混音同名的 VTT。没有声音素材时可跳过混音并去掉 `--mix` 生成静音版，静音版不能通过有声验收。审核时只需对外提供页面、清单、MP4、VTT、封面和拼图资源，保留音频原件在非服务目录。请用支持字节范围请求的本地静态服务器打开审核目录。发布衍生内容前核对[署名和许可](../../docs/credits.md)。
+成片保存在独立的审核目录，网页单件 24 MiB 限制只用于四格及海面对照片段。使用支持字节范围请求的本地静态服务器审核，音频原件和拍摄中间文件留在非服务目录。公开分享前请核对[署名和许可](../../docs/credits.md)。
+
+`press.json` 是三套封面与文案的示例。可另外准备同结构的私有草稿，再给本地审核命令添加 `--film --press local/copy.json`。网站打包时不读取私有草稿。

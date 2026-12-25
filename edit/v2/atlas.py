@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess as sp
 from PIL import Image
 
+MAX_WEB_BYTES = 24 * 1024 * 1024
 ORDER = ("three", "unity", "unreal", "godot")
 TRACKS = ("bay", "skyline", "coast", "sail", "plaza", "dusk")
 
@@ -55,7 +56,16 @@ def probe(file, w, h, count):
         raise ValueError(f"Incompatible stream {file} {stream}")
 
 
-def build(source, folder, shot, frames, *, ocean=False):
+def check_web_size(file):
+    size = file.stat().st_size
+    if not 0 < size < MAX_WEB_BYTES:
+        raise ValueError(f"Web MP4 must be smaller than 24 MiB: {file} ({size} bytes)")
+    return size
+
+
+def build(source, folder, shot, frames, *, ocean=False, height=720):
+    if height not in (720, 1080):
+        raise ValueError("Expected a 720p or 1080p source")
     if ocean:
         files = [source / version / "unreal/coast.mkv" for version in ("previous", "native")]
         layout = "[t0][t1]hstack=inputs=2:shortest=1"
@@ -66,9 +76,11 @@ def build(source, folder, shot, frames, *, ocean=False):
     args = ["ffmpeg", "-nostdin", "-y", "-v", "error", "-xerror", "-filter_complex_threads", "2"]
     inputs = []
     for i, path in enumerate(files):
-        probe(path, 1280, 720, frames)
+        probe(path, height * 16 // 9, height, frames)
         args.extend(["-threads", "1", "-i", str(path)])
-        inputs.append(f"[{i}:v]settb=1/30,setpts=N[t{i}]")
+        # Downsample each camera in RGB, so the scaler never sees an adjacent pane.
+        resize = ",scale=1280:720:flags=lanczos+accurate_rnd,format=bgr24" if height == 1080 else ""
+        inputs.append(f"[{i}:v]settb=1/30,setpts=N{resize}[t{i}]")
     # All 8-bit RGB frames are combined before any chroma subsampling.
     graph = ";".join(
         inputs
@@ -95,6 +107,10 @@ def build(source, folder, shot, frames, *, ocean=False):
             "4",
             "-crf",
             "16",
+            "-maxrate:v",
+            "15500k",
+            "-bufsize:v",
+            "21000k",
             "-g",
             "15",
             "-color_range",
@@ -125,12 +141,13 @@ def build(source, folder, shot, frames, *, ocean=False):
     )
     sp.run(args, check=True)
     probe(tmp, 2560, 720 if ocean else 1440, frames)
+    size = check_web_size(tmp)
     if not ocean:
         with Image.open(poster) as still:
             still.save(folder / (shot + ".webp"), quality=94, method=5)
     poster.unlink()
     tmp.replace(folder / (shot + ".mp4"))
-    print(folder, shot, frames, flush=True)
+    print(folder, shot, frames, size, "bytes", flush=True)
 
 
 if __name__ == "__main__":
@@ -138,13 +155,15 @@ if __name__ == "__main__":
     parser.add_argument("source", type=Path, help="One directory of four lossless RGB rolls")
     parser.add_argument("out", type=Path)
     parser.add_argument("--tracks", type=Path, default=Path("stage/shots.json"))
+    parser.add_argument("--height", type=int, choices=(720, 1080), default=720,
+                        help="Source roll height. Each web pane stays 1280x720.")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--shot", choices=TRACKS, action="append")
     mode.add_argument("--ocean", action="store_true", help="Compare previous and native UE coast from rolls root")
     args = parser.parse_args()
     lengths = {t["id"]: len(t["frames"]) for t in json.loads(args.tracks.read_text("utf8"))["shots"]}
     if args.ocean:
-        build(args.source, args.out, "ocean", lengths["coast"], ocean=True)
+        build(args.source, args.out, "ocean", lengths["coast"], ocean=True, height=args.height)
     else:
         for shot in args.shot or TRACKS:
-            build(args.source, args.out, shot, lengths[shot])
+            build(args.source, args.out, shot, lengths[shot], height=args.height)

@@ -6,23 +6,21 @@
 
 四个实现共用一份米制几何、一组环境图、相同的摄影机路径和太阳方向。每个引擎独立处理水面、材质、阴影、反射、抗锯齿和色调映射。这样能对齐构图并查看具体差异。结果只代表本次代码和设置，不能据此给引擎的画质上限或性能排名。
 
-| Three.js · WebGL 2 | Unity · URP |
-|:---:|:---:|
-| [![Three.js 海湾](web/posters/three/bay.webp)](web/posters/three/bay.webp) | [![Unity 海湾](web/posters/unity/bay.webp)](web/posters/unity/bay.webp) |
-| **Godot · Forward+** | **Unreal Engine 5 · Lumen** |
-| [![Godot 海湾](web/posters/godot/bay.webp)](web/posters/godot/bay.webp) | [![UE5 海湾](web/posters/unreal/bay.webp)](web/posters/unreal/bay.webp) |
+[![落日海湾，四端同帧对照](web/v2/media/native/bay.webp)](web/v2/media/native/bay.webp)
 
-同一个 `bay` 机位的第 150 帧。点击图片放大，先看渔船之间的反光，再看剧院背光面的接缝。画面 © MakerJackie，地图 © OpenStreetMap contributors、OpenMapTiles，经 OpenFreeMap，含 CMAB v7 等[数据与改编](docs/credits.md)。
+**上排 Three.js、Unity，下排 UE5、Godot。** 第二版 `bay` 第 150 帧。点击图片放大，先看渔船之间的反光，再看剧院背光面的接缝。画面 © MakerJackie，地图 © OpenStreetMap contributors、OpenMapTiles，经 OpenFreeMap，含 CMAB v7 等[数据与改编](docs/credits.md)。
 
 ## 不装引擎也能看
 
-下载代码，在仓库根目录运行以下命令，打开 [本机对照页](http://127.0.0.1:8808/)。静态版自带 36 张引擎截图，支持左右拖动分界线、切换引擎、四屏盲猜和全屏查看。数字键 1 至 9 换镜头，X 换边，F 放大。网页只需要静态文件服务。需要双路同步播放或复刻影片时，请看[影片制作步骤](edit/README.md)。
+下载代码，在仓库根目录运行以下命令，打开 [二版四屏对照](http://127.0.0.1:8808/v2/)。六个机位都有两版截图，双击水面或桥墩，四格会一起放大到相同区域。也可自选两端拖动分界线，按 B 隐藏名称，按 F 全屏。
 
 ```sh
 python -m http.server 8808 --bind 127.0.0.1 --directory web
 ```
 
-在这个项目里，我们会把点开链接就能逛的网页版留给 Three.js，写实桌面游戏继续使用 UE5。若工作重点是复用跨平台 C# 工具，可以优先看 Unity URP。若需要开源、可改底层并快速验证玩法，可以先看 Godot。Three.js 是三维渲染库，本文为了行文简便，将它和三款游戏引擎放在一起讨论。
+[实测与复盘](docs/v2.md)包含两版投入、工具下载量、玩家包实测和使用建议。[从原帧制作动片](edit/v2/README.md)说明如何给本地页面加入可拖动的同步视频、完整影片、字幕和封面。仓库内提供静态对照页、复拍工具和剪辑脚本。
+
+**首版仍可访问。** [首版网页](http://127.0.0.1:8808/)保留九个机位的 36 张图，按首版自己的顺序显示。[首版完整代码](https://github.com/makerjackie/riyuebei-engine-lab/tree/284077884180c5d5fb4a2cce7536f3dedc95017e)和公共场景 `stage-v1` 均可单独取用。两版共享定稿场景。首版各端调校时长未知，二版每端做了两轮调整，并给 UE5 补做远景和材质细节。两轮均保留各端原生管线和采样选择。
 
 ## 复现实验
 
@@ -50,7 +48,7 @@ python tools/prepare.py --check
 | [Unity](unity/README.md) | 6.3 LTS · URP 17.3 | 复用 C# 工具，组织多平台项目 | 维护双相机顺序和不同分辨率的渲染目标 |
 | [Unreal Engine](unreal/README.md) | 5.9 · DX12 · 软件 Lumen | 写实桌面场景与动态光照 | 首次编译、生成资产与管理图形预算 |
 
-[看图和技术取舍](docs/comparison.md)列出值得暂停的机位。正式对比采用固定时间步逐帧导出。渲染器、内部采样率、反射分辨率、光照和曝光各有调整，未统一渲染成本。画面中能看到的差异与本次实现有关。仅在 Windows 桌面环境中录制。
+[二版对照说明](docs/v2.md)列出值得暂停的机位。Three.js 是三维渲染库，另外三款为游戏引擎。正式对比采用固定时间步逐帧导出。渲染器、内部采样率、反射分辨率、光照和曝光各有调整，未统一渲染成本。画面中能看到的差异与本次实现有关。仅在 Windows 桌面环境中录制。
 
 ## 一次复拍多个版本
 
@@ -61,7 +59,7 @@ python tools/shoot.py --engine all --shot bay --frame 150 --output renders/one
 python tools/shoot.py --engine all --shot all --full --dry-run
 ```
 
-[原帧与构图验证](docs/validation.md)包含 8,400 帧的检查摘要、162 次同机位对照和单帧复拍差异。[影片与对照页制作步骤](edit/README.md)说明如何从 PNG 生成无损卷、双路对照片段、横版剪辑与封面。可单独运行 `python tools/test_shoot.py` 检查采集计划，安装剪辑依赖并准备场景后用 `python edit/test_cut.py` 检查时间表。
+[首版验证](docs/validation.md)包含 8,400 帧的检查摘要与 162 次对照。二版新增 5,880 帧，详见[二版实测](docs/v2.md)与[重拍步骤](edit/v2/README.md)。用 `python tools/test_shoot.py` 检查采集计划，`node --test web/v2/atlas.test.mjs` 核对网页时钟、取景与静帧。
 
 ## 检查导出
 

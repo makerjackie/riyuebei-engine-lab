@@ -61,7 +61,7 @@ class Edit(unittest.TestCase):
 
     def test_numbers(self):
         tables = load(HERE / "tables.json")
-        first, _, players, tools = self.data["tables"]
+        first, _, _, players, _, tools = self.data["tables"]
         for a, b in zip(tables[0]["rows"], first["rows"][1:], strict=True):
             self.assertEqual(a[1], b[2])
             self.assertTrue(b[3].endswith(a[2]))

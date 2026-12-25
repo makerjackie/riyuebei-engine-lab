@@ -57,7 +57,7 @@ $env:UE_ROOT = 'C:\Program Files\Epic Games\UE_5.9'
 - 默认在打包目录离屏启动，读取同目录下的文件并导出 `smoke/00150.png`。通过后仍需看图检查内容。加 `-SkipSmoke` 仅测大小，运行状态记为未验证。使用本机已安装的运行库启动，无法验证全新 Windows 环境。
 - 可以用独立的 `-Stage`，请确保两份 JSON 与烘焙时的数据一致。不要把 `Saved`、`Intermediate`、日志或引擎安装目录计入下载量。
 
-二版用 `-SkipSmoke` 后另行验证解压版。在非交互式 Win64 会话中安装 Pillow，从仓库根目录执行下列命令。脚本在新目录里逐文件核对解压结果，运行解压后的程序并检查输出。保留原来的 `archive` 和 `measurement.json`。若没有整段参考帧，可以省略 `--reference`。
+二版用 `-SkipSmoke` 后另行验证解压版。在非交互式 Win64 会话中安装 Pillow，从仓库根目录执行下列命令。脚本在新目录里逐文件核对解压结果，运行解压后的程序并检查输出。保留原来的 `archive` 和 `measurement.json`。若没有整段参考帧，可以省略 `--reference`。首次解压启动可能出现明显较暗的画面，请另开输出目录重复默认测试，并用 `--warmup 144` 对照。详见[三次实测记录](../docs/v2.md#玩家拿到的内容)。
 
 ```powershell
 python tools/smoke_unreal.py artifacts/ue-win64-01 --out artifacts/ue-proof --reference renders/native

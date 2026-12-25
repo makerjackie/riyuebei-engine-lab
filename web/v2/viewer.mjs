@@ -1,0 +1,503 @@
+import { center, clamp, draw, Editions, engines, fps, posterIndex, Reel } from './atlas.mjs';
+
+const $ = selector => document.querySelector(selector);
+const $$ = selector => [...document.querySelectorAll(selector)];
+const pad = n => String(n).padStart(2, '0');
+const icon = (selector, name) => $(selector + ' use').setAttribute('href', '#i-' + name);
+const pressed = (el, value) => el.setAttribute('aria-pressed', String(value));
+const elem = (tag, text) => {
+  const el = document.createElement(tag);
+  if (text != null) el.textContent = text;
+  return el;
+};
+
+const canvas = $('canvas'), deck = $('#deck'), screen = $('#screen'), divider = $('#divider');
+const seek = $('#seek'), rail = $('#shots'), cinema = $('#cinema'), film = $('#film');
+const selects = [$('#left'), $('#right')];
+const hints = {
+  bay: '看渔船之间的金色反光，再看远山轮廓和双贝背光面的明暗过渡。',
+  skyline: '顺着桥面看向对岸，比较远处楼群的清晰度和空气透视。',
+  plaza: '看门厅玻璃后的结构、挑檐下的阴影和地砖接缝。',
+  sail: '看弧面上的板缝、穿孔和斜撑，留意移动时细线是否闪烁。',
+  arc: '看两座贝壳依次重叠时，背光面的接缝和层次。',
+  coast: '看岸墙倒影如何被波纹打散，再比较逆光处的海面亮度。',
+  crest: '看屋脊的细边和远山能否分开，观察高光里的细节。',
+  steps: '对照檐下的暗部、门厅的玻璃和脚下的灯光倒影。',
+  dusk: '从点亮的贝壳下缘看到顶部，再看天空与水面的冷暖变化。'
+};
+
+let shots = [], index = 0, edition = 'native', mode = 'grid', blind = false;
+let pair = [0, 2], fraction = .5, view = center(1, .5, .5);
+let editionEngine = 2, resume = false, pairFraction = .5;
+const before = new Editions();
+const versionNames = () => before.reversed ? ['二版', '首版'] : ['首版', '二版'];
+const name = i => blind ? 'ABCD'[i] : engines[i];
+function status(line, busy = false) {
+  screen.setAttribute('aria-busy', String(busy));
+  $('#status').textContent = line;
+  $('#status').hidden = !line;
+}
+const reel = new Reel({
+  attach: video => screen.append(video),
+  render, controls,
+  status(line, busy) { if (mode !== 'before') status(line, busy); }
+});
+
+function render() {
+  if (mode === 'before') return before.paint(canvas, editionEngine, view, fraction);
+  if (reel.current) {
+    if (reel.current === reel.video && (reel.video.seeking || reel.video.readyState < 2)) return;
+    draw(canvas, reel.current, mode, pair, view, fraction);
+  } else if (reel.badPoster) {
+    canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
+  }
+}
+
+function controls() {
+  const f = reel.pos, first = reel.shot.first ?? 0, last = reel.shot.frames - 1;
+  seek.value = f;
+  seek.style.setProperty('--progress', (f / Math.max(last, 1) * 100) + '%');
+  seek.setAttribute('aria-valuetext', '原轨第 ' + (first + f) + ' 帧');
+  $('#frame').textContent = 'F ' + String(first + f).padStart(3, '0') + ' / ' + String(first + last).padStart(3, '0');
+  $('#prev').disabled = f === 0;
+  $('#next').disabled = f === last;
+  const play = $('#play'), label = reel.playing ? '暂停' : '同步播放';
+  if (play.title !== label + ' (空格)') {
+    icon('#play', reel.playing ? 'pause' : 'play');
+    play.title = label + ' (空格)';
+    play.setAttribute('aria-label', label);
+  }
+}
+
+function describe() {
+  if (mode === 'before') {
+    canvas.setAttribute('aria-label', [shots[index].name, name(editionEngine), ...versionNames(), '中点静帧'].join(' · '));
+    $('#hint').textContent = view.scale > 1 ? '拖动画面平移，双击还原' : '拖动白线，对比同一引擎的两版画面';
+    return;
+  }
+  const ids = mode === 'grid' ? [0, 1, 2, 3] : mode === 'single' ? [pair[0]] : pair;
+  canvas.setAttribute('aria-label', [shots[index]?.name, ...ids.map(name)].join(' · '));
+  $('#hint').textContent = view.scale > 1
+    ? '拖动画面平移，双击还原'
+    : mode === 'split' ? '拖动白线，点名称换引擎' : '双击放大，点名称切换单屏';
+  if (mode === 'single' && view.scale === 1) $('#hint').textContent = '双击放大，点名称换引擎';
+}
+
+function applyView() {
+  const comparing = mode === 'before';
+  $('#editions').hidden = comparing;
+  $('#editionPick').hidden = !comparing;
+  if (comparing) {
+    $('#editionEngine').replaceChildren(...engines.map((_, i) => new Option(name(i), String(i))));
+    $('#editionEngine').value = editionEngine;
+  }
+  for (const btn of $$('#modes button')) pressed(btn, btn.dataset.mode === mode);
+  screen.dataset.mode = mode;
+  $('#gridLabels').hidden = mode !== 'grid';
+  $$('#gridLabels button').forEach((button, i) => {
+    button.textContent = name(i);
+    button.title = '单独查看 ' + name(i);
+  });
+  $('#pair').hidden = mode === 'grid';
+  divider.hidden = $('#swap').hidden = selects[1].parentElement.hidden = mode !== 'split' && !comparing;
+  for (const [i, select] of selects.entries()) {
+    select.replaceChildren(...engines.map((_, id) => new Option(name(id), String(id))));
+    select.value = pair[i];
+    select.parentElement.querySelector('strong').textContent = comparing ? versionNames()[i] : name(pair[i]);
+    select.setAttribute('aria-label', mode === 'single' ? '选择画面' : i ? '右侧画面' : '左侧画面');
+  }
+  pressed($('#blind'), blind);
+  icon('#blind', blind ? 'show' : 'hide');
+  $('#blind span').textContent = blind ? '揭晓' : '盲看';
+  $('#blind').title = blind ? '显示引擎名称 (B)' : '隐藏引擎名称 (B)';
+  describe();
+  split(fraction);
+}
+
+function chooseSide(i, selected) {
+  if (selected === pair[1 - i]) pair[1 - i] = pair[i];
+  pair[i] = selected;
+  applyView();
+}
+
+function split(at) {
+  fraction = clamp(at, 0, 1);
+  divider.style.left = fraction * 100 + '%';
+  divider.setAttribute('aria-valuenow', Math.round(fraction * 100));
+  const left = mode === 'before' ? versionNames()[0] : name(pair[0]);
+  divider.setAttribute('aria-valuetext', left + ' 占 ' + Math.round(fraction * 100) + '%');
+  render();
+}
+
+function zoom(scale, x = view.x, y = view.y) {
+  view = center(clamp(scale, 1, 4), x, y);
+  screen.classList.toggle('zoomed', view.scale > 1);
+  for (const btn of $$('#zoom button')) pressed(btn, +btn.dataset.scale === view.scale);
+  describe();
+  render();
+}
+
+function transport(shot) {
+  const comparing = mode === 'before', motion = !comparing && !!shot[edition].video;
+  $('#size').textContent = comparing ? '2 × 1280 × 720' : '4 × 1280 × 720' + (motion ? '  ·  30 fps' : '');
+  $('#motion').hidden = !motion;
+  $('#still').hidden = motion;
+  const f = posterIndex(shot) + (shot.first ?? 0);
+  $('#still').textContent = comparing ? '仅中点静帧 · F ' + f : '静帧 · F ' + f;
+  seek.max = shot.frames - 1;
+}
+
+async function loadEditions(shot) {
+  status('正在对齐两版静帧…', true);
+  try {
+    if (!await before.load(shot)) return;
+    render();
+    status('');
+  } catch {
+    if (mode !== 'before' || shot !== shots[index]) return;
+    canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+    status('无法载入两版中点静帧，请切换机位。');
+  }
+}
+
+function changeMode(next) {
+  if (next === mode) return;
+  const wasBefore = mode === 'before', shot = shots[index];
+  if (next === 'before') {
+    if (mode !== 'grid') editionEngine = pair[0];
+    resume = reel.playing;
+    reel.pause();
+    before.reversed = false;
+    pairFraction = fraction;
+    fraction = .5;
+  }
+  mode = next;
+  if (mode === 'before') {
+    transport(shot);
+    loadEditions(shot);
+  } else if (wasBefore) {
+    before.reset();
+    fraction = pairFraction;
+    transport(shot);
+    status('');
+    if (reel.shot !== shot) reel.load(shot, edition);
+    else if (resume && reel.video && !reel.playing) reel.toggle();
+    else if (reel.badPoster && !reel.video) reel.still();
+    controls();
+  }
+  applyView();
+}
+
+function load(indexToUse, version) {
+  if (!shots[indexToUse]) return;
+  const changed = index !== indexToUse;
+  index = indexToUse;
+  edition = version;
+  const shot = shots[index];
+  for (const button of $$('#editions button')) pressed(button, button.dataset.edition === edition);
+  for (const [i, button] of [...rail.children].entries()) {
+    pressed(button, i === index);
+  }
+  const chosen = rail.children[index];
+  // Scroll only the strip, leaving the viewer at its current page position.
+  if (changed) {
+    const r = rail.getBoundingClientRect(), box = chosen.getBoundingClientRect();
+    if (box.left < r.left || box.right > r.right)
+      rail.scrollLeft += box.left - r.left + (box.width - r.width) / 2;
+    if (box.top < r.top || box.bottom > r.bottom)
+      rail.scrollTop += box.top - r.top + (box.height - r.height) / 2;
+  }
+  $('#count').textContent = pad(index + 1) + ' / ' + pad(shots.length);
+  $('#eye').textContent = shot.hint || hints[shot.id] || '对照同一局部的阴影、反光和远景。';
+  transport(shot);
+  if (mode === 'before') loadEditions(shot);
+  else reel.load(shot, edition);
+  if (changed) zoom(1);
+  describe();
+}
+
+function setupStrip() {
+  for (const [i, shot] of shots.entries()) {
+    const btn = elem('button'), thumb = elem('span'), img = new Image();
+    btn.type = 'button';
+    btn.className = 'shot';
+    thumb.className = 'thumb';
+    img.loading = i === 0 ? 'eager' : 'lazy';
+    img.alt = '';
+    img.draggable = false;
+    img.classList.toggle('preview', !!shot.thumb);
+    img.src = shot.thumb || shot.native.image;
+    thumb.append(img);
+    const caption = elem('span', shot.name);
+    const seconds = shot.frames / fps;
+    caption.append(elem('small', pad(i + 1) + '  /  ' + (shot.native.video ? Number(seconds.toFixed(2)) + 's' : shot.id)));
+    btn.append(thumb, caption);
+    btn.addEventListener('click', () => { if (i !== index) load(i, edition); });
+    rail.append(btn);
+  }
+}
+
+let drag = null, lastTap = null;
+function dragLine(e) {
+  const r = canvas.getBoundingClientRect();
+  split((e.clientX - r.left) / r.width);
+}
+function tap(e) {
+  const when = performance.now(), x = e.clientX, y = e.clientY;
+  if (lastTap && when - lastTap.when < 340 && Math.hypot(lastTap.x - x, lastTap.y - y) < 24) {
+    const r = canvas.getBoundingClientRect(), n = mode === 'grid' ? 2 : 1;
+    const u = clamp((x - r.left) / r.width, 0, .99999);
+    const v = clamp((y - r.top) / r.height, 0, .99999);
+    if (view.scale === 1) zoom(2, (u * n) % 1, (v * n) % 1);
+    else zoom(1);
+    lastTap = null;
+  } else lastTap = { when, x, y };
+}
+
+function setupGestures() {
+  divider.addEventListener('pointerdown', e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    divider.setPointerCapture(e.pointerId);
+    dragLine(e);
+  });
+  divider.addEventListener('pointermove', e => {
+    if (divider.hasPointerCapture(e.pointerId)) dragLine(e);
+  });
+  divider.addEventListener('dblclick', () => split(.5));
+  divider.addEventListener('keydown', e => {
+    const d = e.shiftKey ? .1 : .01;
+    const value = { ArrowLeft: fraction - d, ArrowRight: fraction + d, Home: 0, End: 1 }[e.key];
+    if (value == null) return;
+    e.preventDefault();
+    split(value);
+  });
+  canvas.addEventListener('pointerdown', e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    canvas.setPointerCapture(e.pointerId);
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, view, moved: false };
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (drag?.id !== e.pointerId) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.moved && Math.hypot(dx, dy) < 4) return;
+    drag.moved = true;
+    if (view.scale === 1) return;
+    const ratio = (mode === 'grid' ? 2 : 1) / view.scale;
+    view = center(view.scale, drag.view.x - dx * ratio / canvas.clientWidth, drag.view.y - dy * ratio / canvas.clientHeight);
+    render();
+  });
+  canvas.addEventListener('pointerup', e => {
+    if (drag?.id !== e.pointerId) return;
+    if (!drag.moved) tap(e);
+    drag = null;
+  });
+  canvas.addEventListener('pointercancel', () => { drag = lastTap = null; });
+}
+
+function expanded(value) {
+  deck.classList.toggle('expanded', value);
+  icon('#expand', value ? 'contract' : 'expand');
+  const label = value ? '退出全屏' : '全屏';
+  $('#expand').setAttribute('aria-label', label);
+  $('#expand').title = label + ' (F)';
+}
+
+async function fullscreen() {
+  if (document.fullscreenElement === deck) {
+    await document.exitFullscreen();
+  } else if (deck.classList.contains('expanded')) {
+    expanded(false);
+  } else {
+    expanded(true);
+    // The fixed deck also works on browsers without element fullscreen.
+    try { await deck.requestFullscreen?.(); } catch { /* keep expanded layout */ }
+  }
+}
+
+function keys(e) {
+  if (e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey || cinema.open ||
+      e.target.matches('select, input, textarea, [contenteditable]')) return;
+  if (e.key === ' ' && e.target.closest('button, summary')) return;
+  const key = e.key.toLowerCase();
+  if (mode === 'before' && [' ', 'arrowleft', 'arrowright'].includes(key)) return;
+  if (/^[1-9]$/.test(key)) {
+    if (+key <= shots.length && +key !== index + 1) load(+key - 1, edition);
+    return;
+  }
+  const actions = {
+    b: () => $('#blind').click(), f: fullscreen,
+    x: () => { if (mode === 'split' || mode === 'before') $('#swap').click(); },
+    escape: () => { if (deck.classList.contains('expanded')) fullscreen(); },
+    ' ': () => reel.toggle(),
+    arrowleft: () => reel.request(reel.pos - 1), arrowright: () => reel.request(reel.pos + 1),
+    '=': () => zoom(view.scale + 1), '+': () => zoom(view.scale + 1),
+    '-': () => zoom(view.scale - 1), '0': () => zoom(1)
+  };
+  if (!Object.hasOwn(actions, key)) return;
+  e.preventDefault();
+  actions[key]();
+}
+
+function bind() {
+  for (const i of engines.keys()) {
+    const button = elem('button');
+    button.type = 'button';
+    button.className = 'badge';
+    button.addEventListener('click', () => { mode = 'single'; chooseSide(0, i); });
+    $('#gridLabels').append(button);
+  }
+  for (const button of $$('#editions button')) button.addEventListener('click', () => {
+    if (button.dataset.edition !== edition) load(index, button.dataset.edition);
+  });
+  for (const button of $$('#modes button')) button.addEventListener('click', () => {
+    changeMode(button.dataset.mode);
+  });
+  $('#editionEngine').addEventListener('change', e => {
+    editionEngine = +e.target.value;
+    applyView();
+  });
+  for (const button of $$('#zoom button')) button.addEventListener('click', () => zoom(+button.dataset.scale));
+  selects.forEach((s, i) => s.addEventListener('change', () => chooseSide(i, +s.value)));
+  $('#swap').addEventListener('click', () => {
+    if (mode === 'before') before.reversed = !before.reversed;
+    else pair.reverse();
+    applyView();
+  });
+  $('#blind').addEventListener('click', () => { blind = !blind; applyView(); });
+  $('#expand').addEventListener('click', fullscreen);
+  document.addEventListener('fullscreenchange', () => expanded(document.fullscreenElement === deck));
+  $('#play').addEventListener('click', () => reel.toggle());
+  $('#prev').addEventListener('click', () => reel.request(reel.pos - 1));
+  $('#next').addEventListener('click', () => reel.request(reel.pos + 1));
+  seek.addEventListener('input', () => reel.request(+seek.value));
+  document.addEventListener('visibilitychange', () => { if (document.hidden) reel.pause(); });
+  document.addEventListener('keydown', keys);
+  new ResizeObserver(render).observe(canvas);
+  setupGestures();
+}
+
+function addTable(rows, heading) {
+  const container = $('#tables');
+  if (heading) container.append(elem('h3', heading));
+  const region = elem('div'), table = elem('table');
+  region.className = 'tableScroll';
+  region.setAttribute('role', 'region');
+  region.setAttribute('aria-label', (heading || '实测数据') + '，可横向滚动');
+  region.tabIndex = 0;
+  for (const [i, row] of rows.entries()) {
+    const tr = elem('tr');
+    for (const [j, value] of row.entries()) {
+      const td = elem(i && j ? 'td' : 'th', value);
+      if (!i || !j) td.scope = i ? 'row' : 'col';
+      tr.append(td);
+    }
+    const part = i ? 'tbody' : 'thead';
+    if (!table.querySelector(part)) table.append(elem(part));
+    table.querySelector(part).append(tr);
+  }
+  region.append(table);
+  container.append(region);
+}
+
+function editorial(data) {
+  if (data.rows?.length) addTable(data.rows);
+  for (const t of data.tables || []) addTable(t.rows, t.name);
+  for (const note of data.notes || []) $('#notes').append(elem('li', note));
+  const measured = !!$('#tables').children.length || !!$('#notes').children.length;
+  $('#measurements').hidden = $('a[href="#measurements"]').hidden = !measured;
+  if (!data.film) return;
+  $('#watch').hidden = false;
+  film.src = $('#filmLink').href = data.film;
+  if (data.captions) {
+    const track = elem('track');
+    Object.assign(track, { kind: 'subtitles', label: '中文旁白', srclang: 'zh-CN', src: data.captions });
+    film.append(track);
+  }
+  if (data.chapters?.length) {
+    const chapters = $('#chapters');
+    chapters.hidden = false;
+    const marks = data.chapters.map(({ name, frame }) => {
+      const button = elem('button', name);
+      button.type = 'button';
+      button.title = pad(Math.floor(frame / fps / 60)) + ':' + pad(Math.floor(frame / fps) % 60);
+      button.addEventListener('click', () => {
+        film.currentTime = (frame + .35) / fps;
+      });
+      chapters.append(button);
+      return { button, frame };
+    });
+    function highlight() {
+      const current = Math.floor(film.currentTime * fps + .001);
+      marks.forEach(({ button, frame }, i) => {
+        const active = frame <= current && (!marks[i + 1] || marks[i + 1].frame > current);
+        button.setAttribute('aria-current', String(active));
+      });
+    }
+    film.addEventListener('timeupdate', highlight);
+    highlight();
+  }
+  $('#watch').addEventListener('click', () => {
+    reel.pause();
+    cinema.showModal();
+    film.play().catch(() => { if (film.error) $('#filmError').hidden = false; });
+  });
+  film.addEventListener('error', () => { $('#filmError').hidden = false; });
+  $('#close').addEventListener('click', () => cinema.close());
+  cinema.addEventListener('close', () => film.pause());
+  if (!(data.covers?.length || data.copy || data.title)) return;
+  $('#press').hidden = $('#pressLink').hidden = false;
+  for (const cover of data.covers || []) {
+    const link = elem('a'), image = new Image();
+    image.loading = 'lazy';
+    image.src = link.href = cover.src;
+    image.alt = cover.name;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.append(image, elem('span', cover.name + ' ↗'));
+    $('#covers').append(link);
+  }
+  $('#title').textContent = data.title || '';
+  $('#copy').textContent = data.copy || '';
+  const copy = $('#copyText'), text = [data.title, data.copy].filter(Boolean).join('\n\n');
+  copy.hidden = !text;
+  copy.addEventListener('click', async () => {
+    let success = false;
+    try { await navigator.clipboard.writeText(text); success = true; } catch {
+      // Most local HTTP origins do not expose the async clipboard API.
+      const field = elem('textarea');
+      field.value = text;
+      field.style.cssText = 'position:fixed;left:-120vw;top:0';
+      document.body.append(field);
+      field.select();
+      try { success = document.execCommand('copy'); } catch { /* manual copy */ }
+      field.remove();
+    }
+    copy.textContent = success ? '已复制' : '请选中文字复制';
+    setTimeout(() => { copy.textContent = '复制标题和正文'; }, 2500);
+  });
+}
+
+async function start() {
+  const response = await fetch('data.json', { cache: 'no-cache' });
+  if (!response.ok) throw new Error('读取 data.json 失败');
+  const data = await response.json();
+  shots = data.shots;
+  if (!shots?.length || !shots.every(s => s.native?.image && s.base?.image && Number.isInteger(s.frames) &&
+      Number.isInteger(s.first ?? 0) && (s.first ?? 0) >= 0 &&
+      s.frames > 0 && Number.isInteger(posterIndex(s)) && posterIndex(s) >= 0 && posterIndex(s) < s.frames))
+    throw new Error('请核对机位清单和静帧序号');
+  const paths = shots.flatMap(s => [s.thumb, s.base.image, s.base.video, s.native.image, s.native.video]);
+  paths.push(data.film, data.captions, ...(data.covers || []).map(c => c.src));
+  if (paths.some(path => path && new URL(path, location.href).origin !== location.origin))
+    throw new Error('画面与影片应与页面位于同一来源');
+  setupStrip();
+  bind();
+  applyView();
+  load(0, 'native');
+  editorial(data);
+}
+
+start().catch(error => {
+  console.error(error);
+  reel.status('未能加载对照页，请通过 HTTP 打开并检查 data.json。');
+});

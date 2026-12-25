@@ -1,0 +1,274 @@
+{
+  "stage": "stage-v1",
+  "tracksSHA256": "e76329944dde7fbc162bfe2a527a29bb02e6201ce2d829f3678b93ef3824fc16",
+  "take": {
+    "shot": "bay",
+    "frame": 150,
+    "width": 1280,
+    "height": 720
+  },
+  "ueCameraLog": {
+    "frames": 1470,
+    "maxPrintedPositionErrorCm": 0.0,
+    "maxHorizontalFovErrorDegrees": 5.956e-05
+  },
+  "three": {
+    "target": "Three.js r188 static web bundle, browser and HTTP server excluded",
+    "playerFiles": 82,
+    "playerBytes": 238022286,
+    "zipBytes": 111969044,
+    "sha256": "3cf730268cfd4e01ad09495111fc4dbd6241485bd1e0b1563da1a4fee9d7ba7f",
+    "zipSeconds": 9.762,
+    "verifiedFiles": 82,
+    "extractSeconds": 1.322,
+    "verifySeconds": 0.29,
+    "compression": "ZIP DEFLATE level 6",
+    "extractedPlayerChecks": [
+      {
+        "smokeSeconds": 5.621,
+        "rgbSha256": "9985b3e4aec2d7e0181654fa6b86606d32c2988b8aae2051f8e41d33687bb217",
+        "comparison": {
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0,
+          "differentPixels": 0,
+          "identical": true
+        }
+      }
+    ],
+    "recordingProcessSeconds": 240.86,
+    "captures": {
+      "bay": {
+        "frames": 300,
+        "processSeconds": 56.43,
+        "losslessRollSHA256": "47392d14eb0b7e87c016de89f3abe88340fa1597691d5c4aec45d6abacda5994"
+      },
+      "skyline": {
+        "frames": 240,
+        "processSeconds": 43.05,
+        "losslessRollSHA256": "c2662b5766e6fd0d6b27cc8804631198bd0e4bf5910618825440e4cbaead7685"
+      },
+      "dusk": {
+        "frames": 270,
+        "processSeconds": 36.84,
+        "losslessRollSHA256": "b12b3227e5b088e3b971efcccc5c9b834b05744360bf7bda5c44f39d9c392183"
+      },
+      "coast": {
+        "frames": 270,
+        "processSeconds": 44.91,
+        "losslessRollSHA256": "7ab357c99fc47630f512090376c34158ce66f1b9e6f25e1ae02eb69aa8a90442"
+      },
+      "sail": {
+        "frames": 180,
+        "processSeconds": 28.63,
+        "losslessRollSHA256": "87900c6f7d777a7d298161cc16d2cf48d626055042a33f0e8647e0077d4509da"
+      },
+      "plaza": {
+        "frames": 210,
+        "processSeconds": 31.0,
+        "losslessRollSHA256": "6668acd69a2fe95afa9b3cb79732c6a2d40406c0d67e5fb807357a6794783d75"
+      }
+    }
+  },
+  "unity": {
+    "target": "Unity 6000.3.30f1 Win64 Mono player",
+    "playerFiles": 226,
+    "playerBytes": 331342365,
+    "zipBytes": 146790656,
+    "sha256": "8d86ef009a7d99fc63177a7fed38482316dd8f740d0d01449b6738dee2efdce8",
+    "zipSeconds": 14.314,
+    "verifiedFiles": 226,
+    "extractSeconds": 1.692,
+    "verifySeconds": 0.426,
+    "compression": "ZIP DEFLATE level 6",
+    "extractedPlayerChecks": [
+      {
+        "smokeSeconds": 4.763,
+        "rgbSha256": "9beb518040462dd768645d860b4eb335553a719fe7679d559361dd22c067a64b",
+        "comparison": {
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0,
+          "differentPixels": 0,
+          "identical": true
+        }
+      }
+    ],
+    "recordingProcessSeconds": 157.68,
+    "captures": {
+      "bay": {
+        "frames": 300,
+        "processSeconds": 29.42,
+        "losslessRollSHA256": "9c03317513f48a85abcb44644de69f25a105b2e4791cc72a4e5e9e813b6fba4f"
+      },
+      "skyline": {
+        "frames": 240,
+        "processSeconds": 27.52,
+        "losslessRollSHA256": "ea870aa5a69eddf02a92e97fd169e4750cbffd8a9733d716cf3de6e0026c47f6"
+      },
+      "dusk": {
+        "frames": 270,
+        "processSeconds": 29.28,
+        "losslessRollSHA256": "1af523a1819c771823cff4ea1742c92e1ab02628735b98613d915a41996fa0e1"
+      },
+      "coast": {
+        "frames": 270,
+        "processSeconds": 28.96,
+        "losslessRollSHA256": "76765fc5f097b21785e42b3ffd2ef9a7c8df07e7180924d186ce37b996566bd3"
+      },
+      "sail": {
+        "frames": 180,
+        "processSeconds": 20.63,
+        "losslessRollSHA256": "abd54c8bd8f5957e9d2b880346dbe8c673613deb1b1feccada6bb114dd0df428"
+      },
+      "plaza": {
+        "frames": 210,
+        "processSeconds": 21.87,
+        "losslessRollSHA256": "eaa75535657f5f124d192d7fe938972fcf64b45fef20a007baeebbbf2dd649a1"
+      }
+    }
+  },
+  "unreal": {
+    "target": "PearlLab Win64 Shipping",
+    "playerFiles": 30,
+    "zipBytes": 471633984,
+    "sha256": "33883d33eacd68ef3dbe4ce894f90b815144593598a47ea00fbd54b76896372e",
+    "zipSeconds": 18.005,
+    "playerBytes": 629471803,
+    "verifiedFiles": 30,
+    "extractSeconds": 2.881,
+    "verifySeconds": 0.772,
+    "compression": ".NET ZIP Optimal",
+    "buildSeconds": 58.892,
+    "cookStageArchiveSeconds": 158.506,
+    "extractedPlayerChecks": [
+      {
+        "warmup": 48,
+        "smokeSeconds": 109.853,
+        "rgbSha256": "f7c9e8629105490c8e95521b0b420358674d954b477ab62bd379dd6b7b90a47f",
+        "comparison": {
+          "mae": 19.015240885416667,
+          "p95": 59,
+          "max": 185,
+          "differentPixels": 863241,
+          "identical": false
+        }
+      },
+      {
+        "warmup": 144,
+        "smokeSeconds": 9.859,
+        "rgbSha256": "9f93273b87a28c0ce4cc345d2bab05d2b6729953ce2131b27d185efad7063a9a",
+        "comparison": {
+          "mae": 2.157041015625,
+          "p95": 9,
+          "max": 176,
+          "differentPixels": 792896,
+          "identical": false
+        }
+      },
+      {
+        "warmup": 48,
+        "smokeSeconds": 6.797,
+        "rgbSha256": "85e75f824b7af69f72f47b49cf3677df83b8046bb286b338d80e503bc909362c",
+        "comparison": {
+          "mae": 2.3675495515046294,
+          "p95": 10,
+          "max": 213,
+          "differentPixels": 794496,
+          "identical": false
+        }
+      }
+    ],
+    "recordingProcessSeconds": 426.5,
+    "captures": {
+      "bay": {
+        "frames": 300,
+        "processSeconds": 78.23,
+        "losslessRollSHA256": "927d7855c7c355bd82a2a6ab1b377f2eb65f8ca87ab74caf8a790d14208f5dd4"
+      },
+      "skyline": {
+        "frames": 240,
+        "processSeconds": 64.91,
+        "losslessRollSHA256": "2d6a93357f596a0cae1f5c2377efda8c72ceb4135e50a657ab77dd18f4c41055"
+      },
+      "dusk": {
+        "frames": 270,
+        "processSeconds": 89.76,
+        "losslessRollSHA256": "c01db06d3e0cc45db7189eb0e2d8c318dbca78847bee3a86db727c1119007a35"
+      },
+      "coast": {
+        "frames": 270,
+        "processSeconds": 76.1,
+        "losslessRollSHA256": "1d48be5b566396454bc1753209fa4352400359cb09cce2574071d0cb733b89d9"
+      },
+      "sail": {
+        "frames": 180,
+        "processSeconds": 49.94,
+        "losslessRollSHA256": "1444164c6e0104ea1e43da743035de57c5d2df3f2ebfc20fc6a9222671000059"
+      },
+      "plaza": {
+        "frames": 210,
+        "processSeconds": 67.56,
+        "losslessRollSHA256": "496455c85895530dcfd7694885dd1f8b421778d0934c9d24d79a1345a1d3b1b6"
+      }
+    }
+  },
+  "godot": {
+    "target": "Godot 4.8 standard Win64 editor binary and runnable project",
+    "playerFiles": 74,
+    "playerBytes": 395519549,
+    "zipBytes": 181650648,
+    "sha256": "7e55adb6229bd32bf9025f2f21545fdb5d409280cd79104dc26b45f693b9efdd",
+    "zipSeconds": 17.638,
+    "verifiedFiles": 74,
+    "extractSeconds": 1.878,
+    "verifySeconds": 0.412,
+    "compression": "ZIP DEFLATE level 6",
+    "extractedPlayerChecks": [
+      {
+        "smokeSeconds": 9.384,
+        "rgbSha256": "4c35de432c700f772399611618b424e4343fb417dacfa645fc571d389179a89a",
+        "comparison": {
+          "mae": 0.0,
+          "p95": 0,
+          "max": 0,
+          "differentPixels": 0,
+          "identical": true
+        }
+      }
+    ],
+    "recordingProcessSeconds": 785.28,
+    "captures": {
+      "bay": {
+        "frames": 300,
+        "processSeconds": 96.62,
+        "losslessRollSHA256": "de637271f13e3a06112b1c50696ebf1236a2e7c9ac19b8e60909537499471790"
+      },
+      "skyline": {
+        "frames": 240,
+        "processSeconds": 86.36,
+        "losslessRollSHA256": "fc405d3cfdd773e5c6adaa14f064350ab238919e8eef802ef4f3c53aa0991af6"
+      },
+      "dusk": {
+        "frames": 270,
+        "processSeconds": 76.91,
+        "losslessRollSHA256": "11f69854d4ed69bc9477b11a5c4927c9c3410127289db20d494fd2a82d9f113d"
+      },
+      "coast": {
+        "frames": 270,
+        "processSeconds": 86.1,
+        "losslessRollSHA256": "919a45e6b2590f77b4297ba34dbf0cfeaf8ec4cec31c4dae183ba47183f82f8a"
+      },
+      "sail": {
+        "frames": 180,
+        "processSeconds": 105.85,
+        "losslessRollSHA256": "87c184a874d9fdb864745680fb8a2c5a1b80860c7176dfc3558cf3e333bd88ed"
+      },
+      "plaza": {
+        "frames": 210,
+        "processSeconds": 333.44,
+        "losslessRollSHA256": "da7b070e2617eb01b4245f75c2ae38d67889b99d908ff09c7dc84584a8beaf5c"
+      }
+    }
+  }
+}

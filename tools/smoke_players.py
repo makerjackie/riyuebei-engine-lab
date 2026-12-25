@@ -247,7 +247,8 @@ def pixels(path):
     low, high = gray.getextrema()
     if high - low < 8 or not 4 < sum(i * n for i, n in enumerate(gray.histogram())) / (320 * 180) < 251:
         raise ValueError("Flat or extreme exposure")
-    if sum(r >= 190 and g <= 70 and b >= 190 for r, g, b in sample.getdata()) >= 288:
+    colours = sample.get_flattened_data() if hasattr(sample, "get_flattened_data") else sample.getdata()
+    if sum(r >= 190 and g <= 70 and b >= 190 for r, g, b in colours) >= 288:
         raise ValueError("Shader error color")
     return rgb
 

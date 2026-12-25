@@ -32,8 +32,11 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--reference", type=Path)
     parser.add_argument("--cores", type=int, choices=(1, 2, 3), default=3)
+    parser.add_argument("--warmup", type=int, default=48, help="Fixed frames before capture, 1 to 240")
     parser.add_argument("--timeout", type=int, default=240, help="player timeout in seconds")
     args = parser.parse_args()
+    if not 1 <= args.warmup <= 240:
+        parser.error("Expected 1 to 240 warmup frames")
     if args.timeout <= 0:
         parser.error("Timeout must be positive")
     package = args.package.resolve()
@@ -50,7 +53,7 @@ def main():
         "shot": "bay",
         "frame": 150,
         "cores": args.cores,
-        "warmup": 48,
+        "warmup": args.warmup,
         "timing": "one extraction including CRC, separate SHA-256 verification",
     }
 
@@ -137,7 +140,7 @@ def main():
                     "-PearlShot=bay",
                     "-PearlFirst=150",
                     "-PearlEnd=151",
-                    "-PearlWarmup=48",
+                    f"-PearlWarmup={args.warmup}",
                     f"-PearlOut={frames}",
                 ],
                 player,

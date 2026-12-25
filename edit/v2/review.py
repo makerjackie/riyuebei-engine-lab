@@ -22,6 +22,20 @@ for shot in data["shots"]:
         paths.extend((item["image"], item["video"]))
 if args.film:
     data.update(json.loads((here / "press.json").read_text("utf8")), film="film.mp4")
+    timeline = json.loads((here / "cut.json").read_text("utf8"))
+    chapters = {
+        0: "四屏",
+        1: "远景",
+        3: "UE5 前后",
+        4: "海面",
+        5: "建筑",
+        7: "配对",
+        9: "夜景",
+        10: "搭建",
+        11: "试玩包",
+        12: "工具",
+    }
+    data["chapters"] = [{"frame": timeline["cuts"][i]["at"], "name": label} for i, label in chapters.items()]
     paths.extend([data["film"], *(c["src"] for c in data["covers"])])
     if (args.folder / "zh.vtt").is_file():
         data["captions"] = "zh.vtt"

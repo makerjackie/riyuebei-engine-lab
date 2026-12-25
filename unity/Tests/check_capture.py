@@ -5,10 +5,8 @@ from pathlib import Path
 import struct
 import zlib
 
-SIZE = (1280, 720)
 
-
-def pixels(path: Path):
+def pixels(path: Path, size=(1280, 720)):
     if path.with_suffix(".png.part").exists():
         raise ValueError("capture remains unfinished")
     payload = path.read_bytes()
@@ -30,8 +28,8 @@ def pixels(path: Path):
             raise ValueError(f"bad checksum for {tag!r}")
         if tag == b"IHDR" and header is None and len(block) == 13:
             header = struct.unpack(">IIBBBBB", block)
-            if header != (*SIZE, 8, 2, 0, 0, 0):
-                raise ValueError(f"expected 1280x720 RGB8 non-interlaced, got {header!r}")
+            if header != (*size, 8, 2, 0, 0, 0):
+                raise ValueError(f"expected {size[0]}x{size[1]} RGB8 non-interlaced, got {header!r}")
         elif header is None:
             raise ValueError("missing IHDR")
         elif tag == b"IDAT":
@@ -45,8 +43,8 @@ def pixels(path: Path):
     # Hash the filtered rows rather than the compressed stream: this ignores
     # chunk boundaries, compression level, time stamps and text metadata.
     decoder = zlib.decompressobj()
-    stride = 1 + 3 * SIZE[0]
-    expected = stride * SIZE[1]
+    stride = 1 + 3 * size[0]
+    expected = stride * size[1]
     raw = decoder.decompress(data, expected + 1)
     if not decoder.eof or decoder.unused_data or len(raw) != expected or max(raw[::stride]) > 4:
         raise ValueError("invalid scanlines")
@@ -58,15 +56,17 @@ def main():
     cli.add_argument("folder", type=Path)
     cli.add_argument("--first", type=int, default=0)
     cli.add_argument("--end", type=int, required=True, help="exclusive frame index")
+    cli.add_argument("--height", type=int, choices=(720, 1080), default=720)
     cli.add_argument("--compare", type=Path, help="same frames, same Unity player and GPU")
     args = cli.parse_args()
     if not 0 <= args.first < args.end:
         cli.error("expected 0 <= first < end")
+    size = args.height * 16 // 9, args.height
     for i in range(args.first, args.end):
         try:
             name = f"{i:05d}.png"
-            digest = pixels(args.folder / name)
-            if args.compare and digest != pixels(args.compare / name):
+            digest = pixels(args.folder / name, size)
+            if args.compare and digest != pixels(args.compare / name, size):
                 raise ValueError("non-identical repeated scanlines")
         except (OSError, ValueError, zlib.error) as exc:
             cli.error(f"{name}: {exc}")

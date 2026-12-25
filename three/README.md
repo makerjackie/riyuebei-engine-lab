@@ -27,12 +27,14 @@ node preview.mjs --stage ../stage --shot bay --port 8084
 node render.mjs --stage ../stage --shot bay --start 0 --end 1 --out ./renders/bay
 node render.mjs --stage ../stage --shot plaza --start 17 --end 30 --out ./renders/plaza
 node render.mjs --stage ../stage --shot dusk --out ./renders/dusk --samples 8
+node render.mjs --stage ../stage --shot bay --start 150 --end 151 --out ./renders/1080/bay --height 1080 --samples 4
 ```
 
-镜头名来自 `shots.json`。缺省范围是整个镜头，`--start` 包含起始帧，`--end` 不包含结束帧。第二条命令只生成 `00017.png` 到 `00029.png`。输出为 1280×720 的 8 位 sRGB PNG，不含控件、文字、叠层或黑边。每帧独立预计算，写入临时文件后才会替换同名帧。不同镜头请指定不同的输出目录。
+镜头名来自 `shots.json`。缺省范围是整个镜头，`--start` 包含起始帧，`--end` 不包含结束帧。第二条命令只生成 `00017.png` 到 `00029.png`。默认输出为 1280×720 的 8 位 sRGB PNG，不含控件、文字、叠层或黑边。每帧独立预计算，写入临时文件后才会替换同名帧。不同镜头请指定不同的输出目录。
 
 | 参数 | 默认值 | 用途 |
 | --- | --- | --- |
+| `--height` | 720 | 可选 720、1080，保持 16∶9。只影响批量拍摄的离屏渲染与导出尺寸 |
 | `--chrome` | 自动选择 Chrome 或 Edge | 指定浏览器可执行文件，也可用环境变量 `CHROME_PATH` |
 | `--angle vulkan` | 使用浏览器默认后端 | 强制 ANGLE 使用 Vulkan，适用于支持 Vulkan 且默认 D3D11 后端丢失上下文的电脑 |
 | `--samples` | 4 | 1、2、4、8、16 次同一时刻的亚像素采样 |
@@ -42,6 +44,8 @@ node render.mjs --stage ../stage --shot dusk --out ./renders/dusk --samples 8
 | `--no-paving` | 不设置 | 关闭广场铺装单独的反射视图 |
 | `--no-spill` | 不设置 | 对照检查用，关闭夜间灯具向墙面、路面和檐下的局部漫反射补光 |
 | `--no-ao` | 不设置 | 仅排查用，关闭世界空间天光遮挡和屏幕空间接触遮蔽 |
+
+最后一条例子保留原始 `shots.json` 的 1280×720 轨道约定。命令行在独立拍摄页面加载 `capture-fhd.js`，通过轨道校验后将 1920×1080 传给原渲染器。画布、主缓冲、后处理和亚像素偏移都使用新尺寸，海面镜像缓冲为 2880×1620。每帧写入前检查 PNG 尺寸。该入口无需修改静态试玩包。
 
 预览为单样本、2048 阴影，镜像缓冲分辨率较低。可在预览地址追加 `?shot=bay&samples=4&shadow=4096` 比较采样差异。正式 PNG 走同一渲染路径，使用更密的水面网格及 1.5 倍镜像缓冲（首版 1.25 倍）。控制台列出显卡、三角面、材质和导出参数。耗时包含预览外的多次采样、PNG 编码和写盘，不能折算为游戏帧率。
 

@@ -46,7 +46,7 @@ namespace BayLab
                 Application.targetFrameRate = stage.Capture ? -1 : Stage.Fps;
                 QualitySettings.anisotropicFiltering = AnisotropicFiltering.Enable;
                 Debug.Log($"[Bay] {Application.unityVersion}  {SystemInfo.graphicsDeviceName}  " +
-                    $"{stage.take.id} [{stage.first}, {stage.end})  {stage.scale}x linear");
+                    $"{stage.take.id} [{stage.first}, {stage.end})  {stage.width}x{stage.height}  {stage.scale}x linear");
                 LightScene(pipe);
                 var island = new Scenery(stage, cache, surface, transform);
                 SkyAccess.Bake(island, cache, visibility);
@@ -123,7 +123,7 @@ namespace BayLab
             cam.clearFlags = CameraClearFlags.Skybox;
             cam.cullingMask = mask;
             cam.depth = order;
-            cam.aspect = Stage.Width / (float)Stage.Height;
+            cam.aspect = stage.width / (float)stage.height;
             var data = cam.GetUniversalAdditionalCameraData();
             data.renderPostProcessing = false;
             data.requiresColorTexture = copy;
@@ -134,10 +134,10 @@ namespace BayLab
 
         void Cameras()
         {
-            const int w = Stage.Width, h = Stage.Height;
+            int w = stage.width, h = stage.height;
             hdr = cache.Target("Linear frame", w * stage.scale, h * stage.scale, 24);
             // More samples along slanted masts and rails, without changing the output camera.
-            int mirrorWidth = stage.scale > 1 ? 1920 : w;
+            int mirrorWidth = stage.scale > 1 ? w * 3 / 2 : w;
             reflected = cache.Target("Planar reflection", mirrorWidth, mirrorWidth * 9 / 16, 24, RenderTextureFormat.ARGBHalf, true);
             resolved = cache.Target("sRGB bytes", w, h, 0, RenderTextureFormat.ARGB32);
             bright = cache.Target("Bloom I", w / 2, h / 2);
@@ -319,7 +319,7 @@ namespace BayLab
                 Graphics.Blit(hdr, resolved, colour, 2);
                 if (!stage.Capture) return;
                 RenderTexture.active = resolved;
-                pixels.ReadPixels(new Rect(0, 0, Stage.Width, Stage.Height), 0, 0, false);
+                pixels.ReadPixels(new Rect(0, 0, stage.width, stage.height), 0, 0, false);
                 if (frame == stage.first) VerifyOutput();
                 byte[] png = ImageConversion.EncodeToPNG(pixels);
                 if (png == null || png.Length < 50) throw new IOException("Empty frame");
@@ -347,8 +347,8 @@ namespace BayLab
             for (int i = 0; i < nx; i++)
             for (int j = 0; j < ny; j++)
             {
-                Color c = pixels.GetPixel((2 * i + 1) * Stage.Width / (nx * 2),
-                                          (2 * j + 1) * Stage.Height / (ny * 2));
+                Color c = pixels.GetPixel((2 * i + 1) * stage.width / (nx * 2),
+                                          (2 * j + 1) * stage.height / (ny * 2));
                 if (c.maxColorComponent < .009f) blank++;
                 if (c.r > .89f && c.g < .07f && c.b > .89f) broken++;
             }

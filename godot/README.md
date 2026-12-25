@@ -22,6 +22,10 @@ if ($LASTEXITCODE -ne 0) { throw "Godot verification failed" }
 # 只拍第 150 帧，得到 renders/godot/bay/00150.png。
 & $godot @engine --disable-vsync --fixed-fps 30 -- --stage "$lab/stage" --shot bay --first 150 --end 151 --out "$lab/renders/godot/bay"
 if ($LASTEXITCODE -ne 0) { throw "Godot capture failed" }
+
+# 共享相机与时间保持不变，输出 1920×1080。脚本选项在 -- 之前。
+& $godot @engine --disable-vsync --fixed-fps 30 --script res://capture_fhd.gd -- --stage "$lab/stage" --shot bay --first 150 --end 151 --scale 2 --msaa 2 --warmup 18 --out "$lab/renders/1080/godot/bay"
+if ($LASTEXITCODE -ne 0) { throw "Godot FHD capture failed" }
 ```
 
 其他平台可以直接使用带 Vulkan 支持的 Godot 可执行文件。这里的 `--` 分隔引擎开关和本工程参数。引擎的 offscreen 读回目标与桌面窗口大小、缩放比例互相独立。请保留图形驱动，`--headless` 只适合脚本检查。批量拍摄会拒绝非 Vulkan 后端。参见 [Godot 命令行](https://docs.godotengine.org/en/stable/tutorials/editor/command_line_tutorial.html)。
@@ -54,7 +58,8 @@ godot --path "$PWD/godot" --rendering-method forward_plus --rendering-driver vul
 - 每次拍一条轨道，名称从 `shots.json` 动态读取。未指定名称时使用第一条。省略 `out` 为交互预览。
 - 首帧包含在内，末帧排除。示例写出 `00017.png`、`00018.png`、`00019.png`。未指定范围时拍完该轨道。输出目录须在共享场景目录之外，同名帧会更新。
 - 每批开头先把首帧固定渲染 12 次。之后按轨道逐帧设置相机与绝对秒数，等待 `RenderingServer.frame_post_draw` 完成再读回。成功时输出 `GODOT_JOB_END`。报错时检查控制台，确认帧数和文件序号连续。
-- 成片帧为 1280 × 720、RGB8、sRGB、自上而下的 PNG。默认每边 2 倍采样配合 2× MSAA，再用 Lanczos 缩小。关闭 TAA，避免分批首帧混入前一镜的时间历史。首次加载与逐帧 PNG 编码耗时不代表实时游戏帧率。
+- 默认帧为 1280 × 720、RGB8、sRGB、自上而下的 PNG。默认每边 2 倍采样配合 2× MSAA，再用 Lanczos 缩小。关闭 TAA，避免分批首帧混入前一镜的时间历史。首次加载与逐帧 PNG 编码耗时不代表实时游戏帧率。
+- `capture_fhd.gd` 仅供源码工程拍摄，保留试玩包的入口和共享 `shots.json` 的 1280×720 校验。它在创建离屏目标时将主相机与镜像相机的宽高各乘 1.5。使用 `--scale 2` 时主缓冲为 3840×2160，镜像缓冲为 2880×1620，读回后用 Lanczos 得到 1920×1080。使用 `--scale 1` 时直接在 1920×1080 渲染。两种方式都会检查读回和输出尺寸。
 - `scale` 可取 1 或 2，`msaa` 可取 0、2、4 或 8，`warmup` 可取 1 到 240。默认 `probe=1` 会将有效预热帧数提升至至少 12，使局部反射的各粗糙度层有时间生成。临时排查可设 `--probe 0 --warmup 3`。使用 `--mirror 0` 时，海面仅保留环境反射。正式比较请开启两种反射并使用相同采样设置。
 
 ## 复查方法

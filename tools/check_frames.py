@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Read-only audit of numbered 720p PNGs. Requires NumPy and OpenCV 4 or 5.
+"""Read-only audit of numbered 720p or 1080p PNGs. Requires NumPy and OpenCV 4 or 5.
 
 python tools/check_frames.py frames --list jobs.json --report audit.json --align
 jobs.json: [{"engine":"godot","shot":"bay","first":0,"end":120}]
@@ -265,8 +265,13 @@ def main(argv=None):
     parser.add_argument("--report", required=True, type=Path, help="output .json path")
     parser.add_argument("--flat", action="store_true", help="single engine: omit <engine>/")
     parser.add_argument("--align", action="store_true", help="estimate cross-engine offsets on shared shots")
+    parser.add_argument("--height", type=int, choices=(720, 1080))
     parser.add_argument("--strict", action="store_true", help="also fail on review flags")
     args = parser.parse_args(argv)
+    global SIZE
+    previous = SIZE
+    if args.height:
+        SIZE = (args.height * 16 // 9, args.height)
     out = args.report
     try:
         if out.suffix.lower() != ".json" or (out.exists() and args.jobs.samefile(out)):
@@ -283,6 +288,8 @@ def main(argv=None):
             tmp.unlink(missing_ok=True)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
+    finally:
+        SIZE = previous
     checks = f", alignment {dict(report['alignment_counts'])}" if args.align else ""
     print(f"{report['status']}: {report['decoded']}/{report['requested']} decoded, "
           f"{report['errors']} errors, {report['reviews']} reviews{checks} -> {out}")

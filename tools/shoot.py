@@ -56,6 +56,7 @@ def command(job, folder, args):
     engine, shot = job["engine"], job["shot"]
     first, end = str(job["first"]), str(job["end"])
     stage, out = str(args.stage), str(folder)
+    hd = getattr(args, "height", 720) == 1080
     if engine == "three":
         cmd = [
             "node",
@@ -77,7 +78,7 @@ def command(job, folder, args):
             cmd.extend(["--angle", args.angle])
         if args.chrome:
             cmd.extend(["--chrome", str(args.chrome)])
-        return cmd
+        return cmd + (["--height", "1080"] if hd else [])
     if engine == "godot":
         return [
             args.godot,
@@ -94,6 +95,7 @@ def command(job, folder, args):
             "30",
             "--quit-after",
             str(job["end"] - job["first"] + 280),
+            *(["--script", "res://capture_fhd.gd"] if hd else []),
             "--",
             "--stage",
             stage,
@@ -109,10 +111,14 @@ def command(job, folder, args):
             "18",
         ]
     common = ["-Stage", stage, "-Shot", shot, "-First", first, "-End", end, "-OutputDir", out]
+    if hd:
+        common += ["-Height", "1080"]
     pwsh = ["pwsh", "-NoProfile", "-NonInteractive", "-File"]
     if engine == "unity":
         return pwsh + [str(ROOT / "unity/Capture.ps1"), "-Scale", "2"] + common
     cmd = pwsh + [str(ROOT / "unreal/Run.ps1"), "Capture", "-Warmup", "48"] + common
+    if getattr(args, "preset", None):
+        cmd.extend(["-Preset", args.preset])
     if args.ue:
         cmd.extend(["-Engine", str(args.ue)])
     if args.shared_host:
@@ -120,7 +126,7 @@ def command(job, folder, args):
     return cmd
 
 
-def validate_files(folder, job):
+def validate_files(folder, job, height=720):
     for n in range(job["first"], job["end"]):
         path = folder / f"{n:05d}.png"
         with path.open("rb") as f:
@@ -130,10 +136,10 @@ def validate_files(folder, job):
         if (
             header[:8] != b"\x89PNG\r\n\x1a\n"
             or header[12:16] != b"IHDR"
-            or header[16:] != struct.pack(">IIB", 1280, 720, 8)
+            or header[16:] != struct.pack(">IIB", height * 16 // 9, height, 8)
             or iend != b"\x00\x00\x00\x00IEND\xaeB\x60\x82"
         ):
-            raise ValueError(f"Expected a complete 8-bit 720p PNG: {path}")
+            raise ValueError(f"Expected a complete 8-bit {height}p PNG: {path}")
 
 
 def main(argv=None):
@@ -145,6 +151,8 @@ def main(argv=None):
     group.add_argument("--full", action="store_true", help="capture complete track(s)")
     parser.add_argument("--stage", type=Path, default=ROOT / "stage")
     parser.add_argument("--output", type=Path, default=ROOT / "renders")
+    parser.add_argument("--height", type=int, choices=(720, 1080), default=720)
+    parser.add_argument("--preset", help="UE only: test key in unreal/Config/OceanTests.json")
     parser.add_argument("--angle", choices=["vulkan"])
     parser.add_argument("--chrome", type=Path)
     parser.add_argument("--godot", default=os.environ.get("GODOT_BIN", "godot"))
@@ -187,9 +195,9 @@ def main(argv=None):
             print(f"{job['engine']}/{job['shot']}: {log}", flush=True)
             with log.open("wb") as handle:
                 sp.run(cmd, cwd=ROOT, check=True, stdout=handle, stderr=sp.STDOUT)
-            validate_files(folder, job)
+            validate_files(folder, job, args.height)
         print(
-            f'Complete. Full image QA: python tools/check_frames.py "{args.output}" --list "{manifest}" --report "{args.output / "audit.json"}" --align'
+            f'Complete. Full image QA: python tools/check_frames.py "{args.output}" --list "{manifest}" --report "{args.output / "audit.json"}" --height {args.height} --align'
         )
     except (OSError, KeyError, ValueError, sp.CalledProcessError) as e:
         print(f"Capture stopped: {e}", file=sys.stderr)

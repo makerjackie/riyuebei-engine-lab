@@ -1,12 +1,13 @@
 import { parseArgs } from 'node:util';
 import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { mkdir, rename, unlink, writeFile } from 'node:fs/promises';
 import { performance } from 'node:perf_hooks';
 import { startLab, stageDirectory, shotBook } from './server.mjs';
 import { chooseShot, frameName, frameRange } from './src/contract.js';
 
 const options = Object.fromEntries(
-  ['stage','out','shot','start','end','chrome','angle','samples','shadow','exposure','warmup']
+  ['stage','out','shot','start','end','chrome','angle','samples','shadow','exposure','warmup','height']
     .map(k => [k, { type: 'string' }]),
 );
 const { values: args } = parseArgs({ options: {
@@ -16,12 +17,16 @@ if (args.help) {
   console.log([
     'node render.mjs --stage ../stage --shot bay --start 0 --end 1 --out ./renders/bay',
     '  --end is exclusive. Frame numbers are retained. The default range is the whole shot.',
+    '  --height 720|1080 (720)   Capture buffers only. Keep the original 720p shot book.',
     '  --samples 1|2|4|8|16 (4)  --shadow 0|1024|2048|4096|8192 (4096)',
     '  --exposure 1  --warmup 2  --no-ao  --no-spill  --no-paving  --chrome /path/to/chrome  --angle vulkan',
   ].join('\n'));
   process.exit(0);
 }
 if (!args.out || !args.shot) throw new Error('Required: --shot ID --out DIRECTORY. See --help.');
+const height = Number(args.height ?? 720);
+if (![720, 1080].includes(height)) throw new Error('Expected --height 720 or 1080');
+const width = height * 16 / 9;
 const stage = await stageDirectory(args.stage);
 const shot = chooseShot(await shotBook(stage), args.shot);
 const { start, end } = frameRange(shot.frames.length, Number(args.start ?? 0),
@@ -53,7 +58,7 @@ let expected = start;
 async function acceptFrame(number, data) {
   const png = data.subarray(0,8).toString('hex') === '89504e470d0a1a0a';
   if (number !== expected || number >= end) throw new Error('Unexpected frame ' + number);
-  if (data.length < 48 || !png || data.readUInt32BE(16) !== 1280 || data.readUInt32BE(20) !== 720 ||
+  if (data.length < 48 || !png || data.readUInt32BE(16) !== width || data.readUInt32BE(20) !== height ||
       data[24] !== 8 || data.subarray(-8,-4).toString('ascii') !== 'IEND') {
     throw new Error('Invalid PNG ' + number);
   }
@@ -72,22 +77,33 @@ const lab = await startLab(stage, { acceptFrame });
 let browser;
 try {
   browser = await launch();
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
   const url = new URL(lab.address);
   for (const [key, value] of Object.entries({
     capture: '1', shot: args.shot, samples: args.samples ?? 4, shadow: args.shadow ?? 4096,
     exposure: args.exposure ?? 1, paving: args['no-paving'] ? 0 : 1,
     ao: args['no-ao'] ? 0 : 1, spill: args['no-spill'] ? 0 : 1,
   })) url.searchParams.set(key, value);
-  await page.route('**/*', route => new URL(route.request().url()).origin === url.origin
-    ? route.continue() : route.abort());
+  await page.route('**/*', route => {
+    const target = new URL(route.request().url());
+    if (target.origin !== url.origin) return route.abort();
+    // Only this capture page opts into the FHD adapter. The unmodified player
+    // still validates the original shot book and owns the exposure and camera.
+    if (height === 1080 && target.pathname === '/src/renderer.js' && !target.search) {
+      return route.fulfill({
+        path: fileURLToPath(new URL('./capture-fhd.js', import.meta.url)),
+        contentType: 'text/javascript',
+      });
+    }
+    return route.continue();
+  });
   page.on('pageerror', error => console.error('Browser: ' + error.message));
   page.on('console', msg => {
     if (['error', 'warning'].includes(msg.type())) console.warn(msg.text().slice(0, 2000));
   });
   await page.goto(url.href, { waitUntil: 'domcontentloaded', timeout: 120_000 });
   const info = await page.evaluate(async () => (await window.labReady).info);
-  console.log(JSON.stringify({ shot: shot.id, start, end, ...info }));
+  console.log(JSON.stringify({ shot: shot.id, start, end, ...info, width, height }));
   await page.evaluate(async ([first, count]) => {
     const lab = await window.labReady;
     for (let i = 0; i < count; i++) lab.render(first);

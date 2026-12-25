@@ -6,7 +6,8 @@ param(
     [ValidateRange(1,3)][int] $Scale = 2,
     [ValidateRange(-8,8)][double] $ExposureEV = 0,
     [string] $Stage = (Join-Path $PSScriptRoot '..\stage'),
-    [string] $OutputDir
+    [string] $OutputDir,
+    [ValidateSet('720','1080')][int] $Height = 720
 )
 $ErrorActionPreference = 'Stop'
 
@@ -22,12 +23,15 @@ if ($take.Count -ne 1 -or [string]::IsNullOrWhiteSpace($Shot) -or
 $count = $take[0].frames.Count
 if ($End -eq -1) { $End = $count }
 if ($First -lt 0 -or $End -le $First -or $End -gt $count) { throw "Expected 0 <= First < End <= $count" }
-if (-not $OutputDir) { $OutputDir = Join-Path $PSScriptRoot "Captures\$Shot" }
+if (-not $OutputDir) {
+    $folder = if ($Height -eq 720) { 'Captures' } else { 'Captures-1080' }
+    $OutputDir = Join-Path $PSScriptRoot "$folder\$Shot"
+}
 $directory = New-Item -ItemType Directory -Path $OutputDir -Force
 $log = Join-Path $directory.FullName "Unity-$First-$End.log"
 $arguments = @(
     '-batchmode', '-force-d3d11', '-job-worker-count', '2', '-stage', ('"{0}"' -f $Stage),
-    '-shot', ('"{0}"' -f $Shot), '-first', $First, '-end', $End, '-scale', $Scale,
+    '-shot', ('"{0}"' -f $Shot), '-first', $First, '-end', $End, '-scale', $Scale, '-height', $Height,
     '-ev', $ExposureEV.ToString([Globalization.CultureInfo]::InvariantCulture),
     '-out', ('"{0}"' -f $directory.FullName), '-logFile', ('"{0}"' -f $log)
 )
@@ -40,5 +44,15 @@ if ($run.ExitCode -ne 0 -or -not (Test-Path -LiteralPath $log -PathType Leaf) -o
 for ($i = $First; $i -lt $End; $i++) {
     $file = Join-Path $directory.FullName ('{0:D5}.png' -f $i)
     if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw "Missing frame $file" }
+    # An older player silently ignores -height. Verify the actual PNG IHDR.
+    $reader = [IO.BinaryReader]::new([IO.File]::OpenRead($file))
+    try {
+        $reader.BaseStream.Position = 16
+        $w = [Net.IPAddress]::NetworkToHostOrder($reader.ReadInt32())
+        $h = [Net.IPAddress]::NetworkToHostOrder($reader.ReadInt32())
+        if ($w -ne ($Height * 16 / 9) -or $h -ne $Height) {
+            throw "Unexpected ${w}x${h} frame at $file. Rebuild with Build.ps1."
+        }
+    } finally { $reader.Dispose() }
 }
 Write-Output $directory.FullName

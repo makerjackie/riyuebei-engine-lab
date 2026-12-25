@@ -57,6 +57,17 @@ class ShotPlanTests(unittest.TestCase):
             self.assertIn("test data", cmd)
             self.assertIn(str(job["end"]), cmd)
 
+    def test_full_hd_preserves_tracks(self):
+        args = options(height=1080, engine=["all"], preset="scene")
+        for job in shoot.plan(self.tracks, args):
+            cmd = shoot.command(job, Path("out"), args)
+            self.assertEqual(job["first"], 150)
+            if job["engine"] == "godot":
+                self.assertLess(cmd.index("res://capture_fhd.gd"), cmd.index("--"))
+            else:
+                self.assertIn("1080", cmd)
+            self.assertEqual("-Preset" in cmd, job["engine"] == "unreal")
+
     def test_outside(self):
         for kw in (
             {"frame": -1},

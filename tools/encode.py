@@ -47,7 +47,7 @@ def input_args(src, engine, shot, count, packed, still=False):
     return ["-framerate", "30", "-start_number", "0", "-i", str(path / "%05d.png")]
 
 
-def probe(path, frames, mode):
+def probe(path, frames, mode, height=720):
     out = sp.check_output(
         [
             "ffprobe",
@@ -64,7 +64,7 @@ def probe(path, frames, mode):
         ]
     )
     stream = json.loads(out)["streams"][0]
-    if (stream["width"], stream["height"], int(stream["nb_read_packets"])) != (1280, 720, frames):
+    if (stream["width"], stream["height"], int(stream["nb_read_packets"])) != (height * 16 // 9, height, frames):
         raise ValueError(f"Incomplete output {path}: {stream}")
     if mode != "posters":
         expected = "gbrp" if mode == "pack" else "yuv420p"
@@ -76,7 +76,7 @@ def probe(path, frames, mode):
             raise ValueError(f"Unexpected format {path}: {stream}")
 
 
-def export(mode, src, dest, engine, shot, count, packed, threads, skip):
+def export(mode, src, dest, engine, shot, count, packed, threads, skip, height=720):
     """All outputs are replace-on-success. Partial work stays outside the gallery."""
     ext = {"pack": "mkv", "posters": "webp", "motion": "mp4"}[mode]
     target = dest / engine / f"{shot}.{ext}"
@@ -84,7 +84,7 @@ def export(mode, src, dest, engine, shot, count, packed, threads, skip):
         raise ValueError("Cannot pack an existing roll")
     total = 1 if mode == "posters" else count
     if skip and target.is_file():
-        probe(target, total, mode)
+        probe(target, total, mode, height)
         print("Verified existing", target, flush=True)
         return
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -156,7 +156,7 @@ def export(mode, src, dest, engine, shot, count, packed, threads, skip):
                 ["cwebp", "-quiet", "-q", "94", "-m", "5", "-sharp_yuv", str(image), "-o", str(tmp)],
                 check=True,
             )
-        probe(tmp, total, mode)
+        probe(tmp, total, mode, height)
         os.replace(tmp, target)
     print(f"{target}  {total} frames  {target.stat().st_size:,} B", flush=True)
 
@@ -169,6 +169,7 @@ def main():
     parser.add_argument("--tracks", type=Path, default=ROOT / "stage" / "shots.json")
     parser.add_argument("--engine", choices=ENGINES, action="append")
     parser.add_argument("--shot", action="append")
+    parser.add_argument("--height", type=int, choices=(720, 1080), default=720)
     parser.add_argument("--packed", action="store_true", help="read lossless .mkv rolls instead of PNGs")
     parser.add_argument("--threads", type=int, choices=range(1, 9), default=2)
     parser.add_argument(
@@ -194,6 +195,7 @@ def main():
                 args.packed,
                 args.threads,
                 args.skip,
+                args.height,
             )
 
 

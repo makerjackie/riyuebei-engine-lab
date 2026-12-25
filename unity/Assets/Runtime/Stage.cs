@@ -52,7 +52,8 @@ namespace BayLab
         public readonly Take take;
         public readonly int first, end, scale;
         public readonly float gain;
-        public const int Width = 1280, Height = 720, Fps = 30;
+        public const int Fps = 30;
+        public readonly int width, height;
         public const float Sea = -2.35f;
         public bool Capture => output != null;
 
@@ -87,8 +88,8 @@ namespace BayLab
 
             scene = JsonUtility.FromJson<SceneFile>(File.ReadAllText(Asset("scene.json")));
             var list = JsonUtility.FromJson<TakeList>(File.ReadAllText(Asset("shots.json")));
-            if (scene?.version != 1 || list?.version != 1 || list.width != Width ||
-                list.height != Height || list.fps != Fps || scene.meshes == null || list.shots == null ||
+            if (scene?.version != 1 || list?.version != 1 || list.width != 1280 ||
+                list.height != 720 || list.fps != Fps || scene.meshes == null || list.shots == null ||
                 list.shots.Length == 0)
                 throw new InvalidDataException("Expected the v1 stage and 1280 x 720 at 30 fps");
             string id = Option(args, "shot", list.shots[0].id);
@@ -97,6 +98,11 @@ namespace BayLab
                 throw new InvalidDataException("Unknown or empty shot  " + id);
             int Number(string key, int otherwise) => int.Parse(
                 Option(args, key, otherwise.ToString(CultureInfo.InvariantCulture)), CultureInfo.InvariantCulture);
+            // The shared shot contract stays at 720p. Only capture buffers can opt into FHD.
+            height = Number("height", list.height);
+            if (height != list.height && (!Capture || height != 1080))
+                throw new ArgumentException("Expected -height 720 or 1080 with -out");
+            width = list.width * height / list.height;
             first = Number("first", 0);
             end = Number("end", take.frames.Length);
             scale = Number("scale", Capture ? 2 : 1);

@@ -46,6 +46,13 @@ $stage = (Resolve-Path -LiteralPath ..\stage).ProviderPath
 
 默认写入 `Captures\<镜头名>`。最后一条只生成 `00017.png`。范围含 `First`、不含 `End`，省略终点将导出到该镜头末尾。可用 `-Stage` 更改场景目录，`-OutputDir` 指定输出位置。脚本会等待播放器退出并检查完成标记与帧文件。请给不同任务分配独立目录，同名帧会被替换。
 
+需要 1920×1080 时，用当前源码在独立工程副本运行 `.\Build.ps1`，再执行以下命令。沿用原始 `shots.json` 的 1280×720 轨道约定，保留原试玩包。脚本会逐帧读取 PNG 文件头，旧播放器忽略分辨率参数时会报错。
+
+```powershell
+.\Capture.ps1 -Shot bay -First 150 -End 151 -Height 1080 -Scale 2
+python .\Tests\check_capture.py .\Captures-1080\bay --height 1080 --first 150 --end 151
+```
+
 其他程序可以直接按下面的格式调用播放器。先创建输出目录，再将占位符替换成实际的绝对路径，启动后等待进程退出。
 
 ```text
@@ -53,9 +60,10 @@ BayLab.exe -batchmode -force-d3d11 -stage "<场景目录>" -shot dusk -first 17 
 ```
 
 - `-out` 触发离屏截图，批处理必须提供。保留 GPU 渲染，不使用 `-nographics`。完成后退出码为 0，日志含 `[Bay] Complete`。
-- `-shot` 取 `shots.json` 内的 id，大小写敏感。`-scale` 是主相机的线性采样倍数，1 为快速预览，2 在 2560×1440 渲染后以 4 个样本合成每个像素，3 为 9 个。输出一直为 1280×720 的 8 位 sRGB PNG。截图默认 2，预览默认 1。
+- `-shot` 取 `shots.json` 内的 id，大小写敏感。`-scale` 是主相机的线性采样倍数，1 为快速预览，2 以 4 个样本合成每个像素，3 为 9 个。截图默认 2，预览默认 1。
+- 播放器参数 `-height`（脚本的 `-Height`）仅供拍摄，支持 720 和 1080。默认输出 1280×720 的 8 位 sRGB PNG。选择 1080 时默认写入 `Captures-1080\<镜头名>`。在 `-scale 2` 下，两种尺寸的主相机分别渲染 2560×1440 和 3840×2160，再合成 1280×720 和 1920×1080。
 - 可执行文件的 `-ev`（在 PowerShell 脚本中用 `-ExposureEV` 传入）仅用于校色，默认固定为 0，跨引擎对比保留默认值。每段开头在首个指定姿态预热两次，光照与波浪取自轨道时间。每个文件先写入 `.part`，成功后原子更名。
-- 后台导出会先提交倒影相机，再提交主相机。二版在主相机使用超采样时将镜像缓冲设为 1920×1080。默认发出 `RenderPipeline.StandardRequest`，首帧读回会检查全黑或大面积洋红色错误。排查渲染管线时，可在播放器参数中增加 `-single-camera`，为两台相机分别发出 [URP 单相机请求](https://docs.unity3d.com/6000.3/Documentation/Manual/urp/User-Render-Requests.html)。
+- 后台导出会先提交倒影相机，再提交主相机。主相机使用超采样时，镜像缓冲宽高各为最终尺寸的 1.5 倍，分别为 1920×1080 和 2880×1620。默认发出 `RenderPipeline.StandardRequest`，首帧读回会检查全黑或大面积洋红色错误。排查渲染管线时，可在播放器参数中增加 `-single-camera`，为两台相机分别发出 [URP 单相机请求](https://docs.unity3d.com/6000.3/Documentation/Manual/urp/User-Render-Requests.html)。
 
 ### 分段复拍检查
 

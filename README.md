@@ -8,19 +8,19 @@
 
 [![落日海湾，四端同帧对照](web/v2/media/native/bay.webp)](web/v2/media/native/bay.webp)
 
-**上排 Three.js、Unity，下排 UE5、Godot。** 第二版 `bay` 第 150 帧。点击图片放大，先看渔船之间的反光，再看剧院背光面的接缝。画面 © MakerJackie，地图 © OpenStreetMap contributors、OpenMapTiles，经 OpenFreeMap，含 CMAB v7 等[数据与改编](docs/credits.md)。
+**上排 Three.js、Unity，下排 UE5、Godot。** 第三版 `bay` 第 150 帧。点击图片放大，先看渔船之间的反光，再看剧院背光面的接缝。画面 © MakerJackie，地图 © OpenStreetMap contributors、OpenMapTiles，经 OpenFreeMap，含 CMAB v7 等[数据与改编](docs/credits.md)。
 
 ## 不装引擎也能看
 
-下载代码，在仓库根目录运行以下命令，打开 [二版四屏对照](http://127.0.0.1:8808/v2/)。六个机位都有两版截图，双击水面或桥墩，四格会一起放大到相同区域。也可自选两端拖动分界线，按 B 隐藏名称，按 F 全屏。
+下载代码，在仓库根目录运行以下命令，打开 [第三版四屏对照](http://127.0.0.1:8808/v2/)。六个机位都有两版截图，双击水面或桥墩，四格会一起放大到相同区域。也可自选两端拖动分界线，按 B 隐藏名称，按 F 全屏。
 
 ```sh
 python -m http.server 8808 --bind 127.0.0.1 --directory web
 ```
 
-[实测与复盘](docs/v2.md)包含两版投入、工具下载量、玩家包实测和使用建议。[从原帧制作动片](edit/v2/README.md)说明如何给本地页面加入可拖动的同步视频、完整影片、字幕和封面。仓库内提供静态对照页、复拍工具和剪辑脚本。
+[三版实测](docs/v3.md)列出 UE 海洋插件、打包前后差异和[网页版首次加载](docs/web-delivery.md)。[二版记录](docs/v2.md)保留前两版的投入、工具下载量和使用建议。[从原帧制作动片](edit/v2/README.md)说明如何给本地页面加入可拖动的同步视频、完整影片、字幕和封面。仓库内提供静态对照页、复拍工具和剪辑脚本。
 
-**首版仍可访问。** [首版网页](http://127.0.0.1:8808/)保留九个机位的 36 张图，按首版自己的顺序显示。[首版完整代码](https://github.com/makerjackie/riyuebei-engine-lab/tree/284077884180c5d5fb4a2cce7536f3dedc95017e)和公共场景 `stage-v1` 均可单独取用。两版共享定稿场景。首版各端调校时长未知，二版每端做了两轮调整，并给 UE5 补做远景和材质细节。两轮均保留各端原生管线和采样选择。
+**历史版本。** [二版完整工程和原始水面](https://github.com/makerjackie/riyuebei-engine-lab/tree/b56d7b1)保留在 Git 历史中。 [首版网页](http://127.0.0.1:8808/)保留九个机位的 36 张图，按首版自己的顺序显示。[首版完整代码](https://github.com/makerjackie/riyuebei-engine-lab/tree/284077884180c5d5fb4a2cce7536f3dedc95017e)和公共场景 `stage-v1` 均可单独取用。三版共享定稿场景。首版各端调校时长未知，二版每端做了两轮调整，并给 UE5 补做远景和材质细节。三版只重录 UE5，其余三端复用二版无损原卷。Three.js 另做无损传输优化，逐项核对解码结果。
 
 ## 复现实验
 
@@ -59,7 +59,7 @@ python tools/shoot.py --engine all --shot bay --frame 150 --output renders/one
 python tools/shoot.py --engine all --shot all --full --dry-run
 ```
 
-[首版验证](docs/validation.md)包含 8,400 帧的检查摘要与 162 次对照。二版新增 5,880 帧，详见[二版实测](docs/v2.md)与[重拍步骤](edit/v2/README.md)。用 `python tools/test_shoot.py` 检查采集计划，`node --test web/v2/atlas.test.mjs` 核对网页时钟、取景与静帧。
+[首版验证](docs/validation.md)包含 8,400 帧的检查摘要与 162 次对照。二版新增 5,880 帧，三版 UE5 另录 1,470 帧。详见[二版实测](docs/v2.md)与[重拍步骤](edit/v2/README.md)。用 `python tools/test_shoot.py` 检查采集计划，`node --test web/v2/atlas.test.mjs` 核对网页时钟、取景与静帧。
 
 ## 检查导出
 

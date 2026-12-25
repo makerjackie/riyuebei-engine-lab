@@ -220,3 +220,77 @@ test('public manifest points to complete local source sheets', t => {
     }
   }
 });
+
+test('the measurement tables preserve cell counts and unique navigation targets', () => {
+  const data = JSON.parse(readFileSync(new URL('data.json', import.meta.url)));
+  const targets = new Set();
+  for (const table of [...data.tables, ...data.delivery]) {
+    const [header, ...body] = table.rows;
+    assert.ok(header.length && body.length, table.name);
+    assert.ok(body.every(row => row.length === header.length), table.name);
+    if (table.link) {
+      assert.ok(table.id && !table.archive && !targets.has(table.id), table.name);
+      targets.add(table.id);
+    }
+    for (const j of table.zipColumns ?? []) {
+      assert.match(header[j], /ZIP/);
+      for (const row of body) assert.match(row[j], /^\d+\.\d{2} MB$/);
+    }
+  }
+  for (const id of ['downloads', 'first-load', 'contents', 'setup', 'tools']) assert.ok(targets.has(id));
+});
+
+test('the viewer distinguishes the archive, HTTP body, headers and measured cold first frame', () => {
+  const read = path => JSON.parse(readFileSync(new URL(path, import.meta.url)));
+  const data = read('data.json');
+  const previous = read('../../docs/v2-measurements.json');
+  const web = read('../../docs/web-delivery.json');
+  const bundles = data.tables.find(t => t.id === 'downloads').rows.slice(1);
+  const cold = data.delivery.find(t => t.id === 'first-load').rows.slice(1);
+  const mb = bytes => (bytes / 1e6).toFixed(2) + ' MB';
+  for (const [i, engine] of ['three', 'unity', 'unreal', 'godot'].entries())
+    assert.equal(bundles[i][2], mb(previous[engine].zipBytes));
+  for (const i of [1, 3]) assert.equal(bundles[i][1], bundles[i][2]);
+  for (const [i, edition] of ['original', 'compact'].entries()) {
+    const sample = web.firstFrame.bay[edition];
+    assert.equal(bundles[0][2 - i], mb(web.packages[edition].zipBytes));
+    assert.equal(cold[i][1], mb(sample.bodyBytes));
+    assert.equal(cold[i][4], mb(sample.httpBytes));
+    for (const [col, mbps] of [[2, 100], [3, null]]) {
+      const group = web.bayTrials.find(trial => trial.mbps === mbps);
+      const times = group.msInRunOrder.filter(t => t.edition === edition).map(t => t.ms);
+      assert.equal(times.length, 3);
+      if (mbps) assert.equal(cold[i][5], times.map(ms => (ms / 1000).toFixed(3)).join(' / '));
+      assert.equal(cold[i][col], (times.sort((a, b) => a - b)[1] / 1000).toFixed(2) + ' 秒');
+    }
+  }
+});
+
+test('the UE Ocean footage, ZIP and inventory agree with the measurement record', () => {
+  const read = path => JSON.parse(readFileSync(new URL(path, import.meta.url)));
+  const data = read('data.json');
+  const record = read('../../docs/v3-measurements.json');
+  const ue = record.unreal;
+  const downloads = data.tables.find(t => t.id === 'downloads').rows;
+  const mb = bytes => (bytes / 1e6).toFixed(2) + ' MB';
+  assert.equal(downloads[3][1], mb(ue.zipBytes));
+  assert.equal(downloads[3][2], mb(record.previous.zipBytes));
+  assert.equal(downloads[3][4], mb(ue.playerBytes));
+  assert.equal(downloads[3][5], ue.firstExtraction.extractSeconds + ' 秒');
+  for (const sel of [ue, record.previous]) {
+    assert.equal(Object.values(sel.zipBreakdown).reduce((a,b) => a + b), sel.zipBytes);
+    assert.equal(Object.values(sel.containerBreakdown).reduce((a,b) => a + b), sel.primaryContainerBytes);
+  }
+  for (const key of ['geometry', 'textures'])
+    assert.equal(ue.containerBreakdown[key], record.previous.containerBreakdown[key]);
+  assert.equal(ue.containerBreakdown.nneDenoiser, 0);
+  assert.ok(ue.containerBreakdown.waterPlugin > 0);
+  assert.ok(ue.extractedPlayerChecks.length > 0);
+  for (const run of ue.extractedPlayerChecks) assert.equal(run.verifiedFiles, ue.playerFiles);
+  for (const shot of data.shots) assert.equal(record.captures[shot.id].frames, shot.frames);
+  const frames = data.shots.reduce((sum, shot) => sum + shot.frames, 0);
+  for (const n of [record.audit.decoded, record.ueCameraLog.frames]) assert.equal(n, frames);
+  assert.equal(record.audit.errors, 0);
+  assert.ok(record.ueCameraLog.maxPrintedPositionErrorCm <= 0.01);
+  assert.ok(record.ueCameraLog.maxHorizontalFovErrorDegrees <= 0.001);
+});

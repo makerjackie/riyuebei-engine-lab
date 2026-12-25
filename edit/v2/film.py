@@ -96,12 +96,12 @@ class Graphics:
         draw.text(xy, text, font=font, fill=colour, anchor=align)
         return box
 
-    def badge(self, d, x, y, text, right=False):
+    def badge(self, d, x, y, text, right=False, *, opaque=False):
         f = self.font(34, 750)
         w = round(f.getlength(text)) + 38
         if right:
             x -= w
-        d.rounded_rectangle((x, y, x + w, y + 50), radius=9, fill=(9, 16, 23, 215))
+        d.rounded_rectangle((x, y, x + w, y + 50), radius=9, fill=INK if opaque else (9, 16, 23, 215))
         d.rounded_rectangle((x + 10, y + 12, x + 14, y + 38), radius=2, fill=ACCENT)
         self.text(d, (x + 23, y + 23), text, 34, weight=750)
 
@@ -135,13 +135,14 @@ class Graphics:
         elif layout == "wipe":
             a, b = cut["pair"]
             before = cut.get("before")
-            self.badge(d, 37, 608 if cut["shot"] == "skyline" else 31, "UE5  ·  上版手写海水" if before else NAMES[a])
+            self.badge(d, 37, 608 if cut["shot"] == "skyline" else 31, "UE5  ·  上版手写海水" if before else NAMES[a], opaque=True)
             self.badge(
                 d,
                 W - 37,
                 608 if cut["shot"] == "skyline" else 31,
                 "UE5  ·  原生海洋" if before else NAMES[b],
-                True,
+                right=True,
+                opaque=True,
             )
         elif layout == "web":
             table = tables[cut["table"]]

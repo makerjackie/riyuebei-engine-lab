@@ -100,7 +100,7 @@ canvas { display: block; width: 100%; height: 100%; cursor: zoom-in }
   font-weight: 650;
   line-height: 1.35;
 }
-#pair {
+#pair,#oceanLabels {
   position: absolute;
   inset: clamp(9px, 1.2vw, 18px) clamp(9px, 1.2vw, 18px) auto;
   display: flex;
@@ -114,7 +114,7 @@ canvas { display: block; width: 100%; height: 100%; cursor: zoom-in }
 #pair select { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; font-size: 16px }
 #pair svg { width: 1em; height: 1em }
 #swap { position: absolute; left: 50%; translate: -50%; padding: .42em .65em }
-#divider {
+:is(#divider,#oceanDivider) {
   position: absolute;
   inset-block: 0;
   transform: translateX(-50%);
@@ -124,17 +124,17 @@ canvas { display: block; width: 100%; height: 100%; cursor: zoom-in }
   display: grid;
   place-items: center;
 }
-#divider::before { content: ""; position: absolute; height: 100%; width: 2px; background: white; box-shadow: 0 0 6px #0007 }
-#divider span { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: #101416; background: #fff; box-shadow: 0 1px 8px #0004 }
-#divider:focus-visible { outline: none }
-#divider:focus-visible span { outline: 3px solid var(--mint); outline-offset: 3px }
-#status { position: absolute; top: 75%; left: 50%; translate: -50% -50%; background: #090e11ee; color: white; width: max-content; max-width: 94%; padding: 6px 12px; border-radius: 4px; text-align: center; font-size: 13px; pointer-events: none }
+:is(#divider,#oceanDivider)::before { content: ""; position: absolute; height: 100%; width: 2px; background: white; box-shadow: 0 0 6px #0007 }
+:is(#divider,#oceanDivider) span { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: #101416; background: #fff; box-shadow: 0 1px 8px #0004 }
+:is(#divider,#oceanDivider):focus-visible { outline: none }
+:is(#divider,#oceanDivider):focus-visible span { outline: 3px solid var(--mint); outline-offset: 3px }
+:is(#status,#oceanStatus) { position: absolute; top: 75%; left: 50%; translate: -50% -50%; background: #090e11ee; color: white; width: max-content; max-width: 94%; padding: 6px 12px; border-radius: 4px; text-align: center; font-size: 13px; pointer-events: none }
 .transport { padding-top: 12px; gap: 18px; min-height: 50px; justify-content: space-between }
 #motion { flex: 1; min-width: 0 }
 #motion button { flex: none; width: 36px }
-#play { background: var(--mint); color: #061f1a; margin-right: 7px; border-radius: 50% }
+:is(#play,#oceanPlay) { background: var(--mint); color: #061f1a; margin-right: 7px; border-radius: 50% }
 #motion svg { width: 18px; height: 18px }
-#seek {
+:is(#seek,#oceanSeek) {
   margin: 0 16px 0 12px;
   min-width: 50px;
   flex: 1;
@@ -142,8 +142,8 @@ canvas { display: block; width: 100%; height: 100%; cursor: zoom-in }
   accent-color: var(--mint);
   background: linear-gradient(to right, var(--mint) var(--progress), #3c464e var(--progress)) center/100% 4px no-repeat;
 }
-#seek::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--mint) }
-#seek::-moz-range-thumb { border: none; width: 14px; height: 14px; border-radius: 50%; background: var(--mint) }
+:is(#seek,#oceanSeek)::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--mint) }
+:is(#seek,#oceanSeek)::-moz-range-thumb { border: none; width: 14px; height: 14px; border-radius: 50%; background: var(--mint) }
 #frame { white-space: nowrap; font: 14px var(--mono); color: var(--type); letter-spacing: .01em }
 #still { font-size: 14px; color: #d3dadd }
 #zoom { margin-left: auto; flex: none }
@@ -175,10 +175,48 @@ aside h2 { justify-content: space-between; font-size: 16px; font-weight: 600 }
 .shot[aria-pressed=true] { color: var(--mint) }
 .shot[aria-pressed=true] .thumb::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 2px var(--mint); border-radius: inherit }
 #eye { padding-top: 14px; border-top: 1px solid var(--hair); font-size: 14px; color: #c5cdd3 }
+#ocean { margin-top: 24px; border-top: 1px solid var(--hair) }
+#ocean summary { display: flex; align-items: center; gap: 12px; padding-top: 17px; list-style: none }
+#ocean summary::-webkit-details-marker { display: none }
+#ocean summary span { color: var(--soft); font-size: 13px }
+#ocean summary svg { margin-left: auto }
+#ocean[open] summary svg { transform: rotate(180deg) }
+#oceanStage,#oceanControls { width: min(100%, 1280px, 142dvh); margin: 14px auto 0 }
+#oceanStage { position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 16/9; background: var(--plate); user-select: none }
+#oceanLabels span { pointer-events: none }
+#oceanSplit { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y }
+#oceanSplit::-webkit-slider-runnable-track { height: 100% }
+#oceanSplit::-moz-range-track { height: 100% }
+#oceanSplit::-webkit-slider-thumb { appearance: none; width: 1px; height: 1px }
+#oceanSplit::-moz-range-thumb { width: 1px; height: 1px; border: none }
+#oceanDivider { left: 50%; pointer-events: none }
+#oceanSplit:focus-visible + #oceanDivider span { outline: 3px solid var(--mint); outline-offset: 3px }
+#oceanControls { display: flex; align-items: center }
+#oceanPlay { aspect-ratio: 1 }
+#oceanSeek { --progress: 0% }
+#oceanFrame { white-space: nowrap; font: clamp(11px, 2.2vw, 14px) var(--mono) }
 .method,.chapter,footer { padding: clamp(23px, 3.3vw, 54px) 0; border-top: 1px solid var(--hair); color: #b7c1c8; line-height: 1.85 }
 .method { display: grid; grid-template-columns: minmax(0, 1fr) 200px; margin-top: 24px; gap: 5%; font-size: 14px }
 .method strong,.chapter h2,.chapter h3,footer b { color: var(--type) }
 .method details { justify-self: end }
+.method p + p { margin-top: 10px }
+.sources,#factLinks { display: flex; align-items: center; gap: 5px 21px; flex-wrap: wrap; color: var(--mint) }
+.sources a:hover,#factLinks a:hover { color: var(--type); text-decoration: underline; text-underline-offset: .28em }
+#factLinks { font-size: 14px; padding-bottom: 15px; border-bottom: 1px solid var(--hair) }
+#tables section { scroll-margin-top: 16px }
+#tables section + section { margin-top: 38px }
+#tables p { max-width: 90ch }
+#tables .footnote { margin-top: 10px; color: var(--soft); font-size: 14px; white-space: pre-line }
+#first-load tr > :last-child { min-width: 218px; white-space: nowrap }
+#tables details { margin-top: 25px; padding: 14px 0; border-block: 1px solid var(--hair) }
+#tables details[open] { padding-bottom: 22px }
+#tables table { font-variant-numeric: tabular-nums }
+#tables .amount { position: relative; white-space: nowrap; padding-bottom: 25px; font-weight: 580 }
+#tables .amount.latest { color: var(--mint) }
+#tables .amount::after {
+  content: ""; position: absolute; inset: auto 18px 14px; height: 3px; background: currentColor;
+  opacity: .7; transform-origin: left; transform: scaleX(var(--proportion));
+}
 summary { color: var(--mint); cursor: pointer }
 details p { margin-top: 10px }
 .chapter h2 { font-size: clamp(23px, 2.1vw, 31px); line-height: 1.4; margin-bottom: 20px }
@@ -205,19 +243,27 @@ th small { display: block; font-weight: 450; font-size: 13px; color: var(--soft)
 footer { font-size: 13px; color: var(--soft) }
 footer p { max-width: 100ch; margin-top: 9px }
 footer a,#filmError a { color: var(--mint) }
-#cinema { width: min(96vw, 1440px, calc(177.78dvh - 220px)); border: none; border-radius: 8px; background: #14191d; padding: 0 }
+#cinema { width: min(96vw, 1440px, calc(177.78dvh - 300px)); border: none; border-radius: 8px; background: #14191d; padding: 0 }
 #cinema::backdrop { background: rgb(0 0 0 / 88%) }
-#cinema > div { justify-content: space-between; padding: 8px 12px 8px 18px }
+#cinema > div { gap: 14px; padding: 8px 12px 8px 18px }
+#runtime { color: var(--soft); font-size: 13px; font-variant-numeric: tabular-nums }
+#close { margin-left: auto }
 #film { display: block; width: 100%; aspect-ratio: 16/9; background: #000 }
 #filmError { padding: 12px }
 #chapters { display: flex; align-items: center; gap: 5px; padding: 7px 10px; overflow-x: auto; scrollbar-width: thin }
-#chapters button { flex: 1 0 auto; min-height: 32px; padding-inline: 10px; font-size: 14px }
+#chapters button { flex: 1 0 auto; flex-direction: column; min-height: 48px; gap: 3px; padding-inline: 10px; font-size: 14px }
+#chapters small { color: var(--soft); font: 11px var(--mono) }
 #chapters button[aria-current="true"] { color: var(--mint); background: #263631 }
-@media (max-height: 485px) { #chapters { display: none } #cinema { width: min(96vw, calc(177.78dvh - 126px)) } }
+@media (max-width: 480px) {
+  #cinema > div { display: grid; grid-template-columns: 1fr auto; padding-block: 5px; row-gap: 0 }
+  #close { grid-area: 1 / 2 / 3 / 3 }
+  #runtime { font-size: 12px }
+}
+@media (max-height: 485px) { #chapters { display: none } #cinema { width: min(96vw, calc(177.78dvh - 168px)) } }
 body:has(dialog[open]),body:has(.expanded) { overflow: hidden }
 @media (hover: hover) {
   button:hover:not(:disabled) { color: var(--mint) }
-  #watch:hover,#play:hover { background: #aeffeb; color: #08241e }
+  #watch:hover,:is(#play,#oceanPlay):hover { background: #aeffeb; color: #08241e }
   .badge:hover { background: #101518 }
   .switch button:hover { color: #edfff9 }
 }
@@ -255,17 +301,22 @@ body:has(dialog[open]),body:has(.expanded) { overflow: hidden }
   #expand { width: 28px }
   #gridLabels button { margin: 6px }
   .badge { font-size: 12px; padding: 3px 6px }
-  #divider span { width: 31px; height: 31px }
+  :is(#divider,#oceanDivider) span { width: 31px; height: 31px }
   .transport { gap: 8px; padding-top: 9px }
   #zoom button { padding-inline: 9px }
   #size { display: none }
   .gesture { font-size: 12px; margin-top: 4px }
   #frame { font-size: 12px }
   #motion button { width: 32px }
-  #play { min-height: 32px; margin-right: 3px }
-  #seek { margin-inline: 7px 10px }
+  :is(#play,#oceanPlay) { min-height: 32px; margin-right: 3px }
+  :is(#seek,#oceanSeek) { margin-inline: 7px 10px }
   #still,#eye { font-size: 13px }
   th,td { padding: 12px; font-size: 13px }
+  #tables p,#tables .footnote { font-size: 13px }
+  #tables section + section { margin-top: 26px }
+  :is(#downloads,#first-load) tr > :is(:nth-child(2),:nth-child(3)) { min-width: 105px; padding-inline: 9px }
+  #tables .amount::after { inset-inline: 9px }
+  :is(#downloads,#first-load) tr > :first-child { width: 98px; min-width: 98px; padding-inline: 9px }
   tr > :first-child { min-width: 100px; max-width: 124px }
   #advice td:nth-child(2) { min-width: 138px }
   #advice td:last-child { min-width: 200px }
@@ -324,7 +375,7 @@ body:has(dialog[open]),body:has(.expanded) { overflow: hidden }
   .expanded #screen { width: min(100%, calc(177.78dvh - 158px)) }
 }
 /* Keep one inline decoder attached for mobile WebKit, outside hit testing. */
-#screen video { position: absolute; inset: 0 auto auto 0; width: 1px; height: 1px; opacity: 0; pointer-events: none }
+#screen video,#oceanFilm { position: absolute; inset: 0 auto auto 0; width: 1px; height: 1px; opacity: 0; pointer-events: none }
 @media (max-width: 351px) {
   header { flex-wrap: wrap; gap: 6px; padding-block: 10px }
   h1 { font-size: 17px }
@@ -332,7 +383,7 @@ body:has(dialog[open]),body:has(.expanded) { overflow: hidden }
   #blind, #expand { width: 24px }
   #editionEngine { padding-right: 19px; min-width: 95px; font-size: 14px }
   #motion button { width: 28px }
-  #seek { min-width: 34px; margin-inline: 5px }
+  :is(#seek,#oceanSeek) { min-width: 34px; margin-inline: 5px }
   #editions button { padding-inline: 4px }
   #modes button { padding-inline: 3px }
   #covers { grid-template-columns: 1fr 1fr }

@@ -1,8 +1,12 @@
-import { center, clamp, draw, Editions, engines, fps, posterIndex, Reel } from './atlas.mjs';
+import { center, clamp, draw, Editions, engines, fps, frameAt, posterIndex, Reel } from './atlas.mjs';
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
 const pad = n => String(n).padStart(2, '0');
+function chapterTime(frame) {
+  const ticks = Math.round(frame * 100 / fps);
+  return pad(Math.floor(ticks / 6000)) + ':' + pad(Math.floor(ticks / 100) % 60) + '.' + pad(ticks % 100);
+}
 const icon = (selector, name) => $(selector + ' use').setAttribute('href', '#i-' + name);
 const pressed = (el, value) => el.setAttribute('aria-pressed', String(value));
 const elem = (tag, text) => {
@@ -13,14 +17,15 @@ const elem = (tag, text) => {
 
 const canvas = $('canvas'), deck = $('#deck'), screen = $('#screen'), divider = $('#divider');
 const seek = $('#seek'), rail = $('#shots'), cinema = $('#cinema'), film = $('#film');
+const oceanFilm = $('#oceanFilm');
 const selects = [$('#left'), $('#right')];
 const hints = {
-  bay: '看渔船之间的金色反光，再看远山轮廓和双贝背光面的明暗过渡。',
+  bay: '先看渔船之间的金色反光，再看远山轮廓。点「前后」对照同一引擎的首版和三版。',
   skyline: '顺着桥面看向对岸，比较远处楼群的清晰度和空气透视。',
   plaza: '看门厅玻璃后的结构、挑檐下的阴影和地砖接缝。',
   sail: '看弧面上的板缝、穿孔和斜撑，留意移动时细线是否闪烁。',
   arc: '看两座贝壳依次重叠时，背光面的接缝和层次。',
-  coast: '看岸墙倒影如何被波纹打散，再比较逆光处的海面亮度。',
+  coast: '把水面放大到 2×，看看波纹如何打散岸墙的倒影，再比较逆光处的海面亮度。',
   crest: '看屋脊的细边和远山能否分开，观察高光里的细节。',
   steps: '对照檐下的暗部、门厅的玻璃和脚下的灯光倒影。',
   dusk: '从点亮的贝壳下缘看到顶部，再看天空与水面的冷暖变化。'
@@ -30,7 +35,7 @@ let shots = [], index = 0, edition = 'native', mode = 'grid', blind = false;
 let pair = [0, 2], fraction = .5, view = center(1, .5, .5);
 let editionEngine = 2, resume = false, pairFraction = .5;
 const before = new Editions();
-const versionNames = () => before.reversed ? ['二版', '首版'] : ['首版', '二版'];
+const versionNames = () => before.reversed ? ['三版', '首版'] : ['首版', '三版'];
 const name = i => blind ? 'ABCD'[i] : engines[i];
 function status(line, busy = false) {
   screen.setAttribute('aria-busy', String(busy));
@@ -54,6 +59,7 @@ function render() {
 }
 
 function controls() {
+  if (reel.playing && !oceanFilm.paused) oceanFilm.pause();
   const f = reel.pos, first = reel.shot.first ?? 0, last = reel.shot.frames - 1;
   seek.value = f;
   seek.style.setProperty('--progress', (f / Math.max(last, 1) * 100) + '%');
@@ -376,19 +382,35 @@ function bind() {
   setupGestures();
 }
 
-function addTable(rows, heading) {
-  const container = $('#tables');
+function addTable(parent, { rows, name: heading, id, link, summary, footnote, zipColumns = [] }) {
+  const container = elem('section');
+  parent.append(container);
+  if (id && link) {
+    const jump = elem('a', link);
+    container.id = id;
+    jump.href = '#' + id;
+    $('#factLinks').append(jump);
+    $('#factLinks').hidden = false;
+  }
   if (heading) container.append(elem('h3', heading));
+  if (summary) container.append(elem('p', summary));
   const region = elem('div'), table = elem('table');
   region.className = 'tableScroll';
   region.setAttribute('role', 'region');
   region.setAttribute('aria-label', (heading || '实测数据') + '，可横向滚动');
   region.tabIndex = 0;
+  // Both editions share a single scale. Only full archives in MB enter this chart.
+  const totals = rows.slice(1).flatMap(row => zipColumns.map(j => parseFloat(row[j])));
+  const max = Math.max(0, ...totals);
   for (const [i, row] of rows.entries()) {
     const tr = elem('tr');
     for (const [j, value] of row.entries()) {
       const td = elem(i && j ? 'td' : 'th', value);
       if (!i || !j) td.scope = i ? 'row' : 'col';
+      if (i && max > 0 && zipColumns.includes(j)) {
+        td.className = j === zipColumns[0] ? 'amount latest' : 'amount';
+        td.style.setProperty('--proportion', String(parseFloat(value) / max));
+      }
       tr.append(td);
     }
     const part = i ? 'tbody' : 'thead';
@@ -397,17 +419,151 @@ function addTable(rows, heading) {
   }
   region.append(table);
   container.append(region);
+  if (footnote) {
+    const p = elem('p', footnote);
+    p.className = 'footnote';
+    container.append(p);
+  }
+}
+
+function setupOcean(src) {
+  const panel = $('#ocean'), clip = oceanFilm, button = $('#oceanPlay');
+  const split = $('#oceanSplit'), line = $('#oceanDivider'), range = $('#oceanSeek');
+  const target = $('#oceanCanvas'), ctx = target.getContext('2d', { alpha: false });
+  const { width, height } = target, last = +range.max, message = $('#oceanStatus');
+  let tick = null;
+
+  function paint(time = clip.currentTime) {
+    if (!panel.open || clip.readyState < 2 || clip.seeking || button.disabled) return;
+    // Preserve the same horizontal coordinate in both halves of the one decoded frame.
+    const x = Math.round(width * +split.value / 100), rest = width - x;
+    if (x) ctx.drawImage(clip, 0, 0, x, height, 0, 0, x, height);
+    if (rest) ctx.drawImage(clip, width + x, 0, rest, height, x, 0, rest, height);
+    const frame = frameAt(time, last + 1);
+    range.value = frame;
+    range.style.setProperty('--progress', (frame / last * 100) + '%');
+    $('#oceanFrame').textContent = 'F ' + String(frame).padStart(3, '0') + ' / ' + last;
+    message.hidden = true;
+  }
+  function schedule() {
+    if (clip.paused || !panel.open || tick != null) return;
+    const next = (_, info) => {
+      tick = null;
+      paint(info?.mediaTime);
+      schedule();
+    };
+    tick = clip.requestVideoFrameCallback?.(next) ?? requestAnimationFrame(next);
+  }
+  function updateButton() {
+    icon('#oceanPlay', clip.paused ? 'play' : 'pause');
+    button.setAttribute('aria-label', clip.paused ? '播放换海对照' : '暂停换海对照');
+  }
+  function play() {
+    if (button.disabled || cinema.open || document.hidden) return;
+    resume = false;
+    reel.pause();
+    film.pause();
+    if (!clip.src) clip.src = src;
+    clip.play().catch(error => {
+      if (error.name === 'AbortError' || button.disabled || !panel.open) return;
+      message.textContent = '请点播放继续';
+      message.hidden = false;
+      updateButton();
+    });
+  }
+  function fail() {
+    clip.pause();
+    button.disabled = range.disabled = true;
+    message.textContent = '无法读取换海动片，请核对视频格式和尺寸。';
+    message.hidden = false;
+  }
+  clip.addEventListener('error', fail);
+  clip.addEventListener('loadedmetadata', () => {
+    if (clip.videoWidth !== 2 * width || clip.videoHeight !== height ||
+        Math.round(clip.duration * fps) !== last + 1) return fail();
+    range.disabled = false;
+  });
+  clip.addEventListener('play', updateButton);
+  clip.addEventListener('playing', schedule);
+  clip.addEventListener('loadeddata', () => paint());
+  clip.addEventListener('seeked', () => paint());
+  clip.addEventListener('pause', () => {
+    if (tick != null) {
+      if (clip.cancelVideoFrameCallback) clip.cancelVideoFrameCallback(tick);
+      else cancelAnimationFrame(tick);
+      tick = null;
+    }
+    updateButton();
+    paint();
+  });
+  split.addEventListener('input', () => {
+    line.style.left = split.value + '%';
+    // Keep each caption on its own side, including on narrow phones.
+    const available = target.clientWidth * +split.value / 100;
+    const [left, right] = $('#oceanLabels').children;
+    left.style.visibility = available < left.offsetWidth + 20 ? 'hidden' : '';
+    right.style.visibility = target.clientWidth - available < right.offsetWidth + 20 ? 'hidden' : '';
+    paint();
+  });
+  range.addEventListener('input', () => {
+    const requested = +range.value;
+    clip.pause();
+    clip.currentTime = (requested + .35) / fps;
+  });
+  button.addEventListener('click', () => clip.paused ? play() : clip.pause());
+  panel.addEventListener('keydown', e => e.stopPropagation());
+  panel.addEventListener('toggle', () => {
+    if (!panel.open) return clip.pause();
+    panel.scrollIntoView({ block: 'nearest' });
+    play();
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) clip.pause(); });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      if (panel.open && !entry.isIntersecting) clip.pause();
+    }).observe(panel);
+  }
+  panel.hidden = false;
+  const visit = () => {
+    if (location.hash !== '#ocean') return;
+    panel.open = true;
+    panel.scrollIntoView({ block: 'center' });
+  };
+  window.addEventListener('hashchange', visit);
+  visit();
 }
 
 function editorial(data) {
-  if (data.rows?.length) addTable(data.rows);
-  for (const t of data.tables || []) addTable(t.rows, t.name);
+  if (data.production) {
+    $('#production').textContent = data.production + (data.film && data.filmNote ? data.filmNote : '');
+    $('#production').hidden = false;
+  }
+  const tables = data.tables || [], root = $('#tables');
+  if (data.rows?.length) addTable(root, { rows: data.rows });
+  for (const t of tables.filter(t => t.featured && !t.archive)) addTable(root, t);
+  for (const t of data.delivery || []) addTable(root, t);
+  for (const t of tables.filter(t => !t.featured && !t.archive)) addTable(root, t);
+  if (tables.some(t => t.archive)) {
+    const history = elem('details');
+    history.append(elem('summary', '查看二版的调校、录制和启动复测记录'));
+    for (const t of tables.filter(t => t.archive)) addTable(history, t);
+    root.append(history);
+  }
   for (const note of data.notes || []) $('#notes').append(elem('li', note));
   const measured = !!$('#tables').children.length || !!$('#notes').children.length;
   $('#measurements').hidden = $('a[href="#measurements"]').hidden = !measured;
   if (!data.film) return;
+  if (data.ocean) setupOcean(data.ocean);
   $('#watch').hidden = false;
   film.src = $('#filmLink').href = data.film;
+  function runtime(frames) {
+    if (!Number.isSafeInteger(frames) || frames < 1) return;
+    const text = frames.toLocaleString('en-US') + ' 帧 · ' + (frames / fps).toFixed(2) + ' 秒';
+    $('#runtime').textContent = text;
+    $('#watch').title = '看完整对比片 · ' + text;
+  }
+  runtime(data.filmFrames);
+  if (!data.filmFrames) film.addEventListener('loadedmetadata', () => runtime(Math.round(film.duration * fps)));
   if (data.captions) {
     const track = elem('track');
     Object.assign(track, { kind: 'subtitles', label: '中文旁白', srclang: 'zh-CN', src: data.captions });
@@ -419,18 +575,28 @@ function editorial(data) {
     const marks = data.chapters.map(({ name, frame }) => {
       const button = elem('button', name);
       button.type = 'button';
-      button.title = pad(Math.floor(frame / fps / 60)) + ':' + pad(Math.floor(frame / fps) % 60);
+      button.title = chapterTime(frame) + ' · 第 ' + frame + ' 帧';
+      button.setAttribute('aria-label', name);
+      button.append(elem('small', chapterTime(frame)));
       button.addEventListener('click', () => {
         film.currentTime = (frame + .35) / fps;
       });
       chapters.append(button);
       return { button, frame };
     });
+    let selected = null;
     function highlight() {
       const current = Math.floor(film.currentTime * fps + .001);
       marks.forEach(({ button, frame }, i) => {
         const active = frame <= current && (!marks[i + 1] || marks[i + 1].frame > current);
         button.setAttribute('aria-current', String(active));
+        if (!active || selected === button) return;
+        selected = button;
+        if (cinema.open && chapters.scrollWidth > chapters.clientWidth) {
+          const rect = button.getBoundingClientRect(), bounds = chapters.getBoundingClientRect();
+          if (rect.left < bounds.left || rect.right > bounds.right)
+            chapters.scrollLeft += rect.left - bounds.left + (rect.width - bounds.width) / 2;
+        }
       });
     }
     film.addEventListener('timeupdate', highlight);
@@ -438,6 +604,7 @@ function editorial(data) {
   }
   $('#watch').addEventListener('click', () => {
     reel.pause();
+    oceanFilm.pause();
     cinema.showModal();
     film.play().catch(() => { if (film.error) $('#filmError').hidden = false; });
   });
@@ -487,7 +654,7 @@ async function start() {
       s.frames > 0 && Number.isInteger(posterIndex(s)) && posterIndex(s) >= 0 && posterIndex(s) < s.frames))
     throw new Error('请核对机位清单和静帧序号');
   const paths = shots.flatMap(s => [s.thumb, s.base.image, s.base.video, s.native.image, s.native.video]);
-  paths.push(data.film, data.captions, ...(data.covers || []).map(c => c.src));
+  paths.push(data.film, data.captions, data.ocean, ...(data.covers || []).map(c => c.src));
   if (paths.some(path => path && new URL(path, location.href).origin !== location.origin))
     throw new Error('画面与影片应与页面位于同一来源');
   setupStrip();

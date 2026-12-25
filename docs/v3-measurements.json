@@ -1,0 +1,212 @@
+{
+  "stage": "stage-v1",
+  "tracksSHA256": "e76329944dde7fbc162bfe2a527a29bb02e6201ce2d829f3678b93ef3824fc16",
+  "ueCameraLog": {
+    "frames": 1470,
+    "maxPrintedPositionErrorCm": 0.0,
+    "maxHorizontalFovErrorDegrees": 5.956e-05
+  },
+  "captures": {
+    "coast": {
+      "frames": 270,
+      "processSeconds": 66.12,
+      "losslessRollSHA256": "4952aa145106a9c1ac5aece5e4e0da047efc986413b390f82a0716687e6d474e"
+    },
+    "bay": {
+      "frames": 300,
+      "processSeconds": 64.79,
+      "losslessRollSHA256": "e21e6c6075f2a6e42514e54b0050645acbcfc1487c89f137f599b1701c95c970"
+    },
+    "skyline": {
+      "frames": 240,
+      "processSeconds": 58.96,
+      "losslessRollSHA256": "95ddffce832921c35f4038c330bedf261a4b315a85f1b4ca88dcb245604235a0"
+    },
+    "dusk": {
+      "frames": 270,
+      "processSeconds": 56.38,
+      "losslessRollSHA256": "04567dacab83cfd9d0c922509a485210025f9654753a4d7d72e2cdbe0fdd3b8b"
+    },
+    "sail": {
+      "frames": 180,
+      "processSeconds": 46.06,
+      "losslessRollSHA256": "fa8ad406afb4d5bd43333ef189050d4cb937003b5d95cc975a438fc89390bcf3"
+    },
+    "plaza": {
+      "frames": 210,
+      "processSeconds": 48.06,
+      "losslessRollSHA256": "d65a23c581ca21c37ec955d4dfd98c46f88e94deacd81c0240ba7901b5f2176d"
+    }
+  },
+  "audit": {
+    "requested": 1470,
+    "decoded": 1470,
+    "errors": 0,
+    "reviews": 0,
+    "counts": {}
+  },
+  "previous": {
+    "zipBytes": 471633984,
+    "zipBreakdown": {
+      "other": 12256844,
+      "shippingExe": 76105710,
+      "libraries": 25232532,
+      "primaryContainer": 358038898
+    },
+    "primaryContainerBytes": 366696192,
+    "containerBreakdown": {
+      "nneDenoiser": 103162626,
+      "waterPlugin": 62518,
+      "other": 13712731,
+      "shaderCode": 85505515,
+      "geometry": 91475774,
+      "textures": 70918728,
+      "otherGenerated": 18637,
+      "paddingAndUnlisted": 1839663
+    }
+  },
+  "unreal": {
+    "target": "PearlLab Win64 Shipping",
+    "playerFiles": 28,
+    "playerBytes": 492928250.0,
+    "zipBytes": 355881357,
+    "sha256": "e33409d6d31b0597b681250af3da8f9b7aa923c8c92d870ea493af13510983c8",
+    "zipSeconds": 12.015,
+    "buildSeconds": 25.223,
+    "cookStageArchiveSeconds": 48.631,
+    "zipBreakdown": {
+      "other": 11953454,
+      "shippingExe": 76042199,
+      "libraries": 9479334,
+      "primaryContainer": 258406370
+    },
+    "primaryContainerBytes": 266527024,
+    "containerBreakdown": {
+      "nneDenoiser": 0,
+      "waterPlugin": 7987147,
+      "other": 16118122,
+      "shaderCode": 78578580,
+      "geometry": 91475774,
+      "textures": 70918728,
+      "otherGenerated": 19859,
+      "paddingAndUnlisted": 1428814
+    },
+    "firstExtraction": {
+      "playerBytes": 492928250,
+      "zipBytes": 355881357,
+      "extractSeconds": 1.736,
+      "verifySeconds": 0.271,
+      "verifiedFiles": 28
+    },
+    "extractedPlayerChecks": [
+      {
+        "warmup": 96,
+        "extractSeconds": 1.764,
+        "verifySeconds": 0.349,
+        "verifiedFiles": 28,
+        "smokeSeconds": 4.961,
+        "rgbSha256": "296904b39254068927e0bb000bf461b2253a05dae58604ae6530171917038841",
+        "comparison": {
+          "mae": 2.1303132233796296,
+          "p95": 9,
+          "max": 180,
+          "differentPixels": 793326,
+          "identical": false
+        }
+      },
+      {
+        "warmup": 96,
+        "extractSeconds": 1.783,
+        "verifySeconds": 0.351,
+        "verifiedFiles": 28,
+        "smokeSeconds": 4.999,
+        "rgbSha256": "29c1c81acc5f170c43fb6284610d8de4116cfd51e860d8eabc406ed28c7968fb",
+        "comparison": {
+          "mae": 2.130173249421296,
+          "p95": 9,
+          "max": 179,
+          "differentPixels": 793384,
+          "identical": false
+        }
+      }
+    ]
+  },
+  "alignment": {
+    "pairs": 54,
+    "matched": 54,
+    "maxEstimatedShiftPixels": 0.67
+  },
+  "earlyTrial": {
+    "dusk": {
+      "frames": 270,
+      "processSeconds": 62.61,
+      "losslessRollSHA256": "c57d47e62f6491f5199592b77934e57cbbb8f6a5b959b099a376dcaa94627493"
+    },
+    "unreal": {
+      "target": "PearlLab Win64 Shipping",
+      "playerFiles": 28,
+      "playerBytes": 492926682.0,
+      "zipBytes": 355879839,
+      "sha256": "d4c3104f4967b69ec4d1dd9cf09983bf2d6a76826d419d9071c4d7632ecc662b",
+      "zipSeconds": 12.375,
+      "buildSeconds": 62.209,
+      "cookStageArchiveSeconds": 107.812,
+      "zipBreakdown": {
+        "other": 11953454,
+        "shippingExe": 76042042,
+        "libraries": 9479334,
+        "primaryContainer": 258405009
+      },
+      "primaryContainerBytes": 266526992,
+      "containerBreakdown": {
+        "nneDenoiser": 0,
+        "waterPlugin": 7987147,
+        "other": 16118090,
+        "shaderCode": 78578580,
+        "geometry": 91475774,
+        "textures": 70918728,
+        "otherGenerated": 19859,
+        "paddingAndUnlisted": 1428814
+      },
+      "firstExtraction": {
+        "playerBytes": 492926682.0,
+        "zipBytes": 355879839,
+        "extractSeconds": 1.984,
+        "verifySeconds": 0.424,
+        "verifiedFiles": 28
+      },
+      "extractedPlayerChecks": [
+        {
+          "warmup": 96,
+          "extractSeconds": 1.891,
+          "verifySeconds": 0.387,
+          "verifiedFiles": 28,
+          "smokeSeconds": 23.341,
+          "rgbSha256": "740d4a2b8b0c9d0ab195b9bd61f05ec60a62630d578df3c962cd6c29ff68712c",
+          "comparison": {
+            "mae": 28.725657913773148,
+            "p95": 121,
+            "max": 225,
+            "differentPixels": 863474,
+            "identical": false
+          }
+        },
+        {
+          "warmup": 96,
+          "extractSeconds": 2.597,
+          "verifySeconds": 0.425,
+          "verifiedFiles": 28,
+          "smokeSeconds": 6.449,
+          "rgbSha256": "7570f1f2f9845d97ba5e627f844e4ef24edae381cf6361ec8652c2606a4bdfe4",
+          "comparison": {
+            "mae": 2.130556278935185,
+            "p95": 9,
+            "max": 180,
+            "differentPixels": 793343,
+            "identical": false
+          }
+        }
+      ]
+    }
+  }
+}

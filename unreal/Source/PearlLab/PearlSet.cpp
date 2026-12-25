@@ -139,9 +139,12 @@ bool APearlDirector::PlaceSeaAndSky()
     Surface->SetScalarParameterValue(TEXT("Water Fresnel Roughness"),.165f);
     Surface->SetScalarParameterValue(TEXT("Default Near Water Scale"),168.f);
     Surface->SetScalarParameterValue(TEXT("Default Near Normal Strength"),1.05f);
-    Surface->SetScalarParameterValue(TEXT("Default Distant Water Scale"),1550.f);
-    Surface->SetScalarParameterValue(TEXT("Default Distant Normal Strength"),.40f);
-    Surface->SetScalarParameterValue(TEXT("Default Distant Normal StrengthB"),.33f);
+    // The repeated far normal map is especially visible under a dark sky.
+    // Soften the stock detail layer at night. The wave spectrum is unchanged.
+    const float Dark=FMath::SmoothStep(.8f,1.f,Climate().R);
+    Surface->SetScalarParameterValue(TEXT("Default Distant Water Scale"),FMath::Lerp(1550.f,3680.f,Dark));
+    Surface->SetScalarParameterValue(TEXT("Default Distant Normal Strength"),FMath::Lerp(.40f,.115f,Dark));
+    Surface->SetScalarParameterValue(TEXT("Default Distant Normal StrengthB"),FMath::Lerp(.33f,.105f,Dark));
     UE_LOG(LogTemp,Display,TEXT("PEARL_OCEAN %s %s"),
         *Body->GetWaterMaterial()->GetPathName(),*Ocean->GetWaterWaves()->GetClass()->GetName());
     return true;

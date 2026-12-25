@@ -33,7 +33,7 @@ export function mirrorView(height, overscan) {
 // never read from its active render target. The main camera then shares the
 // two completed reflections across all its subpixel samples.
 export function makeReflectors(width, height, settings) {
-  const scale = settings.capture ? .625 : .375;
+  const scale = settings.capture ? .875 : .375;
   const plane = -.042;
   const observer = mirrorView(plane,1.08);
   const target = settings.paving

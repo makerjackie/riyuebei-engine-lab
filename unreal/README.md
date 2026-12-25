@@ -27,6 +27,38 @@ $env:UE_ROOT = 'C:\Program Files\Epic Games\UE_5.9'
 ## 调整和核对
 
 - 源数据由 [PearlTools](Source/PearlTools/PearlBakeCommandlet.cpp) 转换为 `Content/Generated` 下的本地资源。不要手动修改自动生成的包。只改 [HLSL](StageShaders/) 后用 `./unreal/Run.ps1 Bake -Part Materials`。网格分组或资源清单改变后重新执行完整 Bake。
-- 采用软件 Lumen、虚拟阴影贴图、TSR，关闭硬件光追和动态分辨率。穿孔铝板使用米制 UV，海面由网格位移和实时[镜像相机](Source/PearlLab/Basin.cpp)共同实现。反射用 1024×576 的独立视图，关闭了次级视图的动态阴影，不会与主视图完全一致。
+- 采用软件 Lumen、虚拟阴影贴图、TSR，关闭硬件光追和动态分辨率。穿孔铝板使用米制 UV，海面由网格位移和实时[镜像相机](Source/PearlLab/Basin.cpp)共同实现。次级视图关闭动态阴影，水中阴影会与主视图有差别。
 - `Capture` 使用离屏游戏视口，1280×720、30 fps 固定时间步，先预热时域历史再逐帧回读 PNG。脚本检查输出文件、运行结果和镜头上报的位置及水平视角。相机校验容差为 0.01 厘米和 0.001 度。时域累积会使分段起始帧与整轨中间帧略有不同。
 - 日志保存在 `unreal/Saved/Pearl/`。大型非 Nanite 网格有时触发 VSM 划页队列性能提示。实验以画面为观察对象，包含回读、编码和同步等待，不能从录制耗时推算实时帧率。
+
+## 在同一条轨道检查两版
+
+基线取提交 `284077884180c5d5fb4a2cce7536f3dedc95017e`。请使用两个独立目录，在两边指定同一份 `-Stage`，分开存放生成的 `Content/Generated` 和输出帧。已有第一版资产的副本可以保留纹理和网格，更新源码、配置与着色器后执行 `Build` 和 `Bake -Part Materials`。全新目录仍需完整 `Bake`。同机位对照应使用相同的起止帧和预热时长。
+
+| 核对位置 | 基线与第二版的区别 |
+| --- | --- |
+| `skyline` 第 120 帧 | 第二版把主视图的 `r.ScreenPercentage` 配置从 100 调到 150，调整天光填充与 Lumen 最终聚集质量，保留输出尺寸。比较壳体暗面、草坡和对岸建筑。 |
+| `bay` 第 150 帧 | 镜像相机从 1024×576 调到 1536×864。第二版沿各波向分别过滤小波纹，以微表面模型计算太阳高光，收敛天空中最亮的部分。 |
+| `dusk` 第 135 帧 | 第二版按像素覆盖率处理铝板缝和远处窗口，区分玻璃后的楼层、灯槽及底部洗墙光。天穹下缘和高度雾使用同一组地平线颜色。 |
+
+两版共用场景数据库、HDR 环境文件、太阳方向、机位和轨道时间。采样成本不同。逐帧输出用于看画质，无法据此比较帧率。
+
+## 测量 Windows 玩家包
+
+在上述 `Build`、`Bake` 完成后，退出本工程的预览和采集进程。使用已安装的 Win64 引擎和 PowerShell 7，从仓库根目录运行，给每次测量指定一个新目录。
+
+```powershell
+./unreal/Package.ps1 -Workers 1 -OutputDir ./artifacts/ue-win64-01
+```
+
+[打包脚本](Package.ps1)单独构建 Win64 Shipping，先以无图形模式烹制资源，再将实际可运行的目录压为 ZIP。默认限制一个编译任务，允许调至两个。脚本将两份运行时 JSON 随包放在启动器旁的 `stage/`，模型、纹理和材质已在烹制内容中。如需分发，请另行检查[许可与署名](../docs/credits.md)，本仓库没有附带玩家包。
+
+- `measurement.json` 记录编译、烹制及归档、ZIP 压缩和离屏启动的墙钟耗时。玩家下载样本取 `zipBytes`。解压后目录取 `playerBytes`，不含编辑器、首次运行产生的缓存或另装的系统运行库。
+- 默认在打包目录离屏启动，读取同目录下的文件并导出 `smoke/00150.png`。通过后仍需看图检查内容。加 `-SkipSmoke` 仅测大小，运行状态记为未验证。使用本机已安装的运行库启动，无法验证全新 Windows 环境。
+- 可以用独立的 `-Stage`，请确保两份 JSON 与烘焙时的数据一致。不要把 `Saved`、`Intermediate`、日志或引擎安装目录计入下载量。
+
+二版用 `-SkipSmoke` 后另行验证解压版。在非交互式 Win64 会话中安装 Pillow，从仓库根目录执行下列命令。脚本在新目录里逐文件核对解压结果，运行解压后的程序并检查输出。保留原来的 `archive` 和 `measurement.json`。若没有整段参考帧，可以省略 `--reference`。
+
+```powershell
+python tools/smoke_unreal.py artifacts/ue-win64-01 --out artifacts/ue-proof --reference renders/native
+```

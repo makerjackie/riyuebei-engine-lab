@@ -78,8 +78,8 @@ namespace BayLab
             sunlight.transform.rotation = Orientation(-sunDirection);
             sunlight.shadows = LightShadows.Soft;
             sunlight.shadowStrength = 1;
-            sunlight.shadowBias = .47f;
-            sunlight.shadowNormalBias = .32f;
+            sunlight.shadowBias = .38f;
+            sunlight.shadowNormalBias = .27f;
             sunlight.shadowNearPlane = .22f;
             // Scene radiance is supplied directly to the GGX shader.
             sunlight.color = Color.white;
@@ -136,7 +136,9 @@ namespace BayLab
         {
             const int w = Stage.Width, h = Stage.Height;
             hdr = cache.Target("Linear frame", w * stage.scale, h * stage.scale, 24);
-            reflected = cache.Target("Planar reflection", w, h, 24, RenderTextureFormat.ARGBHalf, true);
+            // More samples along slanted masts and rails, without changing the output camera.
+            int mirrorWidth = stage.scale > 1 ? 1920 : w;
+            reflected = cache.Target("Planar reflection", mirrorWidth, mirrorWidth * 9 / 16, 24, RenderTextureFormat.ARGBHalf, true);
             resolved = cache.Target("sRGB bytes", w, h, 0, RenderTextureFormat.ARGB32);
             bright = cache.Target("Bloom I", w / 2, h / 2);
             medium = cache.Target("Bloom II", w / 4, h / 4);

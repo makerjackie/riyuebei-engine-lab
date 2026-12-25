@@ -39,6 +39,7 @@ if ($Shot -cnotmatch '^[a-z0-9_-]+$' -or $all.Count -ne 1) { throw "Unknown shot
 if ($End -eq -1) { $End = $all[0].frames.Count }
 if ($First -lt 0 -or $End -le $First -or $End -gt $all[0].frames.Count) { throw 'Invalid [first, end) range' }
 $common = @($project, '-NoSplash','-NoSound','-NoScreenMessages','-NoSteam','-NoLiveCoding',
+    '-ini:EditorPerProjectUserSettings:[/Script/ModelContextProtocol.ModelContextProtocolSettings]:bAutoStartServer=False',
     '-NoSourceControl','-NoP4','-NoAnalytics','-NoLoadingScreen','-NoMovie','-nopause',
     '-stdout','-UTF8Output','-FullStdOutLogOutput','-corelimit=6', "-PearlStage=$Stage")
 if ($SharedHost) { $common += '-Multiprocess' }

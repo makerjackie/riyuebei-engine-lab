@@ -23,7 +23,9 @@ void APearlDirector::CreateReflection()
     Image->Filter=TF_Trilinear;
     Image->AddressX=TA_Clamp;
     Image->AddressY=TA_Clamp;
-    Image->InitCustomFormat(1024,576,PF_FloatRGBA,true);
+    // The mirror overscans the main frustum by 19%. Compensate for this
+    // before mip filtering the glancing reflected city and its lights.
+    Image->InitCustomFormat(1536,864,PF_FloatRGBA,true);
     Image->UpdateResourceImmediate(true);
     Basin->TextureTarget=Image;
     Basin->CaptureSource=SCS_SceneColorHDRNoAlpha;

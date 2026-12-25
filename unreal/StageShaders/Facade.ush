@@ -6,7 +6,9 @@ struct PearlFinish
     {
         float footprint=max(fwidth(x),.0001);
         float d=.5-abs(frac(x)-.5);
-        float nearMask=saturate(.5+(r-d)/footprint)*saturate(2.*r/footprint);
+        // Integrate the overlap of a pixel with both edges of the strip.
+        // A one-sided ramp loses much of the seam in the middle distance.
+        float nearMask=saturate(.5+(r-d)/footprint)-saturate(.5-(r+d)/footprint);
         return lerp(nearMask,2.*r,smoothstep(.42,1.15,footprint));
     }
     float cellID(float2 p)
@@ -44,7 +46,8 @@ if(fx==1 || fx==2)
     float2 p=float2(uv.x,abs(uv.y)+.0001);
     float r=length(p);
     float2 q=float2(atan2(p.x,p.y)*43.2,r/1.16);
-    float panel=fn.cellID(floor(q));
+    float detail=1.-smoothstep(.36,1.02,max(fwidth(q.x),fwidth(q.y)));
+    float panel=lerp(.5,fn.cellID(floor(q)),detail);
     float group=fn.cellID(floor(q*float2(.33,.125)));
     float join=max(fn.seamCoverage(q.x,.022),fn.seamCoverage(q.y,.018));
     float spoke=fn.seamCoverage(q.x*.5,.013);
@@ -59,19 +62,22 @@ if(fx==1 || fx==2)
     float brace=max(fn.seamCoverage(.47*steel.x+.342*steel.y,.04),fn.seamCoverage(.47*steel.x-.342*steel.y,.04));
     float ring=max(fn.seamCoverage(steel.y*.237,.028),fn.seamCoverage(steel.x*.5,.022));
     float ribs=max(.74*brace,.67*ring);
-    float sheen=.96+.044*cos(3.141593*q.x)*(.80+.20*rim)+.068*(panel-.5)+.035*(group-.5);
-    float relief=1.-.58*join-.15*spoke;
-    float skin=lerp(sheen*relief*(1.-hole*.91)*(1.-ribs*.29),.78,step(uv.y,0.));
-    albedo=lerp(float3(.709,.778,.83),float3(.885,.854,.804),saturate(h*.8+.25*panel))*skin;
-    metal=.14;
-    rough=.39+.075*panel+.041*spoke;
+    float sheen=.94+.034*cos(3.141593*q.x)*detail+.105*(panel-.5)+.056*(group-.5);
+    float relief=1.-.69*join-.19*spoke;
+    float raised=step(uv.y,0.);
+    float skin=lerp(sheen*relief*(1.-hole*.91)*(1.-ribs*.23),.72,raised);
+    // The lower return is shaded by the ring and metal flashing.
+    skin*=.77+.23*smoothstep(8.32,22.,pos.y);
+    albedo=lerp(float3(.68,.721,.746),float3(.85,.84,.80),saturate(h*.8+.25*panel))*skin;
+    metal=.166+.14*raised;
+    rough=.365+.102*panel+.045*spoke-.065*raised;
     float lobe=pow(saturate(.5+.5*cos(q.x*.54+.2)),3.)*pow(1.-h,3.5);
-    float through=(1.-ribs*.69)*(1.-join*.48)*(1.-spoke*.3);
-    float wash=.061+.34*pow(1.-h,1.53)+.97*pow(1.-h,5.1)+.26*lobe+.65*pow(1.-h,15.);
-    float3 phosphor=lerp(float3(1.,.713,.48),float3(.60,.742,1.),smoothstep(0.,.58,h));
-    light+=night*phosphor*wash*through*(1.-.22*smoothstep(.58,1.,rim))*(.918+.118*panel);
-    light+=night*float3(.031,.044,.073)*(1.-.64*join);
-    light+=albedo*penumbra*1.65;
+    float through=(1.-ribs*.61)*(1.-join*.69)*(1.-spoke*.36)*(1.-raised*.33);
+    float wash=.032+.31*pow(1.-h,1.74)+1.16*pow(1.-h,5.1)+.36*lobe+.54*pow(1.-h,15.);
+    float3 phosphor=lerp(float3(1.,.786,.625),float3(.55,.704,1.),smoothstep(.04,.62,h));
+    light+=night*phosphor*wash*through*(1.-.18*smoothstep(.58,1.,rim))*(.904+.16*panel);
+    light+=night*float3(.013,.019,.034)*(1.-.7*join);
+    light+=albedo*penumbra*.91;
 }
 else if(fx==3 || fx==4 || fx==22)
 {
@@ -81,8 +87,36 @@ else if(fx==3 || fx==4 || fx==22)
     float pane=fn.cellID(floor(uv));
     albedo*=1.-.31*mullion;
     light*=lerp(.74,1.19,pane)*(1.-.73*mullion);
-    if(fx==4) light+=night*warm*.40*(1.-mullion);
-    if(fx==22) rough=max(.13,rough-.065);
+    if(fx==4)
+    {
+        // Recessed auditorium floors and downlights behind the curtain wall.
+        float storey=(pos.y-8.32)/5.38;
+        float floorBand=fn.seamCoverage(storey,.078);
+        float soffit=fn.seamCoverage(storey-.14,.041);
+        float bay=fn.cellID(floor(float2(uv.x*.38,storey)));
+        float truss=max(floorBand,.73*mullion);
+        light*=1.-.7*truss;
+        light+=night*lerp(warm,float3(1.,.87,.69),pane)
+             *((.19+.46*bay)*(1.-.89*truss)+.29*soffit);
+        albedo*=.69-.38*truss;
+        rough=.21+.18*truss;
+    }
+    if(fx==22)
+    {
+        rough=max(.13,rough-.065);
+        light+=night*warm*(.023+.117*pane)*(1.-.79*mullion);
+    }
+}
+else if(fx==15)
+{
+    // Gallery roof: low-iron coated glass and real edge lights in the stage.
+    float2 glassUV=uv/float2(1.3125,2.3);
+    float bar=max(fn.seamCoverage(glassUV.x,.016),fn.seamCoverage(glassUV.y,.019));
+    float pane=fn.cellID(floor(glassUV));
+    albedo*=float3(.32,.44,.52)*(.87+.25*pane-.42*bar);
+    metal=.24;
+    rough=.26+.08*pane+.16*bar;
+    light*=.85+.2*pane-.54*bar;
 }
 else if(fx==6 || fx==7 || fx==9 || fx==10 || fx==16 || fx==5)
 {
@@ -93,10 +127,20 @@ else if(fx==6 || fx==7 || fx==9 || fx==10 || fx==16 || fx==5)
     if(fx==16||fx==5)
     {
         rough=.87;
-        albedo*=float3(.68,.92,.72);
+        float tuft=fn.grain(pos.xz*.51)*.42+fn.grain(pos.xz*.083)*.58;
+        albedo*=float3(.71,.85,.71)*(.68+.62*tuft);
         float pool=exp(-.027*abs(pos.x-16.)-.024*abs(pos.z+54.));
         pool+=exp(-.038*abs(pos.x+62.)-.027*abs(pos.z-6.));
-        light+=night*float3(.011,.018,.023)*(.38+.92*pool);
+        light+=night*float3(.016,.024,.023)*(.47+1.74*pool);
+    }
+    if(fx==6)
+    {
+        float2 tile=pos.xz/float2(1.44,.82);
+        float mortar=max(fn.seamCoverage(tile.x,.005),fn.seamCoverage(tile.y,.007));
+        float block=fn.cellID(floor(tile))-.5;
+        float resolved=1.-smoothstep(.4,1.15,max(fwidth(tile.x),fwidth(tile.y)));
+        albedo*=1.-.62*mortar+.14*block*resolved+.105*(variation-.55);
+        rough+=.09*block*resolved;
     }
     if(fx==6 || fx==7 || fx==10)
     {
@@ -110,21 +154,33 @@ else if(fx==18)
     float2 pixel=max(fwidth(q),.006);
     float2 cell=floor(q);
     float seed=fn.cellID(cell+float2(item,41.));
-    float room=fn.cellID(floor(cell*float2(.33,.5))+item);
-    float on=smoothstep(.71,.86,seed*.69+room*.31);
+    // Adjacent bays share an office. Vary its occupants separately from
+    // its lamp colour so bright rooms aren't systematically blue-white.
+    float room=fn.cellID(floor(cell*float2(.25,.5))+item);
+    float on=smoothstep(.54,.75,seed*.34+room*.66);
     float2 edge=saturate(.5+(float2(.316,.245)-abs(frac(q)-.5))/pixel);
     float nearWindow=edge.x*edge.y*on;
-    float overlap=saturate((max(pixel.x,pixel.y)-.34)*.57);
-    float tint=fn.cellID(floor(pos.xz/32.)+item);
-    float power=lerp(nearWindow,.034*(.32+tint),overlap);
-    light+=lerp(float3(1.,.599,.318),float3(.522,.78,1.),room)*power*night*.71;
+    float span=max(pixel.x,pixel.y);
+    float overlap=smoothstep(.115,.57,span);
+    // Blend to illuminated suites first, then to whole buildings. Retain
+    // bands across each floor longer than individual high-contrast dots.
+    float town=fn.grain(pos.xz*.042+float2(item,0.));
+    float suite=lerp(.22+1.28*room,1.,smoothstep(.36,1.23,span));
+    float floors=lerp(.61+.77*edge.y,1.,smoothstep(.28,.85,pixel.y));
+    float power=lerp(nearWindow*.39,.042*(.44+1.14*town)*suite*floors,overlap);
+    float3 normal=cross(ddx(pos),ddy(pos));
+    float wall=1.-smoothstep(.12,.69,abs(normal.y)/max(.00001,length(normal)));
+    float zone=fn.grain(pos.xz*.018+float2(21.,item));
+    float3 lamp=lerp(float3(1.,.546,.253),float3(.65,.81,1.),smoothstep(.53,.86,zone));
+    light+=wall*night*(lamp*power+float3(.004,.006,.011));
+    rough-=.125*wall*lerp(edge.x*edge.y,.31,overlap);
 }
 else if(fx==33)
 {
     rough=max(.087,rough);
     float spandrel=fn.seamCoverage(uv.x*.25,.018);
     float vitrine=fn.cellID(floor(float2(uv.x*.12,0)));
-    light*=lerp(.64,1.24,vitrine)*(1.-.87*spandrel);
+    light*=lerp(.73,1.57,vitrine)*(1.-.87*spandrel);
     Coverage=clamp(Coverage+.09,.15,.77);
 }
 else if(fx==12 || fx==24)
@@ -135,8 +191,11 @@ else if(fx==12 || fx==24)
 }
 else if(fx==20)
 {
-    albedo*=.66+.21*fn.grain(pos.xz*.027)+.15*fn.grain(pos.xz*.112);
-    albedo=lerp(albedo,min(albedo,float3(.083,.114,.098)),smoothstep(6.,32.,pos.y));
+    float upland=smoothstep(5.,32.,pos.y);
+    float woodland=.39*fn.grain(pos.xz*.027)+.22*fn.grain(pos.xz*.112);
+    float3 ground=min(albedo,float3(.094,.133,.109));
+    albedo=lerp(albedo*float3(.72,.76,.71),ground,upland)*(.62+woodland);
+    light+=night*float3(.004,.007,.014)*(.65+woodland+.38*upland);
 }
 if(item==21 || item==22 || item==26 || item==29)
 {
@@ -149,7 +208,7 @@ if(item==25 || item==27 || item==19)
 if(fx==14) light*=max(img.a,.08);
 if(fx!=11 && fx!=1 && fx!=2)
 {
-    light+=penumbra*albedo*lerp(1.08,.46,smoothstep(14.,120.,pos.y));
+    light+=penumbra*albedo*lerp(.78+.3*night,.34+.12*night,smoothstep(14.,120.,pos.y));
     if (max(abs(pos.x),abs(pos.z))<225. && pos.y<10. && fx!=20)
     {
         float lowSide=1.-smoothstep(0.,32.,abs(pos.y-7.));

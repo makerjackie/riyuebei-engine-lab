@@ -63,7 +63,7 @@ void Aluminium(inout Finish f, float3 p, float2 sheet, bool sun)
     float edge = smoothstep(.89, 1.015, r / radius);
     float facing = saturate(1.0 - rail * .617 - seam * .213);
     // Ceramic powder coat, dark perforations and folded edge strips.
-    f.albedo *= (.963 + variation * .113) * facing * (1 - .958 * recess);
+    f.albedo *= (.963 + variation * .144) * facing * (1 - .958 * recess);
     f.albedo *= 1 - .255 * truss;
     f.rough = clamp(f.rough + variation * .138 + rail * .12 - seam * .13, .18, .57);
     f.metal = saturate(f.metal + .26 * seam + edge * .07);
@@ -79,8 +79,8 @@ void Aluminium(inout Finish f, float3 p, float2 sheet, bool sun)
     float banks = .5 + .5 * cos(.871 * local.x + .0014 * local.y * local.y);
     float curtain = .892 + .108 * smoothstep(.02, .92, banks);
     float3 cool = float3(.032, .054, .103);
-    float3 warm = lerp(float3(1.0, .752, .612), float3(.904, .901, .985), _Evening);
-    float3 radiance = cool + warm * (1.50 * pool + .103 * (1 - height));
+    float3 warm = lerp(float3(1.0, .752, .612), float3(.976, .89, .784), _Evening);
+    float3 radiance = cool + warm * (1.32 * pool + .132 * (1 - height));
     float braces = 1 - (.631 + .211 * height) * truss;
     float holes = .797 + .865 * recess;
     float glow = braces * holes * (.407 + .593 * facing) * (.985 + variation * .151);
@@ -96,16 +96,17 @@ float3 OfficeWindows(float3 p, float3 n, float2 uv)
     float2 edge = saturate((float2(.343, .327) - distanceToEdge) / footprint + .5);
     float seed = floor(dot(n.xz, p.xz) * .17 + .13);
     float2 id = floor(tiles) + float2(seed, seed * .719);
-    float window = step(.73, Hash21(id));
+    float2 adjacent = floor(tiles / float2(2,1)) + float2(seed, seed * .719);
+    float window = step(.73, Hash21(adjacent));
     float temperature = Hash21(id + 141.26);
     float3 light = lerp(float3(1, .683, .327), float3(.659, .817, 1), step(.593, temperature));
     // Neighbouring offices on a floor share a lighting circuit. Leave
     // the 27 percent occupancy intact, but only a few desks burn brightly.
     float power = Hash21(id - 17.42);
     float circuit = .31 + .93 * Hash21(float2(seed, floor(tiles.y)));
-    float brightness = (.018 + .192 * pow(power, 3.1) + .236 * pow(power, 8)) * circuit;
+    float brightness = (.035 + .297 * pow(power, 3.1) + .165 * pow(power, 8)) * circuit;
     float3 grid = light * brightness * edge.x * edge.y * window;
-    float3 distant = float3(.86, .736, .599) * (.071 * .27 * .686 * .654);
+    float3 distant = float3(.86, .736, .599) * (.117 * .27 * .686 * .654);
     float spread = max(footprint.x, footprint.y);
     return _Evening * lerp(grid, distant, smoothstep(.235, 1.05, spread)) * saturate(1.0 - abs(n.y));
 }
@@ -189,6 +190,16 @@ void Detail(inout Finish f, float3 p, float2 uv, int fx, bool painted)
     {
         f.albedo *= 1 - .12 * Joint((p.x - p.z) / .57, .021);
     }
+    else if (fx == 20)
+    {
+        // Rounded, wooded folds on the actual terrain. Screen-space noise
+        // would move against the ridge during the orbit.
+        float2 slope = p.xz * .013 + p.y * float2(.009, -.003);
+        float grove = ValueNoise(slope) + .52 * ValueNoise(slope * 3.17);
+        float relief = smoothstep(5, 105, p.y) * (grove - .76);
+        f.albedo *= 1 + .29 * relief;
+        f.rough = max(.83, f.rough);
+    }
     else if (fx == 18)
     {
         f.light += OfficeWindows(p, f.normal, uv);
@@ -216,7 +227,5 @@ void Detail(inout Finish f, float3 p, float2 uv, int fx, bool painted)
             f.light *= (.76 + .81 * group + .55 * ledge);
         }
     }
-    // The mountain textures and all unrecognised surfaces retain their
-    // original albedo. Atmospheric depth comes from the shared extinction.
 }
 #endif

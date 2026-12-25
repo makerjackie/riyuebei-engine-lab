@@ -1,5 +1,9 @@
 float3 d=normalize(float3(-EyeRay.y,-EyeRay.z,EyeRay.x));
 float2 uv=float2(.5+atan2(d.z,d.x)*.159154943,.5-asin(clamp(d.y,-1.,1.))*.318309886);
 float3 sky=Texture2DSampleLevel(SkyPlate,SkyPlateSampler,uv,0.).rgb*Climate.z;
+// Preserve chromaticity around the existing sun. A linear shoulder above
+// diffuse white avoids turning the HDR's amber cloud edge into a yellow bar.
+float highlight=max(dot(sky,float3(.213,.715,.072))-1.04,0.);
+sky/=1.+.17*highlight;
 float3 low=lerp(Skyline.rgb*.18,Skyline.rgb,smoothstep(-.33,.02,d.y));
-return lerp(low,sky,smoothstep(-.033,.027,d.y));
+return lerp(low,sky,smoothstep(-.022,.022,d.y));

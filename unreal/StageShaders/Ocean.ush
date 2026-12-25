@@ -9,7 +9,10 @@ g+=k2*.017*cos(dot(p,k2)-3.12*t+.76)-k3*.010*sin(dot(p,k3)-3.86*t);
 float2 j=p+1.47*sin(p.yx*float2(.171,.094)+.21*t)+.31*sin(p.xy*.693-t*.27);
 j+=.96*cos(.278*p.yx+.154*p.xy+.32*t)+.124*sin(1.27*p.xy-.57*t);
 float2 axis=float2(-.82,.57);
-float footprint=max(length(ddx(j)),length(ddy(j)));
+// At grazing angles the footprint is long and narrow. Filter the slope
+// of each wave along its own direction rather than erasing all ripples.
+float2 dx=ddx(j),dy=ddy(j);
+float footprint=max(length(dx),length(dy));
 float roughBand=saturate(.54+.24*cos(p.x*.039+p.y*.12-t*.36)+.22*sin(p.x*.82-p.y*.22));
 float blur=0.;
 float2 band=float2(.162,.74);
@@ -19,10 +22,11 @@ float rate=.507;
     float f=float(i);
     float phase=dot(axis,j)*rate-t*sqrt(rate*9.80665)+f*13.63;
     float variation=dot(band,j)*rate*.25+t*.36;
-    float visible=1.-smoothstep(.37,2.35,footprint*rate);
+    float span=length(float2(dot(dx,axis),dot(dy,axis)))+.13*footprint;
+    float visible=1.-smoothstep(.53,2.69,span*rate);
     blur+=1.-visible;
     float c=cos(phase+1.32*sin(variation+.27*phase));
-    g+=visible*axis*(.012+.006*sin(f*1.454)+.008*roughBand)*c;
+    g+=visible*axis*(.014+.005*sin(f*1.454)+.011*roughBand)*c;
     j+=.089*axis*c/max(1.,rate);
     rate*=1.298;
     band=axis;
@@ -39,22 +43,40 @@ float facing=saturate(dot(N,V));
 float fres=.023+.977*pow(1.-facing,5.);
 float2 polar=float2(.5+atan2(d.z,d.x)*.159154943,.5-asin(saturate(d.y))*.318309886);
 float3 air=Texture2DSampleLevel(SkyPlate,SkyPlateSampler,polar,1.52+blur*.145).rgb*Climate.z;
-float3 wet=lerp(float3(.014,.088,.101),float3(.006,.022,.041),Climate.x);
-float3 virtualRay=lerp(-V,R*float3(1.,1.,-1.),.32+.32*facing);
+float3 wet=lerp(float3(.021,.101,.112),float3(.008,.025,.039),Climate.x);
+float3 virtualRay=lerp(-V,R*float3(1.,1.,-1.),.39+.24*facing);
 float along=dot(virtualRay,PortAxis);
 float2 st=.5+float2(dot(virtualRay,PortSide),dot(virtualRay,PortUp))/max(.035,along);
 float2 mask=smoothstep(0.,.082,min(st,1.-st));
-float3 bay=Texture2DSampleLevel(Harbour,HarbourSampler,saturate(st),.39+blur*.066+roughBand*.47).rgb;
+float3 bay=Texture2DSampleLevel(Harbour,HarbourSampler,saturate(st),.32+blur*.047+roughBand*.33).rgb;
 float seen=saturate(mask.x*mask.y*step(.047,along));
 float3 incident=lerp(air,bay,seen);
-float3 sunTint=KeyRGB*lerp(float3(1.,.91,.81),float3(1.,.7,.46),Climate.x);
-float NdotL=saturate(dot(d,KeyDir));
-float disk=pow(NdotL,lerp(3600.,490.,blur/18.))*2.95+pow(NdotL,198.)*.41;
-float3 flash=disk*sunTint*(.43+.65*roughBand);
+// Preserve the reflected cloud light but let a single finite, filtered
+// microfacet lobe carry the glints. Use world axes for all dot products.
+float3 L=float3(-KeyDir.z,KeyDir.x,KeyDir.y);
+float3 H=(L+V)*rsqrt(max(.000001,dot(L+V,L+V)));
+float nl=saturate(dot(N,L));
+float nh=saturate(dot(N,H));
+float vh=saturate(dot(V,H));
+float alpha=.034+.032*blur/18.+.012*roughBand;
+float a2=alpha*alpha;
+float den=1.+(a2-1.)*nh*nh;
+float masking=nl*sqrt(a2+(1.-a2)*facing*facing)+facing*sqrt(a2+(1.-a2)*nl*nl);
+float sunF=.022+.978*pow(1.-vh,5.);
+float lobe=nl*a2*sunF/max(.000001,2.*masking*den*den);
+// A hard lobe cap turns low-angle sunlight into a solid white stripe.
+// Roll off the peak smoothly and retain the shadow of dark reflected
+// buildings. Mirrored luminance approximates shelter, not a shadow map.
+float3 luminance=float3(.213,.715,.072);
+float shelter=lerp(1.,.23+.77*smoothstep(.019,.53,dot(incident,luminance)),seen);
+float peak=3.65/(1.+1.78*max(KeyRGB.r,max(KeyRGB.g,KeyRGB.b)));
+float3 flash=KeyRGB*(peak*lobe/(peak+lobe))*shelter*smoothstep(-.012,.055,L.z)*smoothstep(.0,.035,facing);
+float core=smoothstep(.985,.9993,dot(R,L));
+incident/=1.+(.085+.29*core)*dot(incident,luminance);
 float3 scatter=wet*(.81+.17*cos(.038*p.x-.091*p.y)+.03*sin(g.x*35.));
 Slope=N;
 SmoothSea=.73;
-Shimmer=(min(incident,3.45)*(.825-.055*roughBand)+flash)*fres
-        +scatter*(.125+.27*Climate.x)*(1.-fres);
+Shimmer=incident*(.87-.045*roughBand)*fres+flash
+        +scatter*(.137+.27*Climate.x)*(1.-fres);
 Conductor=.001;
 return scatter*((1.-fres)*.65);

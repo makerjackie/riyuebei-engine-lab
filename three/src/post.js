@@ -146,15 +146,20 @@ const grade = /* glsl */ `
   }
   void main() {
     vec3 base = max(texture2D(uFilm,vUv).rgb,vec3(0.));
+    // A bounded local residual after subpixel integration keeps lit
+    // seams legible without spreading highlights into neighbouring panels.
+    vec3 residual = .15*(base-soft(uFilm,1.12));
+    vec3 limit = min(.076*base,vec3(.043));
+    base += clamp(residual,-limit,limit);
     vec3 light = .47*soft(uTight,1.1) + .34*soft(uMedium,4.4) + .19*soft(uWide,14.5);
     // Gently open the toe at twilight. Exact black remains black. Bright
     // architectural lamps keep their colour and still roll into ACES.
     float blueHour = smoothstep(.785,1.,uNight);
     float y = dot(base,vec3(.213,.715,.072));
     float toe = 1./(1.+34.*y);
-    vec3 balance = mix(vec3(.217,.671,1.736),vec3(1.39,1.774,2.405),blueHour);
+    vec3 balance = mix(vec3(.217,.671,1.736),vec3(1.64,1.896,2.39),blueHour);
     base *= 1.+uNight*toe*toe*balance;
-    base *= mix(vec3(1.),vec3(.978,1.,1.074),blueHour);
+    base *= mix(vec3(1.),vec3(.991,1.,1.04),blueHour);
     gl_FragColor = vec4(base + uGlow*light, 1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -180,7 +185,7 @@ export function filmChain(renderer, scene, night, useAO) {
     uImage: frame.texture, uPixel: new THREE.Vector2(), uThreshold: 1,
   });
   const finish = screenPass(renderer, 'Print', grade, {
-    uFilm: frame.texture, uPixel: texel, uNight: night, uGlow: .042 + .097*night,
+    uFilm: frame.texture, uPixel: texel, uNight: night, uGlow: .036 + .081*night,
     uTight: pyramid[0].texture, uMedium: pyramid[2].texture, uWide: pyramid[4].texture,
   }, true);
   let result;

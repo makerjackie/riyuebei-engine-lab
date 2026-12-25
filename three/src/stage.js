@@ -113,7 +113,7 @@ function addSun(world, shot, size) {
   shadow.camera.updateProjectionMatrix();
   shadow.normalBias = size > 2048 ? 0.046 : 0.078;
   shadow.bias = -0.000018;
-  shadow.radius = size > 2048 ? 1.55 : 1.1;
+  shadow.radius = size > 2048 ? 1.31 : 1.1;
   shadow.autoUpdate = false;
   shadow.needsUpdate = true;
   return light;

@@ -88,7 +88,12 @@ Shader "BayLab/Finish"
             float3 bloom = tex2Dlod(_Bright, float4(uv, 0, 0)).rgb * .016
                          + tex2Dlod(_Medium, float4(uv, 0, 0)).rgb * .023
                          + tex2Dlod(_Broad, float4(uv, 0, 0)).rgb * .034;
-            float3 result = Encode(Film(linearRGB * _Gain + bloom));
+            // Edge-aware reconstruction before the shoulder. Limit detail
+            // gain to avoid halos across the waterline and the sun.
+            float3 neighbourhood = Neighbours(uv, stepUV * (1.12 * _Scale));
+            float3 limit = min(.055, .088 * linearRGB);
+            float3 edge = clamp(.22 * (linearRGB - neighbourhood), -limit, limit);
+            float3 result = Encode(Film((linearRGB + edge) * _Gain + bloom * .85));
             // Only the quantization step receives a fixed, sub-code dither.
             float grain = frac(52.982 * frac(dot(i.pos.xy, float2(.06711056, .00583715))));
             return float4(saturate(result + (grain - .5) * (.8 / 255.0)), 1);

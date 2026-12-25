@@ -90,7 +90,7 @@ vec2 chop(vec2 point, float step_m) {
 }
 
 vec3 reflected_scene(vec3 ray, vec3 still_ray, float lod) {
-    vec3 d = normalize(mix(still_ray, ray, 0.37));
+    vec3 d = normalize(mix(still_ray, ray, 0.31));
     d.y = max(d.y, 0.0006);
     d = normalize(d);
     vec2 coord = vec2(dot(mirror_right, d), -dot(mirror_up, d));
@@ -116,7 +116,12 @@ void fragment() {
     float range_m = length(CAMERA_POSITION_WORLD - location_m);
     vec2 plan = location_m.xz;
     vec2 footprint = fwidth(plan);
-    float mpp = max(0.0008, 0.35 * length(footprint));
+    // Match the filter to the projected area of a water pixel. Only
+    // using the long axis erased the ripples at grazing incidence.
+    vec2 dx = dFdx(plan);
+    vec2 dy = dFdy(plan);
+    float area = sqrt(abs(dx.x * dy.y - dx.y * dy.x));
+    float mpp = max(0.0008, min(0.35 * length(footprint), 0.75 * area));
     vec3 swell_sample = swell(plan);
     vec2 low = swell_sample.yz * (1.0 - smoothstep(0.71, 4.1, mpp));
     vec2 slope = low + chop(plan, mpp);
@@ -127,10 +132,10 @@ void fragment() {
     float resolved = 1.0 - smoothstep(0.055, 0.72, mpp);
     float transmission = exp(-range_m * extinction);
     float f = 0.021 + 0.979 * pow(1.0 - facing, 5.0);
-    vec3 light = reflected_scene(reflected, still_ray, 1.1 + 1.6 * (1.0 - resolved));
+    vec3 light = reflected_scene(reflected, still_ray, 0.9 + 1.36 * (1.0 - resolved));
     // Sub-pixel ripples disperse the image of the solar disc. Direct glints
     // below restore its narrow specular path rather than counting it twice.
-    light /= 1.0 + 0.317 * dot(light, vec3(0.213, 0.715, 0.072));
+    light /= 1.0 + 0.237 * dot(light, vec3(0.213, 0.715, 0.072));
 
     // The raw depth contains only opaque geometry at this stage. Forward+
     // uses reversed Vulkan depth (zero is far), and the surface and object
@@ -140,9 +145,12 @@ void fragment() {
     float thickness = max(0.0, length(hit.xyz) / max(0.000001, hit.w) - range_m);
     float shallow = exp(-thickness * 0.53);
     float sun_up = max(0.0, dot(n, sun_direction));
-    vec3 bed = mix(vec3(0.008, 0.049, 0.067), vec3(0.049, 0.153, 0.160), shallow);
-    bed *= (1.0 - 0.858 * night) * (0.716 + 0.33 * sun_up + 0.53 * swell_sample.x);
+    vec3 bed = mix(vec3(0.009, 0.042, 0.058), vec3(0.049, 0.153, 0.160), shallow);
+    bed *= (1.0 - 0.858 * night) * (0.743 + 0.33 * sun_up + 0.91 * swell_sample.x);
     bed *= 0.8 + 0.22 * min(sky_gain, 1.0);
+    // Variation over the broad face of the bay, tied to surface position.
+    float flow = sin(dot(plan, vec2(0.053, 0.021)) + cos(plan.y * 0.047));
+    bed *= vec3(1.0) + vec3(0.13, 0.075, -0.023) * flow;
     vec3 body = mix(bed, light, f);
     // Direct irradiance is specified as linear Lambert reflectance on white.
     // This GGX highlight is in addition to broad, blurred sky reflections.
@@ -154,7 +162,7 @@ void fragment() {
     float fresnel = 0.021 + 0.979 * pow(1.0 - vh, 5.0);
     float glint = a2 * fresnel / (den * den * 4.0 * max(facing, 0.14));
     glint *= smoothstep(0.0, 0.064, sun_up) * smoothstep(-0.012, 0.026, sun_direction.y);
-    body += sun_lambert * (glint / (1.0 + 0.123 * glint)) * 0.413;
+    body += sun_lambert * (glint / (1.0 + 0.175 * glint)) * 0.413;
 
     // A narrow tide boundary at real intersections, never whitecaps in open water.
     float broken = smoothstep(-0.041, 0.083, slope.x + swell_sample.x + slope.y);

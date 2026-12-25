@@ -42,7 +42,7 @@ float Visibility(float3 position, float3 normal)
             hidden += w * .25 * block;
         }
     }
-    return saturate(1.0 - bounds * .77 * hidden / total);
+    return saturate(1.0 - bounds * .86 * hidden / total);
 }
 
 float3 LampBounce(float3 position, float3 normal)
@@ -52,7 +52,7 @@ float3 LampBounce(float3 position, float3 normal)
     float4 cell = SAMPLE_TEXTURE2D_LOD(_FixtureSpill, sampler_FixtureSpill, uv, .6);
     float dz = cell.a - position.y;
     float vertical = exp(-max(abs(dz - 1.65) - 1.6, 0.0) * .41);
-    return cell.rgb * (_Evening * vertical * (.62 + .38 * saturate(normal.y)));
+    return cell.rgb * (_Evening * vertical * (.75 + .45 * saturate(normal.y)));
 }
 
 // Smith-correlated visibility and GGX. The stage's sun energy already

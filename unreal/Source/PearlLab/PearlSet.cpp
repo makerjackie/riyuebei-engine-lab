@@ -34,6 +34,15 @@ FLinearColor Triplet(const Pearl::FRow& Row,const TCHAR* Key)
     return FLinearColor(V.X,V.Y,V.Z);
 }
 
+// Match the sky dome's lower edge and the fog instead of setting two
+// unrelated colours. Above the horizon keep the supplied HDR radiance.
+FLinearColor Horizon(const Pearl::FRow& Row)
+{
+    const float Night=Row->GetNumberField(TEXT("night"));
+    const float Gain=.58f-.22f*Night+.39f*FMath::SmoothStep(.78f,1.f,Night);
+    return Triplet(Row,TEXT("haze"))*Gain;
+}
+
 AStaticMeshActor* CreateShell(UWorld* World,UStaticMesh* Mesh,bool Shadows,bool Dynamic=false)
 {
     AStaticMeshActor* Actor=World->SpawnActor<AStaticMeshActor>();
@@ -108,7 +117,7 @@ bool APearlDirector::PlaceSeaAndSky()
     Dome->SetActorLocation(Eye->GetActorLocation());
     Dome->SetActorScale3D(FVector(43400.));
     auto* Cloud=UMaterialInstanceDynamic::Create(SkyMat,Dome);
-    Cloud->SetVectorParameterValue(TEXT("Skyline"),Triplet(Shot,TEXT("haze")));
+    Cloud->SetVectorParameterValue(TEXT("Skyline"),Horizon(Shot));
     Cloud->SetVectorParameterValue(TEXT("Climate"),Climate());
     Cloud->SetTextureParameterValue(TEXT("SkyPlate"),Sky);
     SphereActor->GetStaticMeshComponent()->SetMaterial(0,Cloud);
@@ -166,40 +175,38 @@ void APearlDirector::Light()
 {
     const auto Toward=Pearl::World(Pearl::Vec(Shot,TEXT("sun"))).GetSafeNormal();
     const auto RGB=Triplet(Shot,TEXT("sunColor"));
-    const float Gain=FMath::Max(.0001f,RGB.GetMax());
+    // Keep alpha out of peak irradiance. The light property stores its
+    // colour in sRGB, whereas the rail supplies linear RGB.
+    const float Gain=FMath::Max(.0001f,FMath::Max3(RGB.R,RGB.G,RGB.B));
+    const float Level=Climate().R;
     auto* Key=GetWorld()->SpawnActor<ADirectionalLight>();
     Key->GetRootComponent()->SetMobility(EComponentMobility::Movable);
     Key->SetActorRotation((-Toward).Rotation());
     auto* Light=CastChecked<UDirectionalLightComponent>(Key->GetLightComponent());
     Light->SetAtmosphereSunLight(false);
-    Light->SetLightColor(RGB/Gain,false);
-    Light->SetIntensity(Gain*UE_PI*.95);
+    Light->SetLightColor(FLinearColor(RGB.R/Gain,RGB.G/Gain,RGB.B/Gain),true);
+    Light->SetIntensity(Gain*UE_PI);
     Light->SetDynamicShadowDistanceMovableLight(82000.f);
     Light->SetDynamicShadowCascades(4);
     Light->SetLightSourceAngle(.545f);
     auto* Surround=GetWorld()->SpawnActor<ASkyLight>();
     auto* Capture=Surround->GetLightComponent();
     Capture->SetMobility(EComponentMobility::Movable);
-    Capture->SetIntensity(1.32f);
+    const float HighSun=FMath::SmoothStep(.12f,.74f,float(Toward.Z));
+    Capture->SetIntensity(1.22f-.33f*HighSun+.14f*Level);
     Capture->SkyDistanceThreshold=1600000.f;
-    Capture->SetLowerHemisphereColor(Triplet(Shot,TEXT("haze"))*.114f);
+    Capture->SetLowerHemisphereColor(Triplet(Shot,TEXT("haze"))*(.076f+.104f*Level));
     Capture->RecaptureSky();
 
     auto* Fog=GetWorld()->SpawnActor<AExponentialHeightFog>()->GetComponent();
     Fog->SetMobility(EComponentMobility::Movable);
-    // Match extinction to the lower part of the HDR, especially near the
-    // late-afternoon horizon. The source horizon values describe open sky.
-    const auto BaseHaze=Triplet(Shot,TEXT("haze"));
-    const float Elevation=Toward.Z;
-    const float HazeStrength=FMath::Lerp(.29f,.68f,FMath::SmoothStep(.07f,.73f,Elevation));
-    Fog->SetFogInscatteringColor(BaseHaze*HazeStrength);
-    Fog->SetStartDistance(3200);
+    Fog->SetFogInscatteringColor(Horizon(Shot));
+    Fog->SetStartDistance(5000.f);
     Fog->SetFogDensity(Shot->GetNumberField(TEXT("fog"))*12.98f);
     Fog->SetFogHeightFalloff(.024f);
     Fog->SetFogMaxOpacity(.88f);
     Fog->SetFogCutoffDistance(1700000.f);
 
-    const float Level=Climate().R;
     if (Level<=.001f) return;
     auto Spot=[this,Level](FVector At,FVector Focus,float Cd, float Reach, float Angle, FLinearColor Colour)
     {

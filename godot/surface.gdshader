@@ -157,10 +157,10 @@ void fragment() {
         float halo = trellis(braces, 0.115, footprint);
         float lattice = 0.67 * tubes + 0.16 * halo + 0.17 * struts;
         float veil = 1.0 - openings * 0.956;
-        float shell = (0.96 + 0.081 * panel + 0.044 * streak) * cover;
+        float shell = (0.943 + 0.112 * panel + 0.044 * streak) * cover;
         paint *= shell * veil * (1.0 - 0.49 * groove + 0.059 * hem - 0.228 * tie);
         paint *= mix(vec3(0.988, 0.997, 1.019), vec3(0.662, 0.667, 0.813), warmth * level);
-        paint *= 1.0 - (0.165 + 0.265 * warmth) * lattice;
+        paint *= 1.0 - (0.212 + 0.27 * warmth) * lattice;
         matte = clamp(rough + 0.089 * (sheen - 0.5) + 0.074 * openings, 0.31, 0.63);
         occlusion = 1.0 - 0.19 * groove - 0.23 * lattice;
 
@@ -168,9 +168,9 @@ void fragment() {
         // the lantern; the more opaque low panels carry the amber uplight.
         float strut = cos(fan.x * 2.15 + 0.46 * sin(fan.y * 0.47));
         float base_light = exp(-4.76 * level) / (1.0 + 0.31 * exp(-9.0 * level));
-        float wash = 0.012 + 3.91 * base_light * (0.928 + 0.072 * strut);
-        float evening = (1.0 - 0.452 * lattice) * (1.0 - 0.505 * groove - 0.265 * tie);
-        vec3 light_hue = mix(vec3(1.0, 0.847, 0.803), vec3(0.467, 0.626, 1.0), level);
+        float wash = 0.026 + 3.10 * base_light * (0.928 + 0.072 * strut);
+        float evening = (1.0 - 0.535 * lattice) * (1.0 - 0.505 * groove - 0.265 * tie);
+        vec3 light_hue = mix(vec3(1.0, 0.812, 0.721), vec3(0.467, 0.626, 1.0), level);
         float room = openings * (0.061 + 0.083 * level + 0.049 * sheen);
         radiance += warmth * light_hue * evening * (wash + room) * shell;
     } else if (effect == 3) {
@@ -183,7 +183,7 @@ void fragment() {
         vec3 reflected = reflect(-view_ray, n);
         vec3 sky = sky_color(reflected, clamp(1.1 + rough * 4.1, 1.4, 4.6));
         float horizon = smoothstep(-0.08, 0.21, reflected.y);
-        vec3 veil = sky * (0.044 + 0.17 * fresnel) * (0.18 + horizon * 0.82);
+        vec3 veil = sky * (0.057 + 0.19 * fresnel) * (0.18 + horizon * 0.82);
         matte = clamp(rough, 0.094, 0.24);
         conductor = max(metal, 0.18);
         alpha_value = mix(alpha_value, texel.a, 0.06 + fresnel * 0.55);
@@ -241,7 +241,7 @@ void fragment() {
         float local = fleck(plan * 0.89) - 0.5;
         float swale = fleck(plan * vec2(0.197, 0.28)) - 0.5;
         vec3 grass = mix(vec3(0.85, 1.13, 0.99), vec3(1.01, 1.029, 0.79), swale + 0.5);
-        paint *= (1.0 + 0.415 * cloud + 0.17 * local + 0.135 * swale) * grass;
+        paint *= (1.0 + 0.27 * cloud + 0.135 * local + 0.115 * swale) * grass;
         matte = max(rough, 0.76);
     } else if (effect == 6 || effect == 9) {
         vec2 st = plan;
@@ -297,22 +297,26 @@ void fragment() {
         vec2 grid = floor(cells);
         vec2 pixel = max(fwidth(cells), vec2(0.001));
         float footprint = max(pixel.x, pixel.y);
-        float distant = smoothstep(0.31, 1.18, footprint);
+        float distant = smoothstep(0.25, 1.02, footprint);
         vec2 jamb = abs(fract(cells) - 0.5);
         vec2 aperture = vec2(0.334, 0.311);
         vec2 pane = 1.0 - smoothstep(aperture - pixel * 0.5, aperture + pixel * 0.5, jamb);
-        float occupied = step(0.73, grain(grid + vec2(59.1, 13.4)));
-        float lamp = 0.089 + 0.56 * grain(grid + vec2(0.23, 0.63));
+        // Vary the office lights by facade, then group adjacent panes.
+        // Otherwise repetitions in the same atlas light up in lockstep.
+        float facade = floor(dot(n.xz, plan) * 0.16 + 0.37);
+        vec2 office = floor(grid / vec2(2.0, 1.0)) + vec2(facade, 13.4);
+        float occupied = step(0.73, grain(office));
+        float lamp = 0.065 + 0.421 * grain(grid + vec2(0.23, 0.63));
         vec3 ochre = vec3(1.0, 0.662, 0.337);
         vec3 white = vec3(0.712, 0.802, 1.0);
         vec3 hue = mix(ochre, white, step(0.61, grain(grid.yx + 43.1)));
         vec3 room = hue * lamp * occupied * pane.x * pane.y;
-        vec3 mean = mix(ochre, white, 0.39) * 0.369 * 0.27 * 4.0 * aperture.x * aperture.y;
+        vec3 mean = mix(ochre, white, 0.39) * 0.2755 * 0.27 * 4.0 * aperture.x * aperture.y;
         paint *= mix(1.0, 0.55, warmth);
         radiance += warmth * mix(room, mean, distant);
     } else if (effect == 20) {
         float canopy = fleck(plan / 32.1) * 0.12 + fleck(plan / 117.0) * 0.18;
-        paint *= vec3(0.936, 0.997, 0.974) * (0.85 + canopy);
+        paint *= vec3(0.936, 0.997, 0.974) * (0.81 + canopy + 0.07 * smoothstep(0.0, 220.0, height_m));
         matte = max(matte, 0.82);
     }
     if (warmth > 0.0) {
@@ -348,7 +352,7 @@ void fragment() {
         if (warmth > 0.76 && survey_id < 235 && height_m < 22.0) {
             float sun = shell_spill(vec3(15.9, 30.2, -51.3) - location_m, 45.8, n);
             float moon = shell_spill(vec3(-61.5, 21.7, 5.3) - location_m, 29.8, n);
-            float spread = (0.658 + 1.13 * (sun + moon)) * smoothstep(0.76, 0.99, warmth);
+            float spread = (0.736 + 1.17 * (sun + moon)) * smoothstep(0.76, 0.99, warmth);
             float receiver = (0.212 + 0.788 * smoothstep(0.1, 2.55, height_m));
             receiver *= 1.0 - smoothstep(14.0, 22.0, height_m);
             vec3 response = 0.583 + 0.89 * sqrt(max(paint, vec3(0.0)));

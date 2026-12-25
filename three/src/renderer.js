@@ -58,7 +58,7 @@ export async function createEngine(canvas, book, shot, settings) {
   renderer.autoClear = false;
   const filmCamera = new THREE.PerspectiveCamera(45, width / height, NEAR, FAR);
   const stage = renderTarget(width, height, { readDepth: true });
-  const scale = settings.capture ? 1.25 : .75;
+  const scale = settings.capture ? 1.5 : .75;
   const mirror = renderTarget(Math.round(width*scale), Math.round(height*scale), { readDepth: true, mips: true });
   const water = createWater(shot, sky, sun, stage, mirror, settings.capture ? 448 : 256);
   const film = filmChain(renderer, stage, shot.night, settings.ao);

@@ -45,18 +45,22 @@ float3 Hemisphere(float3 n)
              + _Irradiance[6].xyz * (n.z * n.x)
              + _Irradiance[7].xyz * (3.0 * n.y * n.y - 1.0)
              + _Irradiance[8].xyz * (n.x * n.x - n.z * n.z);
-    float3 ambient = lerp(float3(.792, .845, .913), float3(.627, .729, .912), Twilight());
-    ambient *= lerp(1, float3(.347, .448, .603), Afterglow());
+    float3 ambient = lerp(float3(.724, .79, .877), float3(.672, .787, .968), Twilight());
+    ambient *= lerp(1, float3(.392, .484, .623), Afterglow());
     return max(c, _Irradiance[0].xyz * .095) * ambient;
 }
 
 float3 Aerial(float3 colour, float3 ray, float metres)
 {
-    float transmit = exp(-max(0.0, metres - 3.0) * _Extinction);
+    // A clear layer over the bay; keep the original asymptotic
+    // extinction beyond the skyline. Converge smoothly at the horizon.
+    float depth = max(0.0, metres - 3.0);
+    float optical = depth - 510.0 * (1.0 - exp(-depth / 1280.0));
+    float transmit = exp(-optical * _Extinction);
     float toward = saturate(dot(ray, _SunDirection));
     float3 local = lerp(float3(.534, .598, .691), float3(.537, .623, .769), Twilight());
     local *= lerp(1, float3(.218, .316, .414), Afterglow());
-    float3 scatter = _Haze * local + _SunRadiance * (.035 * toward * toward + .106 * pow(toward, 20))
+    float3 scatter = _Haze * local + _SunRadiance * (.022 * toward * toward + .082 * pow(toward, 20))
         * (1 - Twilight() * .716);
     // At optical infinity the air must converge on the sky in the same
     // direction, or distant buildings become white cut-outs on dark skies.

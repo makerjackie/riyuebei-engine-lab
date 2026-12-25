@@ -16,5 +16,5 @@ void sky() {
     vec3 dome = sky_gain * textureLod(panorama, st, 0.0).rgb;
     // The far ocean tends to this same radiance. Fade just the skyline,
     // retaining the original solar disc, clouds and ground irradiance.
-    COLOR = mix(air_color, dome, smoothstep(0.0001, 0.028, abs(d.y)));
+    COLOR = mix(air_color, dome, smoothstep(0.0001, 0.019, abs(d.y)));
 }

@@ -98,7 +98,7 @@ const shellFinish = /* glsl */ `
   float wash = exp(-foot / (radius*.408));
   float uplight = .54 + .46*cos(vStageUV.x*.59 + foot*.024);
   vec3 pearl = mix(vec3(.455,.624,.967),vec3(1.,.824,.789),smoothstep(.031,.59,wash));
-  float lantern = (.032 + wash*(1.36 + .64*uplight*wash)) * (.94 + .16*panel);
+  float lantern = (.042 + wash*(1.18 + .48*uplight*wash)) * (.95 + .18*panel);
   lantern += min(1., holes*2.6)*(.036 + .22*wash);
   lantern *= (1. - .51*seam) * (1. - .69*diagonal) * (1. - .358*brace) * (1. - .46*raised);
   vec3 edge = vec3(1.,.519,.239)*raised*(.109 + .27*wash);
@@ -235,10 +235,13 @@ const cityFinish = /* glsl */ `
   vec2 clipPane = clamp(.5 + (vec2(.296, .251) - abs(fract(grid) - .5)) / footprint, 0., 1.);
   float hue = smoothstep(.32, .8, block);
   vec3 light = mix(vec3(.663,.808,1.), vec3(1.,.625,.311), hue);
-  float occupancy = step(.73, seed);
-  float resolved = clipPane.x * clipPane.y * occupancy * (.33 + seed*.768);
-  float average = .27 * .297 * .991 * mix(.23 + 1.54*block, 1., smoothstep(1.21,3.5,span));
-  totalEmissiveRadiance += uStageNight * light * mix(resolved,average,smoothstep(.376,1.13,span));
+  // Contiguous flats share a lighting circuit. Reduce single-pixel
+  // flicker while retaining an average occupancy of about one quarter.
+  float cluster = bayRand(floor(cell / vec2(2.,1.)) + wall);
+  float occupancy = mix(step(.73, seed),step(.73, cluster),.64);
+  float resolved = clipPane.x * clipPane.y * occupancy * (.31 + seed*.50);
+  float average = .27 * .297 * .63 * mix(.23 + 1.54*block, 1., smoothstep(1.21,3.5,span));
+  totalEmissiveRadiance += uStageNight * light * mix(resolved,average,smoothstep(.31,.96,span));
   roughnessFactor = clamp(roughnessFactor - .16*clipPane.x*clipPane.y, .29, .82);
 `;
 
@@ -418,7 +421,7 @@ export function stageMaterial(source, map, shot, spill, visibility, reflection) 
         // not the unrestricted sky. Fully upward surfaces keep the most sky.
         vec3 finishNormal = transformDirectionByInverseViewMatrix(normal, viewMatrix);
         float skyAccess = .64 + .26*finishNormal.y;
-        if (uStageFx == 1 || uStageFx == 2) skyAccess *= .89;
+        if (uStageFx == 1 || uStageFx == 2) skyAccess *= .94;
         if (uStageFx == 15) {
           reflectedLight.indirectSpecular *= .63;
           skyAccess *= .79;
@@ -435,18 +438,21 @@ export function stageMaterial(source, map, shot, spill, visibility, reflection) 
                               (1.-smoothstep(8.,13.,vStagePoint.y));
           returnLight *= plazaFalloff * uStageNight*uStageNight * (.69+.31*skyAccess);
           reflectedLight.indirectDiffuse += diffuseColor.rgb*(1.-metalnessFactor) *
-                                            vec3(.018,.022,.032)*returnLight;
+                                            vec3(.031,.033,.043)*returnLight;
         }`)
       .replace('#include <opaque_fragment>', `
         float airDistance = length(vViewPosition);
-        float transmissionAir = exp(-uStageFog * airDistance);
+        // Use the same clear near-water layer as the sea shader.
+        float path = airDistance * mix(.67,1.,smoothstep(430.,4100.,airDistance));
+        float transmissionAir = exp(-uStageFog * path);
         vec3 scattered = uStageHaze;
         if (uStageFx==20) {
           // More suspended salt and moisture in low valleys than on peaks.
           float valley = 1.-smoothstep(22.,257.,vStagePoint.y);
           float farSide = smoothstep(1740.,4800.,airDistance);
           float fold = smoothstep(.083,.96,finishNormal.y);
-          float gradient = .804+.17*valley+.182*farSide+.079*fold;
+          float gradient = .786+.223*valley+.208*farSide+.098*fold;
+          gradient += .07*uStageNight*fold;
           scattered *= mix(1.,gradient,smoothstep(4.,55.,vStagePoint.y));
         }
         outgoingLight = mix(scattered, outgoingLight, transmissionAir);

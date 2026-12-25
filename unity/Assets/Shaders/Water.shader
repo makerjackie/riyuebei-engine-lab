@@ -105,9 +105,9 @@ Shader "BayLab/Water"
                 // distance than the reflected sky. Use a smooth offset limit
                 // so the skyline never smears across the edge of the texture.
                 float2 bend = change * rsqrt(1 + 68.0 * dot(change, change));
-                uv += bend * float2(.278, .435);
+                uv += bend * float2(.251, .392);
                 float edge = max(abs(uv.x - .5), abs(uv.y - .5));
-                float mip = .33 + 1.6 * smoothstep(.12, 2.2, footprint);
+                float mip = .24 + 1.42 * smoothstep(.12, 2.2, footprint);
                 float3 planar = SAMPLE_TEXTURE2D_LOD(_Mirror, sampler_Mirror, saturate(uv), mip).rgb;
                 float3 openSky = Air(normalize(float3(ray.x, max(.003, ray.y), ray.z)), mip + 1.3);
                 float3 reflection = lerp(planar, openSky, smoothstep(.462, .5, edge));
@@ -160,11 +160,15 @@ Shader "BayLab/Water"
                 float shade = DirectShadow(p);
                 float3 light = Hemisphere(float3(0, 1, 0)) +
                     _SunRadiance * (shade * saturate(_SunDirection.y) * .77);
-                float3 body = float3(.024, .103, .124) * light;
-                body *= .96 + .163 * large.x + .11 * waterWind;
+                float3 body = float3(.013, .088, .117) * light;
+                // Suspended sediment varies over tens of metres. Use world
+                // coordinates so the bands remain stable through a dolly.
+                float shoalTint = ValueNoise(q * .018 + eddy * .08);
+                body *= lerp(float3(.73,.84,.94), float3(1.27,1.12,1.02), shoalTint);
+                body *= .92 + .42 * large.x + .11 * waterWind;
                 float3 colour = lerp(body, bottom, transmission);
                 colour = Aerial(colour, -v, metres);
-                float rough = .123 + .052 * smoothstep(.055, 1.4, footprint);
+                float rough = .11 + .066 * smoothstep(.055, 1.4, footprint);
                 float3 glitter = SunSpecular(n, v, _SunDirection, rough, .0204);
                 colour = lerp(colour, mirror, fresnel);
                 colour += min(26, glitter) * _SunRadiance * (.72 * shade * exp(-metres * _Extinction));

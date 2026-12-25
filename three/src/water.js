@@ -144,7 +144,7 @@ const fragment = /* glsl */ waves + skyGLSL + `
     vec2 uv = projected.xy / max(.001, projected.w) * .5 + .5;
     vec2 edge = min(uv, 1.-uv);
     float quality = smoothstep(.003, .038, min(edge.x, edge.y));
-    float blur = .56 + 1.39 * smoothstep(15., 288., follow) + .31*(1.-nv);
+    float blur = .46 + 1.24 * smoothstep(15., 288., follow) + .31*(1.-nv);
     vec3 image = textureLod(uMirror, clamp(uv, .002, .998), blur).rgb;
     vec3 env = skyRadiance(normalize(vec3(reflected.x, abs(reflected.y), reflected.z)));
     vec3 colour = mix(env, image, quality);
@@ -181,13 +181,13 @@ const fragment = /* glsl */ waves + skyGLSL + `
     vec3 H = sum * inversesqrt(max(.000001,dot(sum,sum)));
     float nh = clamp(dot(N,H), 0., 1.);
     float vh = clamp(dot(V,H), 0., 1.);
-    float alpha = .048 + .036*smoothstep(68., 580., range);
+    float alpha = .034 + .034*smoothstep(68., 580., range);
     float a2 = alpha*alpha;
     float d = 1. + (a2-1.)*nh*nh;
     float f = .022 + .978*pow(1.-vh, 5.);
     float g = visibility(nv,a2)*visibility(nl,a2);
     float glint = a2 * f * g / max(.000001, 4.*nv*d*d);
-    return uSunColor * .741*min(glint, 4.75) * smoothstep(-.02, .043, uSun.y);
+    return uSunColor * .78*glint/(1.+glint*.153) * smoothstep(-.02, .043, uSun.y);
   }
   void main() {
     vec2 uv = gl_FragCoord.xy * uTexel;
@@ -208,6 +208,10 @@ const fragment = /* glsl */ waves + skyGLSL + `
     vec3 energy = .27*uHaze + .32*sunlight*uSunColor*(.24 + max(.0,dot(uSun,N)));
     float shallow = 1.-smoothstep(.1, 2.95, layer);
     vec3 lagoon = mix(vec3(.022,.126,.162), vec3(.076,.28,.26), shallow);
+    // Slowly changing turbidity at the sheltered edge of the channel.
+    // The two wavelengths cross to break up uniform aerial reflections.
+    float tide = wind(vWater.xz*.013 + .37*wind(vWater.xz*.032));
+    lagoon *= mix(vec3(.58,.81,1.),vec3(1.15,1.18,.94),tide);
     vec3 body = lagoon * (energy + vec3(.003,.014,.026));
     // Refraction is evaluated only where there is a bottom to transmit.
     // Reject reprojected foreground texels to keep shoreline edges clean.
@@ -229,7 +233,8 @@ const fragment = /* glsl */ waves + skyGLSL + `
     }
     // The reflected scene already includes its own camera-to-object path.
     // Add extinction for the uncovered distant water without fogging twice.
-    float air = exp(-range*uFog*(1.-.68*f));
+    float path = range * mix(.67,1.,smoothstep(430.,4100.,range));
+    float air = exp(-path*uFog*(1.-.68*f));
     gl_FragColor = vec4(mix(uHaze,radiance,air), 1.);
   }
 `;

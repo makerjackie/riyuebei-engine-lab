@@ -71,7 +71,8 @@ func build(parent: Node, job: Job) -> String:
 	if job.mirror:
 		# A child viewport draws before its parent. They see the exact same
 		# geometry and lights; no scene is cloned for planar reflection.
-		mirror_vp = _target(render_target, SIZE, mini(2, job.aa))
+		var mirror_size := Vector2i(1920, 1080) if job.sampling > 1 else SIZE
+		mirror_vp = _target(render_target, mirror_size, mini(2, job.aa))
 		mirror_vp.use_hdr_2d = true
 		mirror_vp.world_3d = render_target.world_3d
 		_mirror = _lens(mirror_vp, 1)
@@ -105,7 +106,7 @@ func _ocean(scene: Node3D, shot: Dictionary, sky: ImageTexture, mirror_vp: SubVi
 	_water.set_shader_parameter("sun_direction", Stage.vec3(shot.sun).normalized())
 	_water.set_shader_parameter("sun_lambert", Stage.vec3(shot.sunColor))
 	_water.set_shader_parameter("air_color", Lighting.airlight(shot))
-	_water.set_shader_parameter("extinction", float(shot.fog))
+	_water.set_shader_parameter("extinction", Lighting.extinction(shot))
 	_water.set_shader_parameter("night", float(shot.night))
 	_water.set_shader_parameter("mirror_enabled", mirror_vp != null)
 	if mirror_vp != null:

@@ -9,6 +9,11 @@ static func _high_sun(shot: Dictionary) -> float:
 	return smoothstep(0.36, 0.74, float(shot.sun[1]))
 
 
+static func extinction(shot: Dictionary) -> float:
+	# The water and its reflection camera must use the same visibility.
+	return float(shot.fog) * lerpf(0.67, 0.81, float(shot.night))
+
+
 static func airlight(shot: Dictionary) -> Vector3:
 	# Calibrate the diffuse part of the haze to a blue maritime horizon.
 	# Direct sunlight is in the HDR itself. Keep the stage extinction in m^-1.
@@ -16,7 +21,7 @@ static func airlight(shot: Dictionary) -> Vector3:
 	# distant waterfront. Preserve the cool side-scattering component.
 	var day := Vector3(0.487, 0.521, 0.586).lerp(Vector3(0.28, 0.364, 0.447), _high_sun(shot))
 	var sunset := Vector3(0.23, 0.259, 0.321)
-	var twilight := Vector3(0.54, 0.53, 0.595)
+	var twilight := Vector3(0.46, 0.486, 0.59)
 	var night := float(shot.night)
 	var sky := day.lerp(sunset, smoothstep(0.0, 0.77, night))
 	return Stage.vec3(shot.haze) * sky.lerp(twilight, smoothstep(0.78, 1.0, night))
@@ -51,11 +56,11 @@ static func _environment(shot: Dictionary, sky: Sky, mirror: bool) -> Environmen
 	# Reducing just the colour energy has no effect at sky contribution 1.0.
 	env.ambient_light_sky_contribution = lerpf(0.727, 0.601, night) - 0.07 * noon
 	env.ambient_light_color = Color(0.592, 0.723, 0.982)
-	env.ambient_light_energy = lerpf(0.03, 0.052, night) + 0.118 * blue_hour
+	env.ambient_light_energy = lerpf(0.03, 0.052, night) + 0.096 * blue_hour
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
 	env.fog_enabled = float(shot.fog) > 0
-	env.fog_density = float(shot.fog)
+	env.fog_density = extinction(shot)
 	env.fog_sky_affect = 0.0
 	env.fog_sun_scatter = 0.0
 	var haze := airlight(shot)
@@ -76,18 +81,18 @@ static func _environment(shot: Dictionary, sky: Sky, mirror: bool) -> Environmen
 	env.tonemap_agx_contrast = lerpf(1.35, 1.265, blue_hour)
 	env.tonemap_agx_white = 12.0
 	env.adjustment_enabled = true
-	env.adjustment_contrast = lerpf(1.017, 1.0, blue_hour) + 0.056 * noon
+	env.adjustment_contrast = lerpf(1.026, 1.012, blue_hour) + 0.056 * noon
 	env.adjustment_saturation = 1.19 + 0.068 * noon - 0.058 * blue_hour
 	env.ssao_enabled = true
 	env.ssao_radius = 1.9 + 0.61 * noon
 	env.ssao_power = 1.42 + 0.12 * noon
-	env.ssao_intensity = 1.32 + 0.19 * noon
+	env.ssao_intensity = 1.52 + 0.21 * noon
 	env.ssao_detail = 0.65
 	env.ssao_light_affect = 0.1
 	env.ssao_sharpness = 0.85
 	env.glow_enabled = true
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
-	env.glow_intensity = lerpf(0.046, 0.116, float(shot.night))
+	env.glow_intensity = lerpf(0.037, 0.089, float(shot.night))
 	env.glow_bloom = 0.0
 	env.glow_hdr_threshold = 1.12
 	env.glow_hdr_scale = 1.42
@@ -109,7 +114,7 @@ static func _sun(scene: Node3D, shot: Dictionary) -> void:
 	light.light_energy = intensity
 	radiance /= intensity
 	light.light_color = Color(radiance.x, radiance.y, radiance.z).linear_to_srgb()
-	light.light_angular_distance = 0.49
+	light.light_angular_distance = 0.43
 	light.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 	var up := Vector3.FORWARD if absf(direction.y) > 0.999 else Vector3.UP
 	light.look_at(-direction, up)
@@ -126,8 +131,8 @@ static func _sun(scene: Node3D, shot: Dictionary) -> void:
 	light.directional_shadow_split_3 = 0.50
 	light.directional_shadow_fade_start = 0.87
 	light.directional_shadow_pancake_size = 110.0
-	light.shadow_bias = 0.042
-	light.shadow_normal_bias = 0.88
+	light.shadow_bias = 0.035
+	light.shadow_normal_bias = 0.71
 
 
 static func _lamps(scene: Node3D, stage: Stage, night: float) -> void:

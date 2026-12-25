@@ -1,0 +1,32 @@
+"""Build a local motion manifest. Do not put a private screening in the public site."""
+
+import argparse
+import json
+from pathlib import Path
+
+here = Path(__file__).parent
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("manifest", type=Path)
+parser.add_argument("folder", type=Path)
+parser.add_argument("--film", action="store_true", help="include local film, artwork and copy")
+args = parser.parse_args()
+data = json.loads(args.manifest.read_text("utf8"))
+out = args.folder / "data.json"
+if args.manifest.resolve() == out.resolve():
+    parser.error("Use a separate screening folder")
+paths = []
+for shot in data["shots"]:
+    for key in ("base", "native"):
+        item = shot[key]
+        item["video"] = str(Path(item["image"]).with_suffix(".mp4").as_posix())
+        paths.extend((item["image"], item["video"]))
+if args.film:
+    data.update(json.loads((here / "press.json").read_text("utf8")), film="film.mp4")
+    paths.extend([data["film"], *(c["src"] for c in data["covers"])])
+    if (args.folder / "zh.vtt").is_file():
+        data["captions"] = "zh.vtt"
+for name in paths:
+    path = args.folder / name
+    if not path.is_file() or not path.stat().st_size:
+        parser.error(f"Missing {name}")
+out.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf8")

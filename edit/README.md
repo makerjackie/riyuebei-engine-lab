@@ -1,5 +1,7 @@
 # 从一张机位图到 86 秒对比片
 
+> 以下保留[首版工程](https://github.com/makerjackie/riyuebei-engine-lab/tree/284077884180c5d5fb4a2cce7536f3dedc95017e)的记录。当前版本请看[二版说明](v2/README.md)。
+
 本文所有命令从仓库根目录运行。先按[总览](../README.md)准备共用场景，按照各自的说明完成 [Three.js](../three/README.md)、[Godot](../godot/README.md)、[Unity](../unity/README.md) 和 [Unreal Engine](../unreal/README.md) 的安装、构建与资源烘焙。可以只运行一种。如只想浏览四个版本的中间帧，直接看本文最后一节。
 
 ## 1. 先复拍一帧

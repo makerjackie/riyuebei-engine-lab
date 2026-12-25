@@ -1,0 +1,10 @@
+{
+  "title": "同一座珠海日月贝，四个引擎，哪片海最像真的？",
+  "copy": "先别看名字。看海面上的落日，再看对岸的桥，最后看看剧院亮灯后玻璃里的斜撑。\n\n第一版里，四端的打磨时间没有分别记录，UE5 留下的试拍图最少。这次我把 Three.js、Unity、UE5 和 Godot 放回同一条相机轨道，各调两轮，给 UE5 补做了远景和反射。片里能直接对照两版，也能看四个试玩包分别有多大。你想用哪一个做自己的城市？\n\n开源工程、公共场景与实测方法 https://github.com/makerjackie/riyuebei-engine-lab\n\n四端实机逐帧导出，AI 辅助开发与配音。画面只代表这次实现。美术重建 © MakerJackie。地图 © OpenStreetMap contributors、OpenMapTiles，经 OpenFreeMap，ODbL 1.0。建筑轮廓 CMAB v7 © Zhang、Zhao 与 Long，CC BY 4.0。地形和环境含 Terrain Tiles 与 Poly Haven 素材。完整署名见仓库 docs/credits.md。",
+  "covers": [
+    {"src":"wide.jpg","name":"横版 · 16∶9"},
+    {"src":"standard.jpg","name":"横版 · 4∶3"},
+    {"src":"portrait.jpg","name":"竖版 · 3∶4"},
+    {"src":"tall.jpg","name":"竖版 · 9∶16"}
+  ]
+}

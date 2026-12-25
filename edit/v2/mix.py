@@ -1,4 +1,4 @@
-"""Edit an existing licensed bed and twelve spoken clips. No audio is bundled."""
+"""Edit an existing licensed bed and thirteen spoken clips. No audio is bundled."""
 
 import argparse
 import json
@@ -80,8 +80,8 @@ def mix(bed, folder, output, original_takes=False):
         # Exact phrase boundaries, measured in the supplied takes. Other takes
         # may have a different cadence, so only use these within their duration.
         anchors = {
-            3: [(11.88, "四边"), (13.31, "先看")],
-            4: [(18.13, "右边"), (19.73, "注意")],
+            3: [(11.39, "四边"), (12.94, "先看")],
+            4: [(16.54, "左边"), (18.51, "右边"), (20.70, "注意")],
             5: [(26.385, "看阳光"), (28.09, "是连成")],
             8: [(52.34, "贝壳"), (54.03, "里面")],
         }

@@ -1,6 +1,7 @@
 {
-  "title": "同一座珠海日月贝，四个引擎，哪片海最像真的？",
-  "copy": "先别看名字。看海面上的落日，再看对岸的桥，最后看看剧院亮灯后玻璃里的斜撑。\n\n第一版里，四端的打磨时间没有分别记录，UE5 留下的试拍图最少。这次我把 Three.js、Unity、UE5 和 Godot 放回同一条相机轨道，各调两轮，给 UE5 补做了远景和反射。片里能直接对照两版，也能看四个试玩包分别有多大。你想用哪一个做自己的城市？\n\n开源工程、公共场景与实测方法 https://github.com/makerjackie/riyuebei-engine-lab\n\n四端实机逐帧导出，AI 辅助开发与配音。画面只代表这次实现。美术重建 © MakerJackie。地图 © OpenStreetMap contributors、OpenMapTiles，经 OpenFreeMap，ODbL 1.0。建筑轮廓 CMAB v7 © Zhang、Zhao 与 Long，CC BY 4.0。地形和环境含 Terrain Tiles 与 Poly Haven 素材。完整署名见仓库 docs/credits.md。",
+  "title": "四个引擎重建珠海日月贝，哪片海最像真的？",
+  "copy": "先把四个名字遮住。看渔船底下的倒影，再看太阳在海面上铺开的是一条金线，还是一片碎光。\n\n我让 Three.js、Unity、UE5 和 Godot 共用一套日月贝模型和同一条相机轨道。第二版每端调了两轮。这次只重拍 UE5，其他三路沿用上次的画面。\n\n15.5 秒开始，两边都是 UE5。左边是上次手写的水面，右边换成引擎自带的海洋，调低了港湾的浪高。随后从同一帧开始，把四个版本的水面一起放大。\n\nUE5 保留了原有的场景模型和贴图，精简插件后，试玩包从 471.63 MB 减到 355.88 MB。Three.js 无损压缩模型和天空后，完整 ZIP 从 111.97 MB 减到 74.71 MB。\n\n第一次打开网页版的落日海湾，到第一帧画完，浏览器收到的响应正文从 204.05 MB 降到 63.84 MB。本机限速 100 Mbps 时，三次首帧用时的中位数从 17.78 秒降到 6.37 秒。不限速时，两版都在 1.9 秒左右。\n\n开源工程、公共场景与实测方法 https://github.com/makerjackie/riyuebei-engine-lab\n\n四端实机逐帧导出，AI 辅助开发与配音。画面只代表这次实现。美术重建 © MakerJackie。地图 © OpenStreetMap contributors、OpenMapTiles，经 OpenFreeMap，ODbL 1.0。建筑轮廓 CMAB v7 © Zhang、Zhao 与 Long，CC BY 4.0。地形和环境含 Terrain Tiles 与 Poly Haven 素材。完整署名见仓库 docs/credits.md。",
+  "filmNote": "影片的「UE5 换海」单独对照两次拍摄，左侧是二版手写水面，右侧是三版原生海洋。接下来的四屏放大从同一个机位、同一帧开始。",
   "covers": [
     {"src":"wide.jpg","name":"横版 · 16∶9"},
     {"src":"standard.jpg","name":"横版 · 4∶3"},

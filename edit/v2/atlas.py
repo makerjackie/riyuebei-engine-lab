@@ -55,17 +55,21 @@ def probe(file, w, h, count):
         raise ValueError(f"Incompatible stream {file} {stream}")
 
 
-def build(source, folder, shot, frames):
+def build(source, folder, shot, frames, *, ocean=False):
+    if ocean:
+        files = [source / version / "unreal/coast.mkv" for version in ("previous", "native")]
+        layout = "[t0][t1]hstack=inputs=2:shortest=1"
+    else:
+        files = [source / name / (shot + ".mkv") for name in ORDER]
+        layout = "[t0][t1][t2][t3]xstack=inputs=4:layout=0_0|1280_0|0_720|1280_720:shortest=1"
     folder.mkdir(parents=True, exist_ok=True)
     args = ["ffmpeg", "-nostdin", "-y", "-v", "error", "-xerror", "-filter_complex_threads", "2"]
     inputs = []
-    for i, name in enumerate(ORDER):
-        path = source / name / (shot + ".mkv")
+    for i, path in enumerate(files):
         probe(path, 1280, 720, frames)
         args.extend(["-threads", "1", "-i", str(path)])
         inputs.append(f"[{i}:v]settb=1/30,setpts=N[t{i}]")
-    # All four 8-bit RGB frames are combined before any chroma subsampling.
-    layout = "[t0][t1][t2][t3]xstack=inputs=4:layout=0_0|1280_0|0_720|1280_720:shortest=1"
+    # All 8-bit RGB frames are combined before any chroma subsampling.
     graph = ";".join(
         inputs
         + [
@@ -120,9 +124,10 @@ def build(source, folder, shot, frames):
         ]
     )
     sp.run(args, check=True)
-    probe(tmp, 2560, 1440, frames)
-    with Image.open(poster) as still:
-        still.save(folder / (shot + ".webp"), quality=94, method=5)
+    probe(tmp, 2560, 720 if ocean else 1440, frames)
+    if not ocean:
+        with Image.open(poster) as still:
+            still.save(folder / (shot + ".webp"), quality=94, method=5)
     poster.unlink()
     tmp.replace(folder / (shot + ".mp4"))
     print(folder, shot, frames, flush=True)
@@ -133,8 +138,13 @@ if __name__ == "__main__":
     parser.add_argument("source", type=Path, help="One directory of four lossless RGB rolls")
     parser.add_argument("out", type=Path)
     parser.add_argument("--tracks", type=Path, default=Path("stage/shots.json"))
-    parser.add_argument("--shot", choices=TRACKS, action="append")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--shot", choices=TRACKS, action="append")
+    mode.add_argument("--ocean", action="store_true", help="Compare previous and native UE coast from rolls root")
     args = parser.parse_args()
     lengths = {t["id"]: len(t["frames"]) for t in json.loads(args.tracks.read_text("utf8"))["shots"]}
-    for shot in args.shot or TRACKS:
-        build(args.source, args.out, shot, lengths[shot])
+    if args.ocean:
+        build(args.source, args.out, "ocean", lengths["coast"], ocean=True)
+    else:
+        for shot in args.shot or TRACKS:
+            build(args.source, args.out, shot, lengths[shot])

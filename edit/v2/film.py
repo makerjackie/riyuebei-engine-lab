@@ -39,7 +39,9 @@ def plan(tracks):
             left, right = cut["pair"]
             if (left == right) != bool(cut.get("before")):
                 raise ValueError(cut)
-            sources = [("base" if cut.get("before") else "native", left), ("native", right)]
+            sources = [(cut.get("before", "native"), left), ("native", right)]
+        elif cut["layout"] == "web":
+            sources = [("native", ORDER.index("three"))]
         elif cut["layout"] in ("quad", "facts"):
             sources = [(cut.get("version", "native"), i) for i in range(4)]
         else:
@@ -105,7 +107,7 @@ class Graphics:
 
     def plate(self, cut, tables):
         layout = cut["layout"]
-        im = Image.new("RGBA", (W, H), INK if layout == "facts" else (0, 0, 0, 0))
+        im = Image.new("RGBA", (W, H), INK if layout in ("facts", "web") else (0, 0, 0, 0))
         d = ImageDraw.Draw(im)
         if layout == "quad":
             d.rectangle((639, 0, 640, H), fill=INK)
@@ -115,7 +117,7 @@ class Graphics:
                 y = 266 if cut["shot"] in ("skyline", "dusk", "bay") else 42
                 self.badge(d, 21 + 640 * col, 360 * row + y, name)
             label = cut["label"]
-            if cut["at"] == 2399:
+            if cut.get("credits"):
                 label = "开源  /  makerjackie/riyuebei-engine-lab"
                 d.rectangle((0, 684, W, H), fill=INK)
                 self.text(
@@ -133,14 +135,28 @@ class Graphics:
         elif layout == "wipe":
             a, b = cut["pair"]
             before = cut.get("before")
-            self.badge(d, 37, 608 if cut["shot"] == "skyline" else 31, "UE5  ·  首版" if before else NAMES[a])
+            self.badge(d, 37, 608 if cut["shot"] == "skyline" else 31, "UE5  ·  上版手写海水" if before else NAMES[a])
             self.badge(
                 d,
                 W - 37,
                 608 if cut["shot"] == "skyline" else 31,
-                "UE5  ·  二版" if before else NAMES[b],
+                "UE5  ·  原生海洋" if before else NAMES[b],
                 True,
             )
+        elif layout == "web":
+            table = tables[cut["table"]]
+            self.text(d, (48, 62), table["title"], 48, weight=800)
+            self.text(d, (1220, 62), table["key"], 28, ACCENT, 680, "rm")
+            self.badge(d, 49, 471, "Three.js  ·  落日海湾")
+            for j, row in enumerate([table["head"], *table["rows"]]):
+                y = 155 + 107 * j
+                for k, (x, value) in enumerate(zip((493, 918, 1225), row)):
+                    self.text(d, (x, y), value, 31 if not j else 38,
+                              MUTED if not j else ACCENT if k == 2 else WHITE,
+                              650, "lm" if k == 0 else "rm")
+                d.line((493, y + 51, 1225, y + 51), fill="#34434e", width=1)
+            for j, line in enumerate(table["notes"]):
+                self.text(d, (49, 601 + 47 * j), line, 32, MUTED, 540)
         else:
             table = tables[cut["table"]]
             self.text(d, (50, 57), table["title"], 51, weight=800)
@@ -157,7 +173,7 @@ class Graphics:
                         size -= 1
                     if size < 29:
                         raise ValueError("Shorten cell " + name)
-                    self.text(d, (x, y - 1), name, size, ACCENT if k == 1 else WHITE, 710)
+                    self.text(d, (x, y - 1), name, size, ACCENT if k == (2 if cut["table"] == 1 else 1) else WHITE, 710)
             d.line((49, 589, 1230, 589), fill="#34434e")
             for j, line in enumerate(table["notes"]):
                 self.text(d, (50, 623 + 41 * j), line, 32, MUTED, 540)
@@ -167,6 +183,10 @@ class Graphics:
 
 def composite(sources, cut, position, plate):
     ink, mask = plate
+    if cut["layout"] == "web":
+        frame = ink.copy()
+        frame[125:449, 49:448] = cv2.resize(sources[0][:, 215:1102], (399, 324), interpolation=cv2.INTER_AREA)
+        return frame
     if cut["layout"] == "facts":
         frame = ink.copy()
         for i, src in enumerate(sources):

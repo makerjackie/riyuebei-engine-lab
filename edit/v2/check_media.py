@@ -62,6 +62,28 @@ def atlas(rolls, folder, manifest, version):
         print(version, s, "panels", len(errors), "max MAE", round(max(errors), 3), flush=True)
 
 
+def ocean(rolls, folder, tracks):
+    n = next(len(t["frames"]) for t in tracks["shots"] if t["id"] == "coast")
+    path = folder / "ocean.mp4"
+    probe(path, 2560, 720, n)
+    worst = 0
+    with ExitStack() as stack:
+        pair = reader(stack, path)
+        sources = [reader(stack, rolls / v / "unreal/coast.mkv") for v in ("previous", "native")]
+        for i in range(n):
+            frame = sample(pair, i)
+            for j, cap in enumerate(sources):
+                original = sample(cap, i)
+                pane = frame[:, 1280 * j : 1280 * (j + 1)]
+                err = float(cv2.absdiff(original, pane).mean())
+                if err > 10:
+                    raise ValueError(("ocean", i, j, err))
+                worst = max(worst, err)
+        if any(stream.grab() for stream in [pair, *sources]):
+            raise ValueError("Extra frames")
+    print("ocean", n, "panels", 2 * n, "max MAE", round(worst, 3))
+
+
 def film(folder, tracks):
     path = folder / "film.mp4"
     probe(path, 1280, 720, EDL["end"])
@@ -102,7 +124,7 @@ def film(folder, tracks):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("folder", type=Path)
-    p.add_argument("mode", choices=["film", "base", "native"])
+    p.add_argument("mode", choices=["film", "base", "native", "ocean"])
     p.add_argument("--rolls", type=Path)
     p.add_argument("--tracks", type=Path, default=Path("stage/shots.json"))
     p.add_argument("--manifest", type=Path, default=Path("web/v2/data.json"))
@@ -112,4 +134,7 @@ if __name__ == "__main__":
     else:
         if args.rolls is None:
             p.error("Provide --rolls")
-        atlas(args.rolls, args.folder, json.loads(args.manifest.read_text("utf8")), args.mode)
+        if args.mode == "ocean":
+            ocean(args.rolls, args.folder, json.loads(args.tracks.read_text("utf8")))
+        else:
+            atlas(args.rolls, args.folder, json.loads(args.manifest.read_text("utf8")), args.mode)

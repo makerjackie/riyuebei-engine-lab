@@ -19,6 +19,9 @@
 #include "WaterBodyOceanActor.h"
 #include "WaterBodyComponent.h"
 #include "WaterSubsystem.h"
+#include "HAL/IConsoleManager.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Paths.h"
 #include "WaterWaves.h"
 #include "StageData.h"
 
@@ -135,16 +138,70 @@ bool APearlDirector::PlaceSeaAndSky()
     // material, its normal maps and the engine's reflection pass intact.
     auto* Surface=Body->GetWaterMaterialInstance();
     if (!Surface) return false;
-    Surface->SetScalarParameterValue(TEXT("Water Roughness"),.095f);
-    Surface->SetScalarParameterValue(TEXT("Water Fresnel Roughness"),.165f);
-    Surface->SetScalarParameterValue(TEXT("Default Near Water Scale"),168.f);
-    Surface->SetScalarParameterValue(TEXT("Default Near Normal Strength"),1.05f);
-    // The repeated far normal map is especially visible under a dark sky.
-    // Soften the stock detail layer at night. The wave spectrum is unchanged.
+    // Test presets change only built-in controls. They never replace a shader.
+    FString Preset;
+    FParse::Value(FCommandLine::Get(),TEXT("PearlPreset="),Preset);
+    Pearl::FRow Values;
+    if (!Preset.IsEmpty())
+    {
+        const auto Tests=Pearl::ReadJson(FPaths::ProjectConfigDir()/TEXT("OceanTests.json"));
+        if (!Tests || !Tests->HasTypedField<EJson::Object>(Preset)) return false;
+        Values=Tests->GetObjectField(Preset);
+    }
+    // A named trial is a delta from v3. The shipping build needs no external JSON.
+    const bool Trial=Values.IsValid();
+    TSet<FString> Applied;
+    const auto Pick=[&Values,&Applied](const TCHAR* Name,float Fallback)
+    {
+        double Value;
+        if (!Values || !Values->TryGetNumberField(Name,Value)) return Fallback;
+        Applied.Add(Name);
+        return float(Value);
+    };
+    auto Configure=[&Pick](const TCHAR* Name,int32 Fallback)
+    {
+        auto* Var=IConsoleManager::Get().FindConsoleVariable(Name);
+        if (!Var) return false;
+        const int32 Want=int32(Pick(Name,float(Fallback)));
+        Var->Set(Want,ECVF_SetByCommandline);
+        UE_LOG(LogTemp,Display,TEXT("PEARL_CVAR %s=%d"),Name,Var->GetInt());
+        return Want==Var->GetInt();
+    };
+    if (!Configure(TEXT("r.Water.SingleLayer.Reflection"),Trial ? 3 : 1)
+        || !Configure(TEXT("r.Water.SingleLayer.Reflection.DownsampleFactor"),1)
+        || !Configure(TEXT("r.Water.SingleLayer.Reflection.Denoising"),0)
+        || !Configure(TEXT("r.Water.SingleLayer.Reflection.ScreenSpaceReconstruction"),0)) return false;
+    bool Valid=true;
+    const auto Set=[&Surface,&Pick,&Valid](const TCHAR* Name,float Value)
+    {
+        float Native=0,Actual=0;
+        const FMaterialParameterInfo Parameter(Name);
+        if (!Surface->GetScalarParameterValue(Parameter,Native))
+        {
+            UE_LOG(LogTemp,Error,TEXT("PEARL_UNAVAILABLE %s"),Name);
+            Valid=false;
+            return;
+        }
+        const float Want=Pick(Name,Value);
+        Surface->SetScalarParameterValue(FName(Name),Want);
+        Valid &= Surface->GetScalarParameterValue(Parameter,Actual) && FMath::IsNearlyEqual(Actual,Want);
+        UE_LOG(LogTemp,Display,TEXT("PEARL_SCALAR %s=%.6f default=%.6f"),Name,Actual,Native);
+    };
     const float Dark=FMath::SmoothStep(.8f,1.f,Climate().R);
-    Surface->SetScalarParameterValue(TEXT("Default Distant Water Scale"),FMath::Lerp(1550.f,3680.f,Dark));
-    Surface->SetScalarParameterValue(TEXT("Default Distant Normal Strength"),FMath::Lerp(.40f,.115f,Dark));
-    Surface->SetScalarParameterValue(TEXT("Default Distant Normal StrengthB"),FMath::Lerp(.33f,.105f,Dark));
+    Set(TEXT("Water Roughness"),.095f);
+    Set(TEXT("Water Fresnel Roughness"),.165f);
+    Set(TEXT("Default Near Water Scale"),Trial ? 168.f : 512.f);
+    Set(TEXT("Default Near Normal Strength"),Trial ? 1.05f : .64f);
+    Set(TEXT("Default Distant Water Scale"),FMath::Lerp(Trial ? 1550.f : 1650.f,3680.f,Dark));
+    Set(TEXT("Default Distant Normal Strength"),FMath::Lerp(Trial ? .40f : .245f,Trial ? .115f : .064f,Dark));
+    Set(TEXT("Default Distant Normal StrengthB"),FMath::Lerp(Trial ? .33f : .20f,Trial ? .105f : .054f,Dark));
+    Set(TEXT("Water Distant Normal Offset"),Trial ? 5000.f : 24000.f);
+    Set(TEXT("Water Distant Normal Length"),Trial ? 10000.f : 25000.f);
+    if (!Valid || (Trial && Applied.Num()!=Values->Values.Num()))
+    {
+        UE_LOG(LogTemp,Error,TEXT("Water setting unavailable, unknown or did not take effect"));
+        return false;
+    }
     UE_LOG(LogTemp,Display,TEXT("PEARL_OCEAN %s %s"),
         *Body->GetWaterMaterial()->GetPathName(),*Ocean->GetWaterWaves()->GetClass()->GetName());
     return true;

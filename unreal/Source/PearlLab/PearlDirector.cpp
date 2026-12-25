@@ -236,7 +236,8 @@ void APearlDirector::Record(FViewport* Viewport)
     if (Remaining>0) { --Remaining; return; }
     const FIntPoint Size=Viewport->GetSizeXY();
     TArray<FColor> Pixels;
-    if (Size!=FIntPoint(1280,720) || !GetViewportScreenShot(Viewport,Pixels) || Pixels.Num()!=Size.X*Size.Y)
+    const bool ValidSize=(Size==FIntPoint(1280,720) || Size==FIntPoint(1920,1080));
+    if (!ValidSize || !GetViewportScreenShot(Viewport,Pixels) || Pixels.Num()!=Size.X*Size.Y)
     {
         Finish(false,FString::Printf(TEXT("Viewport read failed at %d x %d"),Size.X,Size.Y));return;
     }
@@ -250,6 +251,6 @@ void APearlDirector::Record(FViewport* Viewport)
     const auto* PC=GetWorld()->GetFirstPlayerController();
     const auto* Lens=PC?PC->PlayerCameraManager.Get():nullptr;
     const double Miss=Lens?FVector::Distance(Lens->GetCameraLocation(),Eye->GetActorLocation()):-1.;
-    UE_LOG(LogTemp,Display,TEXT("PEARL_FRAME %d locationErrorCm=%.5f HFOV=%.4f"),Frame,Miss,Lens?Lens->GetFOVAngle():0.f);
+    UE_LOG(LogTemp,Display,TEXT("PEARL_FRAME %d locationErrorCm=%.5f HFOV=%.4f waterTime=%.6f size=%dx%d"),Frame,Miss,Lens?Lens->GetFOVAngle():0.f,Sea->GetWaterTimeSeconds(),Size.X,Size.Y);
     if (++Frame>=End) Finish(true,TEXT("capture closed"));
 }

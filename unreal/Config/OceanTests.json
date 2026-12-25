@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "v3": {
+    "r.Water.SingleLayer.Reflection": 3
+  },
+  "scene": {
+    "r.Water.SingleLayer.Reflection": 1
+  },
+  "sky": {
+    "r.Water.SingleLayer.Reflection": 2
+  },
+  "stock": {
+    "Default Near Water Scale": 512,
+    "Default Near Normal Strength": 0.25,
+    "Default Distant Water Scale": 3500,
+    "Default Distant Normal Strength": 0.3,
+    "Default Distant Normal StrengthB": 0.25
+  },
+  "shelter": {
+    "Default Near Water Scale": 420,
+    "Default Near Normal Strength": 0.35,
+    "Default Distant Water Scale": 4000,
+    "Default Distant Normal Strength": 0.2,
+    "Default Distant Normal StrengthB": 0.16
+  },
+  "long": {
+    "r.Water.SingleLayer.Reflection": 3,
+    "Default Near Water Scale": 512,
+    "Default Near Normal Strength": 0.64,
+    "Default Distant Water Scale": 3500,
+    "Default Distant Normal Strength": 0.46,
+    "Default Distant Normal StrengthB": 0.38,
+    "Water Distant Normal Offset": 24000,
+    "Water Distant Normal Length": 25000
+  },
+  "lumen": {
+    "r.Water.SingleLayer.Reflection": 1,
+    "Default Near Water Scale": 512,
+    "Default Near Normal Strength": 0.64,
+    "Default Distant Water Scale": 3500,
+    "Default Distant Normal Strength": 0.46,
+    "Default Distant Normal StrengthB": 0.38,
+    "Water Distant Normal Offset": 24000,
+    "Water Distant Normal Length": 25000
+  },
+  "mid": {
+    "r.Water.SingleLayer.Reflection": 1,
+    "Default Near Water Scale": 420,
+    "Default Near Normal Strength": 0.83,
+    "Default Distant Water Scale": 2300,
+    "Default Distant Normal Strength": 0.68,
+    "Default Distant Normal StrengthB": 0.57,
+    "Water Distant Normal Offset": 13500,
+    "Water Distant Normal Length": 21000
+  },
+  "delay": {
+    "r.Water.SingleLayer.Reflection": 3,
+    "Default Near Water Scale": 168,
+    "Default Near Normal Strength": 1.05,
+    "Default Distant Water Scale": 1550,
+    "Default Distant Normal Strength": 0.4,
+    "Default Distant Normal StrengthB": 0.33,
+    "Water Distant Normal Offset": 24000,
+    "Water Distant Normal Length": 25000
+  },
+  "offset": {
+    "Water Distant Normal Offset": 24000
+  },
+  "night": {
+    "r.Water.SingleLayer.Reflection": 1,
+    "Default Near Water Scale": 512,
+    "Default Near Normal Strength": 0.64,
+    "Default Distant Water Scale": 3680,
+    "Default Distant Normal Strength": 0.115,
+    "Default Distant Normal StrengthB": 0.105,
+    "Water Distant Normal Offset": 24000,
+    "Water Distant Normal Length": 25000
+  },
+  "fine": {
+    "r.Water.SingleLayer.Reflection": 1,
+    "Default Near Water Scale": 512,
+    "Default Near Normal Strength": 0.64,
+    "Default Distant Water Scale": 3680,
+    "Default Distant Normal Strength": 0.001,
+    "Default Distant Normal StrengthB": 0.001,
+    "Water Distant Normal Offset": 24000,
+    "Water Distant Normal Length": 25000
+  },
+  "twilight": {
+    "r.Water.SingleLayer.Reflection": 1,
+    "Default Near Water Scale": 512,
+    "Default Near Normal Strength": 0.64,
+    "Default Distant Water Scale": 3680,
+    "Default Distant Normal Strength": 0.064,
+    "Default Distant Normal StrengthB": 0.054,
+    "Water Distant Normal Offset": 24000,
+    "Water Distant Normal Length": 25000
+  },
+  "light": {
+    "r.Water.SingleLayer.Reflection": 1,
+    "Default Near Water Scale": 512,
+    "Default Near Normal Strength": 0.64,
+    "Default Distant Water Scale": 3500,
+    "Default Distant Normal Strength": 0.16,
+    "Default Distant Normal StrengthB": 0.13,
+    "Water Distant Normal Offset": 24000,
+    "Water Distant Normal Length": 25000
+  },
+  "small": {
+    "r.Water.SingleLayer.Reflection": 1,
+    "Default Near Water Scale": 512,
+    "Default Near Normal Strength": 0.64,
+    "Default Distant Water Scale": 1750,
+    "Default Distant Normal Strength": 0.16,
+    "Default Distant Normal StrengthB": 0.13,
+    "Water Distant Normal Offset": 24000,
+    "Water Distant Normal Length": 25000
+  },
+  "harbor": {
+    "r.Water.SingleLayer.Reflection": 1,
+    "Default Near Water Scale": 512,
+    "Default Near Normal Strength": 0.64,
+    "Default Distant Water Scale": 1650,
+    "Default Distant Normal Strength": 0.245,
+    "Default Distant Normal StrengthB": 0.2,
+    "Water Distant Normal Offset": 24000,
+    "Water Distant Normal Length": 25000
+  }
+}

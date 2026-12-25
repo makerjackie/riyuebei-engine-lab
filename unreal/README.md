@@ -29,12 +29,24 @@ $env:UE_ROOT = 'C:\Program Files\Epic Games\UE_5.9'
 - 源数据由 [PearlTools](Source/PearlTools/PearlBakeCommandlet.cpp) 转换为 `Content/Generated` 下的本地资源。不要手动修改自动生成的包。只改 [HLSL](StageShaders/) 后用 `./unreal/Run.ps1 Bake -Part Materials`。网格分组或资源清单改变后重新执行完整 Bake。
 - 采用软件 Lumen、虚拟阴影贴图、TSR，关闭硬件光追和动态分辨率。穿孔铝板使用米制 UV。海面由引擎 Water 插件的 Water Zone、Water Body Ocean 和原生单层水材质生成。近岸与远海都不需要自定义水面着色器。
 - [海洋关卡生成器](Source/PearlTools/ForgeOcean.cpp)使用内置 Gerstner 简单生成器调节港湾的风向、振幅与波长。改参数后执行 Build，再执行 Bake -Part Ocean。该步应保持离屏渲染，NullRHI 会跳过生成水体信息网格。首轮材质编译可能较久。
-- `Capture` 使用离屏游戏视口，1280×720、30 fps 固定时间步，先预热时域历史再逐帧回读 PNG。脚本检查输出文件、运行结果和镜头上报的位置及水平视角。相机校验容差为 0.01 厘米和 0.001 度。时域累积会使分段起始帧与整轨中间帧略有不同。
+- `Capture` 使用离屏游戏视口，默认 1280×720，加 `-Height 1080` 输出 1920×1080。30 fps 固定时间步，先预热时域历史再逐帧回读 PNG。脚本检查输出文件、运行结果和镜头上报的位置及水平视角。相机校验容差为 0.01 厘米和 0.001 度。时域累积会使分段起始帧与整轨中间帧略有不同。
 - 日志保存在 `unreal/Saved/Pearl/`。大型非 Nanite 网格有时触发 VSM 划页队列性能提示。实验以画面为观察对象，包含回读、编码和同步等待，不能从录制耗时推算实时帧率。
 
-## 在同一条轨道检查三版
+## 复查四版海面
 
-用独立目录分别检出[首版](https://github.com/makerjackie/riyuebei-engine-lab/tree/2840778)、[二版](https://github.com/makerjackie/riyuebei-engine-lab/tree/b56d7b1)及当前版本，指定同一份 `-Stage`。保持相机、时段、起止帧、预热、输出尺寸相同。各版请分开生成资源，旧版的 `M_Ocean.uasset` 不应打入新版。
+```powershell
+# 相机与光照固定，分别测试旧设置、仅推远过渡起点、四版定稿。
+./unreal/Run.ps1 Capture -Shot coast -First 135 -End 136 -Height 1080 -Preset v3 -OutputDir ./renders/v3
+./unreal/Run.ps1 Capture -Shot coast -First 135 -End 136 -Height 1080 -Preset offset -OutputDir ./renders/offset
+./unreal/Run.ps1 Capture -Shot coast -First 135 -End 136 -Height 1080 -OutputDir ./renders/final
+python tools/ocean_probe.py renders/v3/00135.png renders/offset/00135.png renders/final/00135.png
+```
+
+命名试验在[参数表](Config/OceanTests.json)里以三版为起点，仅覆盖列出的参数。省略 `-Preset` 时用[四版场景默认值](Source/PearlLab/PearlSet.cpp)，包括随夜间权重变化的远处法线参数。试验命令用于编辑器离屏采集。参数读回不符、名称无效或相机越界都会停止本轮。检查工具需安装 NumPy 和 Pillow，指标解读详见[同帧实验](../docs/v4.md)。预载 6 帧后再预热 48 帧，均不计入输出。
+
+## 在同一条轨道检查历史版本
+
+用独立目录分别检出[首版](https://github.com/makerjackie/riyuebei-engine-lab/tree/2840778)、[二版](https://github.com/makerjackie/riyuebei-engine-lab/tree/b56d7b1)、[三版](https://github.com/makerjackie/riyuebei-engine-lab/tree/16c2dcf)及当前版本，指定同一份 `-Stage`。保持相机、时段、起止帧、预热、输出尺寸相同。各版请分开生成资源，旧版的 `M_Ocean.uasset` 不应打入新版。
 
 | 核对位置 | 现场观察 |
 | --- | --- |

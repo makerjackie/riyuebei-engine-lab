@@ -12,6 +12,8 @@ param(
     [ValidateSet('All','Textures','Materials','Geometry','Ocean')] [string] $Part = 'All',
     [string] $OutputDir = '',
     [ValidateRange(1,12)] [int] $Workers = 2,
+    [ValidateSet(720,1080)] [int] $Height = 720,
+    [ValidatePattern('^[a-z0-9_-]+$')] [string] $Preset,
     [switch] $SharedHost
 )
 
@@ -56,7 +58,9 @@ if ($Action -eq 'Bake') {
     }
     return
 }
-$common += @('-game','-ResX=1280','-ResY=720','-windowed','-ForceRes','-dx12','-SM6',"-PearlShot=$Shot")
+if ($Preset) { $common += "-PearlPreset=$Preset" }
+$Width = [int]($Height * 16 / 9)
+$common += @('-game',"-ResX=$Width","-ResY=$Height",'-windowed','-ForceRes','-dx12','-SM6',"-PearlShot=$Shot")
 if ($Action -eq 'Preview') {
     & $bin @common
     if ($LASTEXITCODE) { throw "Preview failed ($LASTEXITCODE)" }
@@ -82,7 +86,7 @@ for ($f=$First; $f -lt $End; $f++) {
     }
     $angle = $all[0].frames[$f].vfov * [Math]::PI / 360.0
     $expected = [Math]::Atan([Math]::Tan($angle) * 16.0 / 9.0) * 360.0 / [Math]::PI
-    if ([double]$Matches[1] -gt 0.01 -or [Math]::Abs([double]$Matches[2] - $expected) -gt 0.001) {
+    if ($trace[$f-$First].Line -notlike "*size=${Width}x$Height*" -or [double]$Matches[1] -gt 0.01 -or [Math]::Abs([double]$Matches[2] - $expected) -gt 0.001) {
         throw "Camera mismatch at $f. Check $log"
     }
 }
